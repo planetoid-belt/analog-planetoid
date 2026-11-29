@@ -32,6 +32,8 @@ var _collision_tasks: Dictionary = {}
 var _arrays: Array = []                       # mesh arrays, reused on every rebuild
 var _base_dirs := PackedVector3Array()        # direction of each vertex
 var _base_lengths := PackedFloat32Array()     # original distance from center of each vertex
+var bound_center := Vector3.ZERO  # average direction of this chunk's vertices
+var bound_angle := 0.0 # largest angle (radians) from bound_center to any vertex
 #endregion
 
 
@@ -115,6 +117,15 @@ func _capture_base_shape(mesh: ArrayMesh) -> void:
 	for i in verts.size():
 		_base_dirs[i] = verts[i].normalized()   # which way the vertex points from the center
 		_base_lengths[i] = verts[i].length()    # how far from the center it originally was
+	
+	# bounding cap, used to skip chunks a brush can't reach
+	bound_center = Vector3.ZERO
+	for d in _base_dirs:
+		bound_center += d
+	bound_center = bound_center.normalized()
+	bound_angle = 0.0
+	for d in _base_dirs:
+		bound_angle = maxf(bound_angle, bound_center.angle_to(d))
 		
 ## Finds the index of the closest vertex to a local position across all surfaces, or -1 if empty.
 func get_nearest_vertex(local_position: Vector3) -> int:
@@ -137,6 +148,10 @@ func get_nearest_vertex(local_position: Vector3) -> int:
 				nearest_index = global_vertex_index
 			global_vertex_index += 1
 	return nearest_index
+	
+## True if a cap of the given angle (radians) around dir can touch this chunk.
+func overlaps_cap(dir: Vector3, angle: float) -> bool:
+	return bound_center.angle_to(dir) <= angle + bound_angle
 #endregion
 
 

@@ -422,6 +422,11 @@ func apply_brush(center_dir: Vector3, radius_deg: float, amount: float) -> void:
 	var r := heightmap.resolution
 
 	for face in 6:
+		# Skip faces we cannot reach
+		var face_center := Heightmap.uv_to_dir(face, Vector2(0.5, 0.5))
+		if face_center.angle_to(center_dir) > max_angle + deg_to_rad(55.0):
+			continue # brush can't reach this face
+			
 		var img := heightmap.faces[face]
 		for y in r:
 			for x in r:
@@ -436,7 +441,15 @@ func apply_brush(center_dir: Vector3, radius_deg: float, amount: float) -> void:
 				var h := img.get_pixel(x, y).r + amount * falloff
 				h = clampf(h, min_h, max_h)                     
 				img.set_pixel(x, y, Color(h, 0, 0))
-	apply_heightmap()
+	
+	# rebuild only chunks the brush can reach (+ 2 pixels margin for bilinear sampling)
+	var margin := deg_to_rad(90.0 / (r - 1)) * 2.0
+	var rebuilt := 0
+	for chunk in get_chunks():
+		if chunk.overlaps_cap(center_dir, max_angle + margin):
+			chunk.apply_heightmap(heightmap)
+			rebuilt += 1
+	print("rebuilt ", rebuilt, " chunks") # TEST
 #endregion
 
 # TEST brush keys (to be removed)
