@@ -64,6 +64,6 @@ give credits to:
 - [Plugin: Godot MIDI Player for Godot Engine 4](https://godotengine.org/asset-library/asset/1667)
 - [Soundfont used in project previously: Jnsgm2.sf2](https://github.com/wrightflyer/SF2_SoundFonts/blob/master/Jnsgm2.sf2),
 *sourced from [Reddit: What’s the best all-around soundfont?](https://www.reddit.com/r/midi/comments/pmh94q/whats_the_best_allaround_soundfont/)*
-- [Soundfont used in project built using:] (https://github.com/mrbumpy409/GeneralUser-GS/tree/main)
+- [Soundfont used in project built using](https://github.com/mrbumpy409/GeneralUser-GS/tree/main)
 
 - [Solarsystemscope: Temporary HDRI](https://www.solarsystemscope.com/textures/)
