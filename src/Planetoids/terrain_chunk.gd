@@ -38,6 +38,7 @@ var _base_lengths := PackedFloat32Array()     # original distance from center of
 #region Lifecycle & Events
 ## Initializes component references and queues initial collision generation.
 func _ready() -> void:
+	sync_to_physics = false # the parent rotates us; don't pull our transform back from physics
 	_ensure_components()
 	_queue_collision_update()
 
@@ -148,6 +149,9 @@ func apply_heightmap(hm: Heightmap) -> void:
 	var verts := PackedVector3Array()
 	verts.resize(_base_dirs.size())
 	for i in _base_dirs.size():
+		# uneven look like in old implementation
+		# verts[i] = _base_dirs[i] * (_base_lengths[i] + hm.get_height(_base_dirs[i])) 
+		# smoothed vertices (bilinear sampling)
 		verts[i] = _base_dirs[i] * (_base_lengths[i] + hm.sample(_base_dirs[i]))
 	_arrays[Mesh.ARRAY_VERTEX] = verts
 
