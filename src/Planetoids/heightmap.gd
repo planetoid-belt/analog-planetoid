@@ -75,6 +75,10 @@ func _uv_to_pixel(uv: Vector2) -> Vector2i:
 func _pixel_to_uv(p: Vector2i) -> Vector2:
 	return Vector2(p) / (resolution - 1)
 	
+## Direction on the sphere for pixel (x, y) of a face.
+func pixel_to_dir(face: int, x: int, y: int) -> Vector3:
+	return uv_to_dir(face, _pixel_to_uv(Vector2i(x, y)))
+	
 func get_height(dir: Vector3) -> float:
 	var face := dir_to_face(dir)
 	var uv := dir_to_uv(dir, face)
@@ -141,3 +145,4 @@ func save_debug_png(path: String, min_h: float, max_h: float) -> void:
 	var err := out.save_png(path)
 	if err != OK:
 		push_error("Heightmap: could not save debug png to %s (error %d)" % [path, err])
+		

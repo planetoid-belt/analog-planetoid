@@ -63,6 +63,14 @@ const MAX_CHUNKING_FACTOR := 6
 		for child in get_children():
 			if child is TerrainChunk:
 				child.collision_enabled = value
+				
+## Highest terrain can go, as a fraction of the planet radius.
+@export var max_height_ratio := 0.25
+## Lowest terrain can go, as a fraction of the planet radius.
+@export var min_height_ratio := -0.15
+## Brush shape. Off = hard edge. On = smooth rounded hill.
+@export var smooth_brush := false
+
 #endregion
 
 
@@ -72,6 +80,7 @@ signal terrain_changed(chunk: TerrainChunk) ## emitted when terrain of a chunk i
 
 var _rebuilding := false
 var heightmap: Heightmap
+var _base_radius := 1.0 ## Radius of the undeformed planet, read from the quadsphere on rebuild.
 #endregion
 
 
@@ -123,6 +132,7 @@ func rebuild_chunks() -> void:
 
 	var chunk_count := 0 # we will emit this later
 	if quadsphere != null and quadsphere.get_surface_count() > 0: #redundant 2nd statement?
+		_base_radius = (quadsphere.surface_get_arrays(0)[Mesh.ARRAY_VERTEX][0] as Vector3).length()
 		var maximum_factor := mini(MAX_CHUNKING_FACTOR, quadsphere.subdivisions)
 		if chunking_factor > maximum_factor:
 			push_warning(
@@ -398,4 +408,45 @@ func brush_deform(local_position: Vector3, strength: float, radius: float, affec
 		if is_instance_valid(chunk) and chunk.brush_deform(local_position, strength, radius):
 			changed_count += 1
 	return changed_count
+	
+## Raises (amount > 0) or lowers (amount < 0) the heightmap around center_dir, then rebuilds chunks.
+## center_dir is in this node's local space; radius_deg is the brush's angular size.
+func apply_brush(center_dir: Vector3, radius_deg: float, amount: float) -> void:
+	if heightmap == null or radius_deg <= 0.0:
+		return
+	center_dir = center_dir.normalized()
+	var max_angle := deg_to_rad(radius_deg)
+	var min_dot := cos(max_angle)
+	var min_h := min_height_ratio * _base_radius
+	var max_h := max_height_ratio * _base_radius
+	var r := heightmap.resolution
+
+	for face in 6:
+		var img := heightmap.faces[face]
+		for y in r:
+			for x in r:
+				var dir := heightmap.pixel_to_dir(face, x, y)
+				var d := dir.dot(center_dir)
+				if d < min_dot:
+					continue # outside the brush
+				var t := acos(clampf(d, -1.0, 1.0)) / max_angle # 0 at centre, 1 at edge
+				var falloff := 1.0 
+				if smooth_brush:
+					falloff = 1.0 - smoothstep(0.0, 1.0, t)
+				var h := img.get_pixel(x, y).r + amount * falloff
+				h = clampf(h, min_h, max_h)                     
+				img.set_pixel(x, y, Color(h, 0, 0))
+	apply_heightmap()
 #endregion
+
+# TEST brush keys (to be removed)
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode in [KEY_UP, KEY_DOWN]:
+		var cam := get_viewport().get_camera_3d()
+		var dir := to_local(cam.global_position)
+		var amount := 0.03 * _base_radius * (1.0 if event.keycode == KEY_UP else -1.0)
+		print("cam global: ", cam.global_position)
+		print("dir local:  ", dir.normalized())
+		print("terrain manager global rotation: ", global_rotation_degrees)
+		print("camera name / parent: ", cam.name, " / ", cam.get_parent().name)
+		apply_brush(dir, 15.0, amount)
