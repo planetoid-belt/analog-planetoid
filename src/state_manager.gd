@@ -1,4 +1,4 @@
-# Autoloads at startup (In project settings -> Globals -> Autoload
+ # Autoloads at startup (In project settings -> Globals -> Autoload
 extends Node
 
 # Possible/allowed states
