@@ -1,12 +1,22 @@
 # MIDI input
 
-This folder contains three pieces:
+Three concepts handle MIDI input:
 
 - `MidiInputHub` opens Godot's MIDI inputs and broadcasts incoming MIDI events.
 - `MidiController` filters events for a device, remaps notes, and optionally
   sends them to its `MidiPlayer` child for SoundFont playback.
 - `MidiMapper` is a UI scene for learning, editing, importing, and exporting a
   controller's note mapping.
+
+### MIDI related controls and documentation
+
+- [Music Theory related to the project](music_theory.md)
+- [Godot documentation: InputEventMidi](https://docs.godotengine.org/en/stable/classes/class_inputeventmidi.html)
+- [Plugin: Godot MIDI Player for Godot Engine 4](https://godotengine.org/asset-library/asset/1667)
+- [Soundfont used in project previously: Jnsgm2.sf2](https://github.com/wrightflyer/SF2_SoundFonts/blob/master/Jnsgm2.sf2),
+*sourced from [Reddit: What’s the best all-around soundfont?](https://www.reddit.com/r/midi/comments/pmh94q/whats_the_best_allaround_soundfont/)*
+- [Soundfont used in project built using](https://github.com/mrbumpy409/GeneralUser-GS/tree/main)
+
 
 ## Scene setup
 

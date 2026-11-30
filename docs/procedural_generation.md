@@ -54,3 +54,4 @@ Before beginning, we initialize the surface tool: `st := SurfaceTool.new()`. We 
 
 ## Related
 - [Scene Composition for the Planet](scene_composition.md#Planet.tcsn)
+- [Terrain Sculpting](terrain_sculpting.md)
