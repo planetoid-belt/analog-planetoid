@@ -396,18 +396,6 @@ func apply_heightmap() -> void:
 		return
 	for chunk in get_chunks():
 		chunk.apply_heightmap(heightmap)
-
-## Applies a spherical sculpt brush to terrain chunks, returning the number of modified chunks.
-func brush_deform(local_position: Vector3, strength: float, radius: float, affected_chunks: Array[TerrainChunk] = []) -> int:
-	if radius <= 0.0:
-		return 0
-
-	var targets := affected_chunks if not affected_chunks.is_empty() else get_chunks()
-	var changed_count := 0
-	for chunk in targets:
-		if is_instance_valid(chunk) and chunk.brush_deform(local_position, strength, radius):
-			changed_count += 1
-	return changed_count
 	
 ## Raises (amount > 0) or lowers (amount < 0) the heightmap around center_dir, then rebuilds chunks.
 ## center_dir is in this node's local space; radius_deg is the brush's angular size.
@@ -444,22 +432,12 @@ func apply_brush(center_dir: Vector3, radius_deg: float, amount: float) -> void:
 	
 	# rebuild only chunks the brush can reach (+ 2 pixels margin for bilinear sampling)
 	var margin := deg_to_rad(90.0 / (r - 1)) * 2.0
-	var rebuilt := 0
 	for chunk in get_chunks():
 		if chunk.overlaps_cap(center_dir, max_angle + margin):
 			chunk.apply_heightmap(heightmap)
-			rebuilt += 1
-	print("rebuilt ", rebuilt, " chunks") # TEST
+	
+## Radius of the undeformed planet.
+func get_base_radius() -> float:
+	return _base_radius
+	
 #endregion
-
-# TEST brush keys (to be removed)
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode in [KEY_UP, KEY_DOWN]:
-		var cam := get_viewport().get_camera_3d()
-		var dir := to_local(cam.global_position)
-		var amount := 0.03 * _base_radius * (1.0 if event.keycode == KEY_UP else -1.0)
-		print("cam global: ", cam.global_position)
-		print("dir local:  ", dir.normalized())
-		print("terrain manager global rotation: ", global_rotation_degrees)
-		print("camera name / parent: ", cam.name, " / ", cam.get_parent().name)
-		apply_brush(dir, 15.0, amount)
