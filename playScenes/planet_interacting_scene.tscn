@@ -21,7 +21,6 @@ rotation_margin_degrees = 45.0
 [node name="PlanetInteractor" type="Node3D" parent="Camera3D" unique_id=926724643 node_paths=PackedStringArray("ray")]
 script = ExtResource("4_myqia")
 ray = NodePath("RayCast3D")
-log_ray_hits_each_physics_tick = true
 
 [node name="RayCast3D" type="RayCast3D" parent="Camera3D/PlanetInteractor" unique_id=961435533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0920071, 0)
@@ -33,3 +32,5 @@ target_position = Vector3(0, 0, -3)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=93062789]
 environment = SubResource("Environment_m6kmv")
+
+[editable path="planetoid"]
