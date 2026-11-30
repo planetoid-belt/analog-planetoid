@@ -75,7 +75,7 @@ func _ensure_components() -> void:
 			mesh_instance = MeshInstance3D.new()
 			mesh_instance.name = "MeshInstance3D"
 			add_child(mesh_instance)
-			_set_editor_owner(mesh_instance)
+			#_set_editor_owner(mesh_instance)
 
 	if collision_shape == null or not is_instance_valid(collision_shape):
 		collision_shape = get_node_or_null("CollisionShape3D") as CollisionShape3D
@@ -83,7 +83,7 @@ func _ensure_components() -> void:
 			collision_shape = CollisionShape3D.new()
 			collision_shape.name = "CollisionShape3D"
 			add_child(collision_shape)
-			_set_editor_owner(collision_shape)
+			#_set_editor_owner(collision_shape)
 
 
 ## Sets the edited scene root as owner for the node in editor mode.

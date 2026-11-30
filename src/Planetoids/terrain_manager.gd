@@ -282,7 +282,7 @@ func _create_chunk(chunk_name: String, mesh: ArrayMesh) -> void:
 	chunk.name = chunk_name
 	chunk.set_meta(&"generated_by_terrain_manager", true)
 	add_child(chunk)
-	_set_editor_owner(chunk)
+	# _set_editor_owner(chunk)
 	chunk.configure(mesh, collision_enabled)
 	if not chunk.mesh_changed.is_connected(_on_chunk_mesh_changed):
 		chunk.mesh_changed.connect(_on_chunk_mesh_changed)
