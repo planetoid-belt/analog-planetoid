@@ -83,6 +83,8 @@ func _notification(what: int) -> void:
 #region Strokes
 ## Starts sculpting for a held note. Pitch below 0.5 digs, above raises.
 func start_stroke(id: String, pitch: float, strength: float = 1.0) -> void:
+	print(id, ": ", pitch, ", ", strength)
+	
 	var offset := pitch - 0.5                         # -0.5 (lowest) .. +0.5 (highest)
 	var direction := -1.0 if offset < 0.0 else 1.0    # below middle digs, above raises
 	var size := absf(offset) * 2.0                    # 0 at the middle, 1 at the ends
@@ -152,3 +154,21 @@ func _camera_dir() -> Vector3:
 		return Vector3.FORWARD
 	return terrain_manager.to_local(cam.global_position).normalized()
 #endregion
+
+
+func _on_midi_input_hub_midi_event(event: InputEventMIDI) -> void:
+	if (event.message == MIDI_MESSAGE_NOTE_ON):
+		start_stroke(str(event.pitch), (event.pitch-48)/24.0, (event.velocity)/128.0)
+	if (event.message == MIDI_MESSAGE_NOTE_OFF):
+		end_stroke(str(event.pitch))
+	#print(_strokes)
+	
+	
+func _print_midi_info(midi_event):
+	print(midi_event)
+	print("Channel ", midi_event.channel, " Message ", midi_event.message)
+	print("Pitch ", midi_event.pitch, " Velocity ", midi_event.velocity)
+	#print("Instrument ", midi_event.instrument)
+	print("Pressure ", midi_event.pressure)
+	#print("Controller number: ", midi_event.controller_number)
+	#print("Controller value: ", midi_event.controller_value)
