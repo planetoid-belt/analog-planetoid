@@ -25,6 +25,13 @@ enum Placement { CENTER, RANDOM_VISIBLE }
 @export var placement: Placement = Placement.RANDOM_VISIBLE
 const MAX_PLACEMENT_TRIES := 20
 
+## Brush size for the lowest pitch, in degrees.
+@export var min_radius_deg: float = 6.0
+## Brush size for the highest pitch, in degrees.
+@export var max_radius_deg: float = 25.0
+
+const NUM_SLOTS := 5
+
 ## Direction from the planet centre toward the camera, in TerrainManager space.
 func _camera_dir() -> Vector3:
 	var cam := get_viewport().get_camera_3d()
@@ -64,6 +71,14 @@ func random_dir_in_cap(center: Vector3, angle_deg: float) -> Vector3:
 
 	return (center * cos_theta + (tangent * cos(phi) + bitangent * sin(phi)) * sin_theta).normalized()
 
+## Maps a normalized pitch (0 = lowest, 1 = highest) to a brush radius in degrees.
+func radius_for_pitch(pitch: float) -> float:
+	return lerpf(min_radius_deg, max_radius_deg, pitch)
+
+## Normalized pitch for keyboard slot 1..NUM_SLOTS (slot 1 = 0.0, last slot = 1.0).
+func _slot_to_pitch(slot: int) -> float:
+	return float(slot - 1) / float(NUM_SLOTS - 1)
+
 ## Raises (strength > 0) or lowers (strength < 0) the terrain at the picked location.
 ## strength 1.0 = one normal press. radius_deg <= 0 uses brush_radius_deg.
 func sculpt(strength: float, radius_deg: float = -1.0) -> void:
@@ -74,6 +89,12 @@ func sculpt(strength: float, radius_deg: float = -1.0) -> void:
 	
 ## Keyboard test: Up raises, Down lowers. Only active when debug_keys is on.
 func _unhandled_input(event: InputEvent) -> void:
+	for i in range(1, 6):
+		var action := "sculpt_%d" % i
+		if event.is_action_pressed(action):
+			sculpt(1.0, radius_for_pitch(_slot_to_pitch(i)))
+		elif event.is_action_released(action):
+			print(action, " released")
 	if not debug_keys:
 		return
 	if event is InputEventKey and event.pressed:
@@ -81,12 +102,3 @@ func _unhandled_input(event: InputEvent) -> void:
 			sculpt(1.0)
 		elif event.keycode == KEY_DOWN:
 			sculpt(-1.0)		
-
-func _ready() -> void:
-	# TEST random_dir_in_cap (remove after)
-	var c := _camera_dir()
-	var min_dot := 1.0
-	for i in 1000:
-		var d := random_dir_in_cap(c, 30.0)
-		min_dot = minf(min_dot, d.dot(c))
-	print("widest sample: ", rad_to_deg(acos(min_dot)), "°")   # just under 30
