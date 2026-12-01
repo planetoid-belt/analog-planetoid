@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="analog-planetoid"
-run/main_scene="uid://c3l5ehu1g0ni"
+run/main_scene="uid://ibluvs4to5co"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://assets/2d/icon.svg"
 
