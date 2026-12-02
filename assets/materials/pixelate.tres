@@ -1,7 +1,0 @@
-[gd_resource type="ShaderMaterial" format=3 uid="uid://c2jos38ucjkla"]
-
-[ext_resource type="Shader" uid="uid://dv4molb33632w" path="res://assets/shaders/pixelate.gdshader" id="1_dh5bw"]
-
-[resource]
-render_priority = 0
-shader = ExtResource("1_dh5bw")

@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://d5o208r0b6rc" path="res://packedScenes/stateManagement/finished.tscn" id="9_1ww0x"]
 [ext_resource type="PackedScene" uid="uid://dqhjwxtgvhkup" path="res://packedScenes/stateManagement/galaxy.tscn" id="10_fk78h"]
 [ext_resource type="PackedScene" uid="uid://byhvldnhjj6jc" path="res://packedScenes/stateManagement/prepare.tscn" id="11_7m3vx"]
-[ext_resource type="Material" uid="uid://c2jos38ucjkla" path="res://assets/materials/pixelate.tres" id="12_84um2"]
+[ext_resource type="Material" uid="uid://c2jos38ucjkla" path="res://assets/materials/postProc.tres" id="12_84um2"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_8twhp"]
 material = ExtResource("12_84um2")

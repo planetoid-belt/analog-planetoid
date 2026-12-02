@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c2jos38ucjkla"]
+
+[ext_resource type="Shader" uid="uid://dv4molb33632w" path="res://assets/shaders/postProc.gdshader" id="1_dh5bw"]
+[ext_resource type="Texture2D" uid="uid://cfrktfxp72yu2" path="res://assets/2d/paletteRed.png" id="2_6s27t"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_dh5bw")
+shader_parameter/palette = ExtResource("2_6s27t")
+shader_parameter/paletteWidth = 9
+shader_parameter/paletteHeight = 1
