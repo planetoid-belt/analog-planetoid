@@ -2,8 +2,23 @@ shader_type spatial;
 render_mode unshaded;
 
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
+
+/**
+The color palette used by the shader. 
+Make sure to specify the correct [code]paletteWidth[/code] & [code]paletteHeight[/code]
+*/
 uniform sampler2D palette: filter_nearest;
+
+/** 
+Assuming uniform squares of colors in a palette, how many colors wide is it? 
+I.e How many colors are in a palette row? 
+*/
 uniform int paletteWidth;
+
+/** 
+Assuming uniform squares of colors in a palette, how many colors tall is it? 
+I.e how many rows of colors are there? 
+*/
 uniform int paletteHeight;
 const float pixelSize = 1.0;
 
