@@ -5,7 +5,7 @@ uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_n
 uniform sampler2D palette: filter_nearest;
 uniform int paletteWidth;
 uniform int paletteHeight;
-const float pixelSize = 4.0;
+const float pixelSize = 1.0;
 
 vec3 pixelate(vec2 viewportSize, vec2 screenUV) {
 	vec2 numPixels = viewportSize / pixelSize;
@@ -16,18 +16,19 @@ vec3 pixelate(vec2 viewportSize, vec2 screenUV) {
 }
 
 void applyPalette(inout vec3 color) {
-	float closestDistance = 3.0;
+	float closestDistance = 999.9;
+	vec3 closestColor;
 	for (int y = 0; y < paletteHeight; y++) {
 		for (int x = 0; x < paletteWidth; x++) {
 			vec3 paletteColor = texelFetch(palette, ivec2(x, y), 0).rgb;
-			float colorDistance = distance(color, paletteColor);
-			if (colorDistance < closestDistance) {
-				color = paletteColor;
-				closestDistance = colorDistance;
+			float paletteDistance = distance(color, paletteColor);
+			if (paletteDistance < closestDistance) {
+				closestColor = paletteColor;
+				closestDistance = paletteDistance;
 			}
 		}
 	}
-	// color = vec3(distance(vec3(0.0, 0.0, 0.0), vec3(1.0, 1.0, 1.0)) / 3.0, 0.0, 0.0);
+	color = closestColor;
 }
 
 void vertex() {

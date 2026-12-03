@@ -7,5 +7,5 @@
 render_priority = 0
 shader = ExtResource("1_dh5bw")
 shader_parameter/palette = ExtResource("2_6s27t")
-shader_parameter/paletteWidth = 9
+shader_parameter/paletteWidth = 8
 shader_parameter/paletteHeight = 1
