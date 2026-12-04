@@ -8,17 +8,17 @@ uniform vec3 space_blue : source_color =
 
 // Parameters
 uniform float stars_per : hint_range(0.0, 1.0) = 0.0; // percentage of stars in sky
-uniform float star_brightness = 2.3;
+uniform float star_brightness = 3.3;
 uniform float twinkle_speed = 3.0;
-uniform float star_movement = 0.00;
+uniform float star_movement = 0.005;
+uniform float flare_scale = 0.1; 
 
 // Random generator 
 float hash21(vec2 p)
 {	
-	p += vec2(17.31, 41.87);
-	p = fract(p * vec2(127.1, 311.7));
-	p += dot(p, p + 74.7);
-	return fract(p.x * p.y);
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
 }
 
 // Divide sky into grid
@@ -52,13 +52,32 @@ float star_layer(
 		hash21(cell + vec2(12.4, 75.2)),
 		hash21(cell + vec2(83.1, 42.7))) - 0.5;
 
-
+	float px = min(length(fwidth(dir)) * grid / 3.1415926, 0.5); // pixel size in cell units
 	float size_random = hash21(cell + vec2(51.7, 19.3));
 	float size = base_size * (0.65 + size_random * 1.6); // set star sizes
+	float min_size = px * 1.5;
+	float fade = clamp(size / max(min_size, 0.00001), 0.0, 1.0);
+	size = max(size, min_size);
 
-	float distance_to_star = length(local - star_position * 0.72);
-	float star = 1.0 - smoothstep(0.0, size, distance_to_star); // bright center stars with smoothed edges
-
+	// circular star 
+	float star = 0.0;
+	vec2 dir_vec = local - star_position * 0.72;
+	if (base_size < 0.05) {
+		float distance_to_star = length(dir_vec);
+		star = 1.0 - smoothstep(0.0, size, distance_to_star); // bright center stars with smoothed edges
+		star *= fade * fade;
+	}
+	else {
+		float star_size = min(size * 12.0, 12.0); // how wide 4 point star is 
+		vec2 q = abs(dir_vec) / star_size; // normalised vec, so that 1 is exactly at the points of the star
+		float star_shape = 2.0 * sqrt(q.x) + sqrt(q.y); // curved edges, how long and how wide
+		float main = 1.0 - smoothstep(0.0, 1.0, star_shape); // gradient flickering
+		main = pow(main, 1.5); // sharper glow
+		float center = 1.0 - smoothstep(0.0, size * 0.5, length(dir_vec)); // smaller but original circular star
+		star = max(main, center); // each pixel takes max of the two values in time
+	
+	}
+	
 	// each star gets a random phase and speed so they don't twinkle at the same time
 	float phase = hash21(cell + vec2(14.2, 91.7)) * 6.2831853;
 	float speed = 0.6 + hash21(cell + vec2(71.3, 23.8)) * 1.2;

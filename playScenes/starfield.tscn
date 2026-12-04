@@ -18,9 +18,10 @@ shader = ExtResource("6_twa25")
 shader_parameter/space_color = Color(0.001, 0.0005, 0.01, 1)
 shader_parameter/space_blue = Color(0.004, 0.002, 0.025, 1)
 shader_parameter/stars_per = 0.0
-shader_parameter/star_brightness = 2.3
+shader_parameter/star_brightness = 3.3
 shader_parameter/twinkle_speed = 3.0
-shader_parameter/star_movement = 0.0
+shader_parameter/star_movement = 0.005
+shader_parameter/flare_scale = 0.1
 
 [sub_resource type="Sky" id="Sky_ylpkr"]
 sky_material = SubResource("ShaderMaterial_36vf0")

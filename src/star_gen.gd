@@ -1,6 +1,6 @@
 extends WorldEnvironment
 
-@export var num_stars_press: float = 0.10 
+@export var num_stars_press: float = 0.10
 
 var _sky_material: ShaderMaterial
 var _current_fill: float = 0.0
