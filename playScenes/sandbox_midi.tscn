@@ -45,13 +45,12 @@ editor_description = "Reads all MIDI input controllers and serializes them accor
 Receives MIDI inputs and propagates them down to respective controller children"
 
 [node name="MidiPlayer" parent="MidiInputHub" unique_id=132558901 instance=ExtResource("5_midi_player")]
-soundfont = "res://assets/audio/Jnsgm2.sf2"
+soundfont = "res://assets/audio/Instruments_5.sf2"
 
 [node name="AlesisMidiController" parent="MidiInputHub" unique_id=212663071 instance=ExtResource("2_n5ol4")]
 editor_description = "MIDI controller controls sound mapping for a singular physical controller"
 midi_input_name = "VMini"
 midi_player_path = NodePath("../MidiPlayer")
-program_number = 6
 print_midi = true
 input_hub_path = NodePath("..")
 
@@ -61,7 +60,6 @@ midi_input_name = "Launchpad MK2 4"
 mapping_path = "res://bottom row C.json"
 midi_player_path = NodePath("../MidiPlayer")
 output_channel = 1
-program_number = 14
 print_midi = true
 input_hub_path = NodePath("..")
 

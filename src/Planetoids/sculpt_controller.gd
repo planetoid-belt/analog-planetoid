@@ -83,7 +83,7 @@ func _notification(what: int) -> void:
 #region Strokes
 ## Starts sculpting for a held note. Pitch below 0.5 digs, above raises.
 func start_stroke(id: String, pitch: float, strength: float = 1.0) -> void:
-	print(id, ": ", pitch, ", ", strength)
+	# print(id, ": ", pitch, ", ", strength)
 	
 	var offset := pitch - 0.5                         # -0.5 (lowest) .. +0.5 (highest)
 	var direction := -1.0 if offset < 0.0 else 1.0    # below middle digs, above raises
@@ -156,12 +156,28 @@ func _camera_dir() -> Vector3:
 #endregion
 
 
-func _on_midi_input_hub_midi_event(event: InputEventMIDI) -> void:
-	if (event.message == MIDI_MESSAGE_NOTE_ON):
-		start_stroke(str(event.pitch), (event.pitch-48)/24.0, (event.velocity)/128.0)
-	if (event.message == MIDI_MESSAGE_NOTE_OFF):
-		end_stroke(str(event.pitch))
-	#print(_strokes)
+func _on_launchpad_midi_event(event: InputEventMIDI) -> void:
+	var stroke_id := "launchpad:%d:%d:%d" % [
+		event.device,
+		event.channel,
+		event.pitch,
+	]
+
+	if event.message == MIDI_MESSAGE_NOTE_ON and event.velocity > 0:
+		# Keep the normalized pitch in the valid 0..1 range.
+		# TODO: Maybe move normalisation into each controller
+		# Since they'll be different for  
+		var normalized_pitch := clampf((float(event.pitch) - 48.0) / 24.0, 0.0, 1.0)
+		var strength := float(event.velocity) / 127.0
+		start_stroke(stroke_id, normalized_pitch, strength)
+	elif (
+		event.message == MIDI_MESSAGE_NOTE_OFF
+		or (
+			event.message == MIDI_MESSAGE_NOTE_ON
+			and event.velocity == 0
+		)
+	):
+		end_stroke(stroke_id)
 	
 	
 func _print_midi_info(midi_event):
@@ -172,3 +188,7 @@ func _print_midi_info(midi_event):
 	print("Pressure ", midi_event.pressure)
 	#print("Controller number: ", midi_event.controller_number)
 	#print("Controller value: ", midi_event.controller_value)
+
+
+func _on_launch_pad_midi_controller_mapped_midi_event(event: InputEventMIDI) -> void:
+	pass # Replace with function body.
