@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://cuyd1qv0pn26e" path="res://addons/midi/MidiPlayer.tscn" id="5_myqia"]
 [ext_resource type="PackedScene" uid="uid://c3mnhiqtxyl8n" path="res://midi_input/midi_controller.tscn" id="6_pa6mb"]
 [ext_resource type="Script" uid="uid://dxf16gq1yo3lq" path="res://midi_input/launchpad_led_bridge.gd" id="7_myqia"]
+[ext_resource type="PackedScene" uid="uid://baglhrpryv6ww" path="res://midi_input/gamepad_controller.tscn" id="8_pa6mb"]
 
 [sub_resource type="Environment" id="Environment_m6kmv"]
 background_mode = 1
@@ -84,6 +85,10 @@ midi_input_name = "USB Midi 4i4o"
 midi_player_path = NodePath("../MidiPlayer")
 preset_number = 64
 input_hub_path = NodePath("..")
+
+[node name="GuitarGamepadController" parent="MidiInputHub" unique_id=1401552702 instance=ExtResource("8_pa6mb")]
+midi_player_path = NodePath("../MidiPlayer")
+output_channel = 4
 
 [node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub" unique_id=749953179]
 script = ExtResource("7_myqia")
