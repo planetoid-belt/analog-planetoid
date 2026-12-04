@@ -21,6 +21,7 @@ func _enter_tree() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMIDI:
+		if event.message == 248: return
 		midi_event.emit(event as InputEventMIDI)
 
 
