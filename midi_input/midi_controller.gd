@@ -1,3 +1,5 @@
+@icon("res://midi_input/controller.svg")
+
 extends Node
 ## MIDI Controller
 ##
@@ -201,6 +203,8 @@ func save_mapping(path: String = "") -> bool:
 	file.store_string(JSON.stringify(document, "\t"))
 	return true
 
+func receive_midi_event(event: InputEventMIDI) -> void:
+	_on_midi_event(event)
 
 # MIDI input pipeline
 
