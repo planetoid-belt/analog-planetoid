@@ -15,6 +15,9 @@ curr_state.Create: [curr_state.Prepare, curr_state.Finished, curr_state.Attract]
 curr_state.Finished: [curr_state.Create, curr_state.Galaxy, curr_state.Attract],
 curr_state.Galaxy: [curr_state.Finished, curr_state.Attract]}
 
+## a list of planetoids. This should be updated using signals somehow...
+## Unsure how this will connect.
+var planetoids: Array[Node3D]
 
 var state: curr_state = curr_state.Attract
 
@@ -50,6 +53,8 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
 		print("key: ", event.as_text(), " | host_next? ", event.is_action_pressed("host_next"))
+
+
 
 # Called when the node enters the scene tree for the first time.
 #func _ready() -> void:
