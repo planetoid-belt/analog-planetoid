@@ -18,6 +18,7 @@ const TRANSITION_ANIMATION := &"anchor_transition"
 var planetoids: Array[Node3D] = []
 var anchors: Array[Node3D] = []
 var galaxy_anchor: Node3D = null
+var active_planetoid_index: int = 0
 var current_anchor_index: int = -1
 var current_anchor: Node3D = null
 
@@ -63,13 +64,14 @@ func _apply_state(target_state: StateManager.curr_state, instant: bool) -> void:
 			if not is_instance_valid(galaxy_anchor):
 				refresh_planetoids()
 			transition_to_anchor(galaxy_anchor, instant)
-		StateManager.curr_state.Attract, StateManager.curr_state.Finished:
-			# Dev behavior: move to the IdleAnchor of the first planetoid in main_scene.
+		StateManager.curr_state.Attract, StateManager.curr_state.Prepare, StateManager.curr_state.Finished:
 			if planetoids.is_empty():
 				refresh_planetoids()
-			transition_to_planetoid(0, &"IdleAnchor", instant)
-		_:
-			pass
+			transition_to_planetoid(active_planetoid_index, &"IdleAnchor", instant)
+		StateManager.curr_state.Create:
+			if planetoids.is_empty():
+				refresh_planetoids()
+			transition_to_planetoid(active_planetoid_index, &"PassAnchor", instant)
 
 
 func _process(_delta: float) -> void:
@@ -217,6 +219,7 @@ func transition_to_planetoid(planetoid_index: int, anchor_name: StringName = &"P
 		push_warning("CameraRig: Planetoid index %d out of range." % planetoid_index)
 		return
 
+	active_planetoid_index = planetoid_index
 	var planetoid := planetoids[planetoid_index]
 	for anchor in get_anchors_in_planetoid(planetoid):
 		if anchor.name == anchor_name:
