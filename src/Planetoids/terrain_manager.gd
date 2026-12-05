@@ -71,6 +71,21 @@ const MAX_CHUNKING_FACTOR := 6
 ## Brush shape. Off = hard edge. On = smooth rounded hill.
 @export var smooth_brush := false
 
+
+@export_group("Debug") #AI generated
+## Fills the heightmap with noise terrain on start, to test water/biomes without sculpting.
+@export var fill_test_terrain_on_start := false
+## Size of the test terrain features. Higher = more, smaller hills.
+@export var test_terrain_frequency := 4.0
+## Stretches the noise toward the min/max height. Higher = deeper valleys and taller peaks.
+@export var test_terrain_contrast := 2.0
+## Layers of detail. More = rougher terrain.
+@export_range(1, 8) var test_terrain_octaves := 5
+## Sharp mountain ridges instead of rounded hills.
+@export var test_terrain_ridged := false
+## Seed for the test terrain. Change it for a different planet.
+@export var test_terrain_seed := 0
+
 #endregion
 
 
@@ -92,6 +107,8 @@ func _ready() -> void:
 	if heightmap == null:
 		heightmap = Heightmap.new(heightmap_resolution)
 	rebuild_chunks()
+	if fill_test_terrain_on_start and not Engine.is_editor_hint():
+		fill_test_terrain()
 		
 ## Disconnects listeners from [member quadsphere] before leaving the scene tree.
 func _exit_tree() -> void:
@@ -356,7 +373,7 @@ class ChunkData:
 
 ## Projects a 3D vertex onto the normalized [0, 1] UV plane of a given cube face.
 func _get_face_uv(vertex: Vector3, face_index: int) -> Vector2:
-	return Heightmap.dir_to_uv(vertex, face_index)
+	return PlanetMap.dir_to_uv(vertex, face_index)
 
 ## Finds the matching source mesh surface index on [member quadsphere] for a given cube face.
 func _get_source_surface_for_face(face_index: int) -> int:
@@ -411,7 +428,7 @@ func apply_brush(center_dir: Vector3, radius_deg: float, amount: float) -> void:
 
 	for face in 6:
 		# Skip faces we cannot reach
-		var face_center := Heightmap.uv_to_dir(face, Vector2(0.5, 0.5))
+		var face_center := PlanetMap.uv_to_dir(face, Vector2(0.5, 0.5))
 		if face_center.angle_to(center_dir) > max_angle + deg_to_rad(55.0):
 			continue # brush can't reach this face
 			
@@ -439,5 +456,28 @@ func apply_brush(center_dir: Vector3, radius_deg: float, amount: float) -> void:
 ## Radius of the undeformed planet.
 func get_base_radius() -> float:
 	return _base_radius
+
+
+## Debug: fills the heightmap with seamless noise between the min and max height, then rebuilds.
+func fill_test_terrain() -> void:
+	if heightmap == null:
+		return
+	var noise := FastNoiseLite.new()
+	noise.seed = test_terrain_seed
+	noise.frequency = test_terrain_frequency
+	noise.fractal_type = FastNoiseLite.FRACTAL_RIDGED if test_terrain_ridged else FastNoiseLite.FRACTAL_FBM
+	noise.fractal_octaves = test_terrain_octaves
+	var min_h := min_height_ratio * _base_radius
+	var max_h := max_height_ratio * _base_radius
+	var r := heightmap.resolution
+	for face in 6:
+		for y in r:
+			for x in r:
+				var dir := heightmap.pixel_to_dir(face, x, y)
+				var n := noise.get_noise_3dv(dir)                     # ~ -0.5..0.5 most of the time
+				n = clampf(n * test_terrain_contrast, -1.0, 1.0)      # stretch to use the full range
+				var h := lerpf(min_h, max_h, 0.5 + 0.5 * n)
+				heightmap.faces[face].set_pixel(x, y, Color(h, 0, 0))
+	apply_heightmap()
 	
 #endregion
