@@ -6,7 +6,7 @@
 
 [sub_resource type="Curve3D" id="Curve3D_10iih"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 3),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -3),
 "tilts": PackedFloat32Array(0, 0)
 }
 point_count = 2
@@ -45,7 +45,7 @@ shader_parameter/paletteHeight = 5
 [sub_resource type="QuadMesh" id="QuadMesh_jeyiy"]
 material = SubResource("ShaderMaterial_j0xxr")
 
-[node name="Player" type="Node3D" unique_id=1791074937]
+[node name="CameraRig" type="Node3D" unique_id=1791074937]
 
 [node name="Path3D" type="Path3D" parent="." unique_id=271314299]
 curve = SubResource("Curve3D_10iih")
@@ -54,20 +54,20 @@ curve = SubResource("Curve3D_10iih")
 libraries/ = SubResource("AnimationLibrary_j0xxr")
 
 [node name="PathFollow3D" type="PathFollow3D" parent="Path3D" unique_id=1361175010]
-transform = Transform3D(-0.70710564, 0, -0.7071051, 0, 0.99999845, 0, 0.70710564, 0, -0.7071051, 0, 0, 0)
+transform = Transform3D(0.9999984, 0, 0, 0, 0.99999845, 0, 0, 0, 0.9999976, 0, 0, 0)
 
 [node name="MainCamera" type="Camera3D" parent="Path3D/PathFollow3D" unique_id=1568430652]
 editor_description = "[size=30]hi[/size]"
 transform = Transform3D(1.0000021, 0, 0, 0, 1.0000017, 0, 0, 0, 1.0000015, 0, 0, 0)
 
-[node name="PlanetInteractor" type="Node3D" parent="Path3D/PathFollow3D/MainCamera" unique_id=1391166446 node_paths=PackedStringArray("ray")]
-script = ExtResource("1_45mpm")
-ray = NodePath("RayCast3D")
-
-[node name="RayCast3D" type="RayCast3D" parent="Path3D/PathFollow3D/MainCamera/PlanetInteractor" unique_id=1798162893]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0920071, 0)
-target_position = Vector3(0, 0, -3)
-
 [node name="PostProcCamera" type="MeshInstance3D" parent="Path3D/PathFollow3D/MainCamera" unique_id=1587067258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
 mesh = SubResource("QuadMesh_jeyiy")
+
+[node name="PlanetInteractor" type="Node3D" parent="." unique_id=1391166446 node_paths=PackedStringArray("ray")]
+script = ExtResource("1_45mpm")
+ray = NodePath("RayCast3D")
+
+[node name="RayCast3D" type="RayCast3D" parent="PlanetInteractor" unique_id=1798162893]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0920071, 0)
+target_position = Vector3(0, 0, -3)

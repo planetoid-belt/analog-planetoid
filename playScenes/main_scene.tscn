@@ -1,8 +1,6 @@
 [gd_scene format=4 uid="uid://drtps3umv0ben"]
 
-[ext_resource type="Shader" uid="uid://dv4molb33632w" path="res://assets/shaders/postProc.gdshader" id="2_10iih"]
-[ext_resource type="Texture2D" uid="uid://6cjd6jwkrbd3" path="res://assets/2d/colorPalettes/paletteNeon.png" id="3_10iih"]
-[ext_resource type="Script" uid="uid://bimfi4n82bitt" path="res://src/planet_interactor.gd" id="3_e6ctm"]
+[ext_resource type="PackedScene" uid="uid://b4miw8ad6vnet" path="res://packedScenes/camera_rig.tscn" id="1_jeyiy"]
 [ext_resource type="PackedScene" uid="uid://cj6y8yx3di16d" path="res://packedScenes/planetoid.tscn" id="3_r3dwc"]
 [ext_resource type="Texture2D" uid="uid://dncawqkiv6j26" path="res://assets/2d/godot-prototype-texture/PNG/checker_512x512/checker_cyan_512x512.png" id="5_10iih"]
 [ext_resource type="Script" uid="uid://grf4ldb5fukn" path="res://src/quadsphere.gd" id="5_nsvwt"]
@@ -73,48 +71,10 @@ ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 2.0
 reflected_light_source = 2
 
-[sub_resource type="Curve3D" id="Curve3D_10iih"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 3),
-"tilts": PackedFloat32Array(0, 0)
-}
-point_count = 2
-
-[sub_resource type="Animation" id="Animation_104m3"]
-length = 0.001
-
-[sub_resource type="Animation" id="Animation_yy5hw"]
-resource_name = "anchor_transition"
-length = 2.0
-tracks/0/type = "bezier"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("PathFollow3D:progress_ratio")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"handle_modes": PackedInt32Array(0, 0),
-"points": PackedFloat32Array(0, 0, 0, 0.75, 0, 1, -1.6, 0, 0, 0),
-"times": PackedFloat32Array(0, 2)
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_j0xxr"]
-_data = {
-&"RESET": SubResource("Animation_104m3"),
-&"anchor_transition": SubResource("Animation_yy5hw")
-}
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_j0xxr"]
-render_priority = 0
-shader = ExtResource("2_10iih")
-shader_parameter/palette = ExtResource("3_10iih")
-shader_parameter/paletteWidth = 6
-shader_parameter/paletteHeight = 5
-
-[sub_resource type="QuadMesh" id="QuadMesh_jeyiy"]
-material = SubResource("ShaderMaterial_j0xxr")
-
 [node name="Main" type="Node3D" unique_id=315966380]
+
+[node name="Player" parent="." unique_id=1791074937 instance=ExtResource("1_jeyiy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1527414, 0, 3.7421865)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2122767490]
 
@@ -127,30 +87,3 @@ quadsphere = SubResource("ArrayMesh_j0xxr")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2123685549]
 environment = SubResource("Environment_5r5mg")
-
-[node name="Path3D" type="Path3D" parent="." unique_id=1636974732]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.025143, 0, 5.9764414)
-curve = SubResource("Curve3D_10iih")
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="Path3D" unique_id=1359115214]
-libraries/ = SubResource("AnimationLibrary_j0xxr")
-
-[node name="PathFollow3D" type="PathFollow3D" parent="Path3D" unique_id=1498350758]
-transform = Transform3D(-0.70710564, 0, -0.7071051, 0, 0.99999845, 0, 0.70710564, 0, -0.7071051, 2.6201, 0, 2.6201)
-progress = 3.7046292
-
-[node name="MainCamera" type="Camera3D" parent="Path3D/PathFollow3D" unique_id=1450476399]
-editor_description = "[size=30]hi[/size]"
-transform = Transform3D(1.0000021, 0, 0, 0, 1.0000017, 0, 0, 0, 1.0000015, 0, 0, 0)
-
-[node name="PlanetInteractor" type="Node3D" parent="Path3D/PathFollow3D/MainCamera" unique_id=2013243204 node_paths=PackedStringArray("ray")]
-script = ExtResource("3_e6ctm")
-ray = NodePath("RayCast3D")
-
-[node name="RayCast3D" type="RayCast3D" parent="Path3D/PathFollow3D/MainCamera/PlanetInteractor" unique_id=414253101]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0920071, 0)
-target_position = Vector3(0, 0, -3)
-
-[node name="PostProcCamera" type="MeshInstance3D" parent="Path3D/PathFollow3D/MainCamera" unique_id=389467845]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
-mesh = SubResource("QuadMesh_jeyiy")
