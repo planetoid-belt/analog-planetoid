@@ -75,6 +75,10 @@ func _apply_state(target_state: StateManager.curr_state, instant: bool) -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _is_transitioning and is_instance_valid(current_anchor) and path_follow != null and camera != null:
+		path_follow.global_position = current_anchor.global_position
+		camera.global_basis = Basis(current_anchor.global_basis.get_rotation_quaternion())
+		return
 	if not _is_transitioning or not is_instance_valid(_target_anchor):
 		return
 	if path == null or path_follow == null or camera == null:

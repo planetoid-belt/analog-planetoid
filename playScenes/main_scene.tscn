@@ -1,17 +1,46 @@
 [gd_scene format=4 uid="uid://drtps3umv0ben"]
 
 [ext_resource type="PackedScene" uid="uid://b4miw8ad6vnet" path="res://packedScenes/camera_rig.tscn" id="1_jeyiy"]
+[ext_resource type="Script" uid="uid://ct14aet3uhatx" path="res://src/star_gen.gd" id="2_5r5mg"]
 [ext_resource type="PackedScene" uid="uid://cj6y8yx3di16d" path="res://packedScenes/planetoid.tscn" id="3_r3dwc"]
 [ext_resource type="Texture2D" uid="uid://dncawqkiv6j26" path="res://assets/2d/godot-prototype-texture/PNG/checker_512x512/checker_cyan_512x512.png" id="5_10iih"]
 [ext_resource type="Texture2D" uid="uid://mdqxkhgrekgf" path="res://assets/2d/godot-prototype-texture/PNG/grid_512x512/grid_orange_512x512.png" id="5_gslpy"]
 [ext_resource type="Script" uid="uid://grf4ldb5fukn" path="res://src/quadsphere.gd" id="5_nsvwt"]
+[ext_resource type="Script" uid="uid://d0gtjx7q1bd4j" path="res://src/orbit.gd" id="6_vhtbi"]
 [ext_resource type="PackedScene" uid="uid://cpmssvm30lpbw" path="res://packedScenes/stateManagement/create.tscn" id="7_gslpy"]
 [ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state_screen.gd" id="8_5r5mg"]
-[ext_resource type="Texture2D" uid="uid://cu3m5eo88xxto" path="res://assets/2d/2k_stars_milky_way.jpg" id="8_yy5hw"]
 [ext_resource type="PackedScene" uid="uid://dhs3wdve1glgy" path="res://packedScenes/stateManagement/attract_screen.tscn" id="9_vhtbi"]
 [ext_resource type="PackedScene" uid="uid://d5o208r0b6rc" path="res://packedScenes/stateManagement/finished.tscn" id="10_s2qsk"]
 [ext_resource type="PackedScene" uid="uid://dqhjwxtgvhkup" path="res://packedScenes/stateManagement/galaxy.tscn" id="11_jp7kj"]
+[ext_resource type="Shader" uid="uid://ct5biwk0qwxov" path="res://assets/shaders/starfield.gdshader" id="12_gslpy"]
 [ext_resource type="PackedScene" uid="uid://byhvldnhjj6jc" path="res://packedScenes/stateManagement/prepare.tscn" id="12_rpfhv"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_y2g18"]
+shader = ExtResource("12_gslpy")
+shader_parameter/space_color = Color(0.001, 0.0005, 0.01, 1)
+shader_parameter/space_blue = Color(0.004, 0.002, 0.025, 1)
+shader_parameter/stars_per = 0.0
+shader_parameter/star_brightness = 3.3
+shader_parameter/twinkle_speed = 3.0
+shader_parameter/star_movement = 0.0
+shader_parameter/flare_scale = 0.1
+
+[sub_resource type="Sky" id="Sky_ib2ti"]
+sky_material = SubResource("ShaderMaterial_y2g18")
+
+[sub_resource type="Environment" id="Environment_5r5mg"]
+background_mode = 2
+sky = SubResource("Sky_ib2ti")
+ambient_light_source = 3
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 2.0
+reflected_light_source = 2
+glow_enabled = true
+glow_levels/1 = 12.21
+glow_levels/2 = 5.21
+glow_levels/3 = 2.82
+glow_levels/4 = 0.77
+glow_levels/5 = 0.1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_104m3"]
 specular_mode = 1
@@ -71,30 +100,9 @@ uniform_size = 4.0
 surface_splitting = false
 metadata/_custom_type_script = "uid://grf4ldb5fukn"
 
-[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_gslpy"]
-panorama = ExtResource("8_yy5hw")
-energy_multiplier = 2.0
-
-[sub_resource type="Sky" id="Sky_ib2ti"]
-sky_material = SubResource("PanoramaSkyMaterial_gslpy")
-
-[sub_resource type="Environment" id="Environment_5r5mg"]
-background_mode = 2
-sky = SubResource("Sky_ib2ti")
-ambient_light_source = 3
-ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 2.0
-reflected_light_source = 2
-glow_enabled = true
-glow_levels/1 = 12.21
-glow_levels/2 = 5.21
-glow_levels/3 = 2.82
-glow_levels/4 = 0.77
-glow_levels/5 = 0.1
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gslpy"]
 shading_mode = 0
-albedo_color = Color(1.7029691, 0.90574867, 0.69010705, 1)
+albedo_color = Color(1.913131, 1.0206044, 0.7791832, 1)
 
 [sub_resource type="SphereMesh" id="SphereMesh_m6kmv"]
 material = SubResource("StandardMaterial3D_gslpy")
@@ -141,30 +149,53 @@ _data = {
 
 [node name="Main" type="Node3D" unique_id=315966380]
 
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2123685549]
+environment = SubResource("Environment_5r5mg")
+script = ExtResource("2_5r5mg")
+
 [node name="planetoid" parent="." unique_id=1527083041 instance=ExtResource("3_r3dwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 174.81787, 0, -99.23386)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, -99.234)
 quadsphere = SubResource("ArrayMesh_yy5hw")
 
+[node name="Orbit" type="Node" parent="planetoid" unique_id=1396600955 node_paths=PackedStringArray("center")]
+script = ExtResource("6_vhtbi")
+center = NodePath("../../Sun")
+
 [node name="planetoid2" parent="." unique_id=1114550776 instance=ExtResource("3_r3dwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183.08449, 0, -115.11441)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150.084, 0, -125.114)
 quadsphere = SubResource("ArrayMesh_j0xxr")
+
+[node name="Orbit" type="Node" parent="planetoid2" unique_id=838265393 node_paths=PackedStringArray("center")]
+script = ExtResource("6_vhtbi")
+center = NodePath("../../Sun")
 
 [node name="planetoid3" parent="." unique_id=1989721323 instance=ExtResource("3_r3dwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 208.62231, 0, -72.41)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180, 0, -72.41)
 quadsphere = SubResource("ArrayMesh_j0xxr")
 
+[node name="Orbit" type="Node" parent="planetoid3" unique_id=298267814 node_paths=PackedStringArray("center")]
+script = ExtResource("6_vhtbi")
+center = NodePath("../../Sun")
+
 [node name="planetoid4" parent="." unique_id=1099334974 instance=ExtResource("3_r3dwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106.81117, 0, -148.07088)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110.811, 0, -120.071)
 quadsphere = SubResource("ArrayMesh_j0xxr")
+
+[node name="Orbit" type="Node" parent="planetoid4" unique_id=718547447 node_paths=PackedStringArray("center")]
+script = ExtResource("6_vhtbi")
+center = NodePath("../../Sun")
 
 [node name="Player" parent="." unique_id=1791074937 instance=ExtResource("1_jeyiy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="Path3D" parent="Player" index="0" unique_id=271314299]
+visible = false
 
 [node name="MainCamera" parent="Player/Path3D/PathFollow3D" parent_id_path=PackedInt32Array(1791074937, 1361175010) index="0" unique_id=1568430652]
 current = true
 
 [node name="GalaxyAnchor" type="Node3D" parent="." unique_id=1015228815]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 116.40288, 120, -92.45533)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 100, 120, -90)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=281165060]
 
@@ -186,10 +217,7 @@ script = ExtResource("8_5r5mg")
 show_in = 1
 
 [node name="Sun" type="Node3D" parent="." unique_id=2114431480]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.961151, 0, -142.2864)
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Sun" unique_id=2123685549]
-environment = SubResource("Environment_5r5mg")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -90)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Sun" unique_id=2122767490]
 transform = Transform3D(1, 0, 0, 0, 0.8055976, 0.5924631, 0, -0.5924631, 0.8055976, 0, 0, 8.266745)
