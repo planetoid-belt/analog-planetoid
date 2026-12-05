@@ -1,4 +1,5 @@
 @tool
+class_name Planetoid 
 ## the Planetoid script. This thing manages its children, and it should preferably NOT touch
 ## its grandchildren.
 extends Node3D
@@ -21,13 +22,13 @@ extends Node3D
 		if terrain_manager != null:
 			terrain_manager.quadsphere = value
 
-## an array of textures that can be used to keep track of the planetoid's terrain.
-## For instance, a height map. This is managed by the TerrainManager.
-@export var maps: Array[Texture2D]
-
 ## the animation player that controls rotation of the planetoid.
 ## For any element that you want to have animated, use the animation player to manage it.
 @export var animation_player: AnimationPlayer
+
+## All planet maps by name ("height", "humidity", "biome", ...), each a [PlanetMap].
+## Children own their maps; Planetoid collects them here so any system can look them up.
+var maps: Dictionary = {}
 
 var _source_mesh_instance: MeshInstance3D
 var _source_mesh_was_visible := true
@@ -49,6 +50,27 @@ func _ready() -> void:
 		_update_source_mesh_visibility(terrain_manager.get_chunks().size())
 	if animation_player != null and not animation_player.is_playing() and animation_player.has_animation("revolution"):
 		animation_player.play("revolution")
+
+	_register_child_maps() # NEW
+
+
+#region Maps
+## Adds or replaces a map under a name.
+func register_map(map_name: String, map: PlanetMap) -> void:
+	maps[map_name] = map
+
+
+## Returns the map with this name, or null if there is none.
+func get_map(map_name: String) -> PlanetMap:
+	return maps.get(map_name, null)
+
+
+## Collects the maps owned by children. Children are ready before us, so their maps exist.
+func _register_child_maps() -> void:
+	if terrain_manager != null and terrain_manager.heightmap != null:
+		register_map("height", terrain_manager.heightmap)
+#endregion
+
 
 # helper function for making sure that we have everything ready :)
 # ai generated.
