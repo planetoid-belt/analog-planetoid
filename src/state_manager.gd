@@ -19,7 +19,7 @@ curr_state.Galaxy: [curr_state.Finished, curr_state.Attract]}
 ## Unsure how this will connect.
 var planetoids: Array[Node3D]
 
-var state: curr_state = curr_state.Attract
+var state: curr_state = curr_state.Galaxy
 
 # Move to next state, block unallowed
 func go(next:curr_state) -> void:

@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://b4miw8ad6vnet"]
 
+[ext_resource type="Script" uid="uid://dqr8sbw4uctsf" path="res://packedScenes/camera_rig.gd" id="1_30vvu"]
 [ext_resource type="Script" uid="uid://bimfi4n82bitt" path="res://src/planet_interactor.gd" id="1_45mpm"]
 [ext_resource type="Shader" uid="uid://dv4molb33632w" path="res://assets/shaders/postProc.gdshader" id="2_1wap4"]
 [ext_resource type="Texture2D" uid="uid://6cjd6jwkrbd3" path="res://assets/2d/colorPalettes/paletteNeon.png" id="3_10dne"]
@@ -45,7 +46,12 @@ shader_parameter/paletteHeight = 5
 [sub_resource type="QuadMesh" id="QuadMesh_jeyiy"]
 material = SubResource("ShaderMaterial_j0xxr")
 
-[node name="CameraRig" type="Node3D" unique_id=1791074937]
+[node name="CameraRig" type="Node3D" unique_id=1791074937 node_paths=PackedStringArray("path", "animation_player", "path_follow", "camera")]
+script = ExtResource("1_30vvu")
+path = NodePath("Path3D")
+animation_player = NodePath("Path3D/AnimationPlayer")
+path_follow = NodePath("Path3D/PathFollow3D")
+camera = NodePath("Path3D/PathFollow3D/MainCamera")
 
 [node name="Path3D" type="Path3D" parent="." unique_id=271314299]
 curve = SubResource("Curve3D_10iih")
@@ -70,4 +76,7 @@ ray = NodePath("RayCast3D")
 
 [node name="RayCast3D" type="RayCast3D" parent="PlanetInteractor" unique_id=1798162893]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0920071, 0)
+visible = false
+enabled = false
+exclude_parent = false
 target_position = Vector3(0, 0, -3)
