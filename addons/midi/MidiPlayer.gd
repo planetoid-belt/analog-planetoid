@@ -751,8 +751,8 @@ func receive_raw_midi_message( input_event:InputEventMIDI ) -> void:
 			# InputEventMIDIはMIDI System Eventを飛ばしてこない！
 			pass
 		_:
-			print( "unknown message %x" % input_event.message )
-			breakpoint
+			print( "unknown message %s" % input_event )
+			#breakpoint
 
 ## ピッチベンド処理
 ## @param	channel	チャンネルステータス

@@ -28,7 +28,7 @@ var _input_name_resolved := true
 @export_range(0, 15, 1) var output_channel: int = 0
 
 ## SoundFont preset program (0-127) selected for this controller's channel.
-@export_range(0, 127, 1) var program_number: int = 0
+@export_range(0, 127, 1) var preset_number: int = 0
 
 ## SoundFont bank selected for this controller's channel (0-16383).
 @export_range(0, 16383, 1) var bank_number: int = 0
@@ -70,7 +70,7 @@ func _ready() -> void:
 	if not midi_input_name.is_empty():
 		_device_id = _input_hub._connected_midi_inputs.find(midi_input_name)
 		_input_name_resolved = _device_id >= 0
-
+		print(_input_name_resolved)
 		if not _input_name_resolved:
 			push_warning(
 				"MIDI input '%s' is not connected; this controller will ignore MIDI events."
@@ -310,7 +310,7 @@ func _configure_output_channel() -> void:
 		return
 
 	var channel_status = midi_player.channel_status[output_channel]
-	channel_status.program = program_number
+	channel_status.program = preset_number
 	channel_status.bank = bank_number
 
 
