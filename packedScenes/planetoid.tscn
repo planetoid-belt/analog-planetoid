@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://lgoxu0opjq5x" path="res://src/Planetoids/planetoid.gd" id="1_iqx3a"]
 [ext_resource type="Material" uid="uid://djxbx452kuahv" path="res://assets/materials/planetoid_mat.tres" id="2_errtf"]
 [ext_resource type="Script" uid="uid://bwompoh5ew8pf" path="res://src/Planetoids/terrain_manager.gd" id="3_iqx3a"]
+[ext_resource type="Script" uid="uid://ck3yqwohb0h58" path="res://src/runtime_disable.gd" id="4_fxqu7"]
 [ext_resource type="Script" uid="uid://grf4ldb5fukn" path="res://src/quadsphere.gd" id="4_ghgkn"]
 [ext_resource type="Texture2D" uid="uid://c64q4tjqugfd6" path="res://assets/2d/godot-prototype-texture/PNG/logo_512x512/logo_blue_512x512.png" id="6_yyhhu"]
 [ext_resource type="Script" uid="uid://dcuwkxg3tpdoa" path="res://src/Planetoids/sculpt_controller.gd" id="7_fxqu7"]
@@ -26,6 +27,24 @@ subdivisions = 16
 uniform_size = 4.0
 surface_splitting = false
 metadata/_custom_type_script = "uid://grf4ldb5fukn"
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nla5k"]
+shading_mode = 0
+albedo_color = Color(0.4745098, 0.4627451, 1, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tq44f"]
+material = SubResource("StandardMaterial3D_nla5k")
+top_radius = 0.0
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yyhhu"]
+shading_mode = 0
+albedo_color = Color(0.4745098, 1, 1, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fxqu7"]
+material = SubResource("StandardMaterial3D_yyhhu")
+top_radius = 0.0
+height = 1.0
 
 [sub_resource type="Animation" id="Animation_yyhhu"]
 length = 0.001
@@ -114,16 +133,38 @@ height = 6.0
 radial_segments = 32
 rings = 16
 
-[node name="planetoid" type="Node3D" unique_id=1527083041 node_paths=PackedStringArray("anchor_node", "terrain_manager", "animation_player")]
+[node name="Planetoid" type="Node3D" unique_id=1527083041 node_paths=PackedStringArray("anchor_node", "terrain_manager", "animation_player")]
 editor_description = "The Planet holds a ChunkManager which manages chunks of meshes, which are based on the hexasphere. You can interact with each chunk on some base level via the editor. "
 script = ExtResource("1_iqx3a")
-anchor_node = NodePath("Anchor")
+anchor_node = NodePath("PassAnchor")
 terrain_manager = NodePath("TerrainManager")
 quadsphere = SubResource("ArrayMesh_nla5k")
 animation_player = NodePath("AnimationPlayer")
 
-[node name="Anchor" type="Node3D" parent="." unique_id=330787732]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
+[node name="PassAnchor" type="Node3D" parent="." unique_id=330787732]
+editor_description = "look for this anchor when you are switching to pass stage.
+
+This anchor has a RemoteTransform3D child which pushes its rotation to IdleAnchor."
+transform = Transform3D(1, 0, 0, 0, 0.9063077, 0.42261824, 0, -0.42261824, 0.9063077, 0, 2.5, 6)
+
+[node name="RemoteTransform3D" type="RemoteTransform3D" parent="PassAnchor" unique_id=736169112]
+remote_path = NodePath("../../IdleAnchor")
+update_position = false
+update_scale = false
+
+[node name="DebugArrow" type="MeshInstance3D" parent="PassAnchor" unique_id=922379602]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("CylinderMesh_tq44f")
+script = ExtResource("4_fxqu7")
+
+[node name="IdleAnchor" type="Node3D" parent="." unique_id=1037804314]
+editor_description = "look for this anchor when you are switching to idle/view state."
+transform = Transform3D(1, 0, 0, 0, 0.9063077, 0.42261824, 0, -0.42261824, 0.9063077, 0, 4, 10)
+
+[node name="DebugArrow" type="MeshInstance3D" parent="IdleAnchor" unique_id=562949550]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("CylinderMesh_fxqu7")
+script = ExtResource("4_fxqu7")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=575226558]
 deterministic = true
@@ -136,9 +177,10 @@ script = ExtResource("3_iqx3a")
 quadsphere = SubResource("ArrayMesh_nla5k")
 chunking_factor = 2
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="TerrainManager" unique_id=83496222]
+[node name="DebugCylinder" type="MeshInstance3D" parent="TerrainManager" unique_id=83496222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.3385615)
 mesh = SubResource("CylinderMesh_sif7b")
+script = ExtResource("4_fxqu7")
 
 [node name="Atmosphere" type="MeshInstance3D" parent="." unique_id=676510832]
 visible = false
