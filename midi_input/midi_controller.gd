@@ -203,9 +203,6 @@ func save_mapping(path: String = "") -> bool:
 	file.store_string(JSON.stringify(document, "\t"))
 	return true
 
-func receive_midi_event(event: InputEventMIDI) -> void:
-	_on_midi_event(event)
-
 # MIDI input pipeline
 
 func _on_midi_event(event: InputEventMIDI) -> void:
@@ -214,13 +211,21 @@ func _on_midi_event(event: InputEventMIDI) -> void:
 	if _device_id != -1 and event.device != _device_id:
 		return
 
-	if _capture_mode:
+	_process_controller_event(event, true)
+
+
+func receive_replay_event(event: InputEventMIDI) -> void:
+	_process_controller_event(event, false)
+
+
+func _process_controller_event(event: InputEventMIDI, emit_raw: bool) -> void:
+	if emit_raw:
 		raw_midi_event.emit(event)
-		if _is_note_on(event):
+
+	if _capture_mode:
+		if emit_raw and _is_note_on(event):
 			capture_note.emit(event)
 		return
-
-	raw_midi_event.emit(event)
 
 	if _is_note_off(event):
 		_forward_note_off(event)
