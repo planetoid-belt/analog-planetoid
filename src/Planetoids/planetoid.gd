@@ -51,8 +51,7 @@ func _ready() -> void:
 	if animation_player != null and not animation_player.is_playing() and animation_player.has_animation("revolution"):
 		animation_player.play("revolution")
 
-	_register_child_maps() # NEW
-
+	_register_child_maps() 
 
 #region Maps
 ## Adds or replaces a map under a name.
@@ -63,6 +62,40 @@ func register_map(map_name: String, map: PlanetMap) -> void:
 ## Returns the map with this name, or null if there is none.
 func get_map(map_name: String) -> PlanetMap:
 	return maps.get(map_name, null)
+	
+
+## Builds a new map by running [param rule] on every pixel of the planet.
+## [param rule] is called as rule(dir: Vector3, values: Array) -> float, where values holds
+## the input maps' values at that spot, in the same order as [param input_names].
+## Returns null if an input map is missing.
+## Example: process_maps(["height"], func(dir, v): return 1.0 if v[0] > 0.0 else 0.0)
+func process_maps(input_names: Array[String], rule: Callable, resolution: int = -1) -> PlanetMap:
+	var inputs: Array[PlanetMap] = []
+	for map_name in input_names:
+		var m := get_map(map_name)
+		if m == null:
+			push_error("Planetoid.process_maps: no map named '%s'" % map_name)
+			return null
+		inputs.append(m)
+
+	# output resolution: given, else same as the first input, else 64
+	var res := resolution
+	if res <= 0:
+		res = inputs[0].resolution if not inputs.is_empty() else 64
+
+	var out := PlanetMap.new(res)
+	var values := []
+	values.resize(inputs.size())
+	for face in 6:
+		for y in res:
+			for x in res:
+				var dir := out.pixel_to_dir(face, x, y)
+				for i in inputs.size():
+					var input := inputs[i]
+					# same layout: read the pixel directly (fast); different size: sample by direction
+					values[i] = input.faces[face].get_pixel(x, y).r if input.resolution == res else input.sample(dir)
+				out.faces[face].set_pixel(x, y, Color(rule.call(dir, values), 0, 0))
+	return out
 
 
 ## Collects the maps owned by children. Children are ready before us, so their maps exist.
