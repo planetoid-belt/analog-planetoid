@@ -42,6 +42,7 @@ float star_layer(
 	// uv.y += sin(TIME * 0.15) * 0.00015;
 
 	uv *= grid;
+	uv.x *= 2.0;   // give longitude more grid cells
 	vec2 cell = floor(uv); // cell value
 	vec2 local = fract(uv) - 0.5; // pixel poisition inside grid square
 
@@ -61,21 +62,21 @@ float star_layer(
 
 	// circular star 
 	float star = 0.0;
-	vec2 dir_vec = local - star_position * 0.72;
+	float squeeze = max(cos(lat), 0.6); // squeeze stars near poles so no elongation
+	vec2 dir_vec = local - star_position * 0.4;
+	dir_vec.x *= squeeze;
 	if (base_size < 0.05) {
 		float distance_to_star = length(dir_vec);
 		star = 1.0 - smoothstep(0.0, size, distance_to_star); // bright center stars with smoothed edges
 		star *= fade * fade;
 	}
 	else {
-		float star_size = min(size * 12.0, 12.0); // how wide 4 point star is 
-		vec2 q = abs(dir_vec) / star_size; // normalised vec, so that 1 is exactly at the points of the star
-		float star_shape = 2.0 * sqrt(q.x) + sqrt(q.y); // curved edges, how long and how wide
-		float main = 1.0 - smoothstep(0.0, 1.0, star_shape); // gradient flickering
-		main = pow(main, 1.5); // sharper glow
-		float center = 1.0 - smoothstep(0.0, size * 0.5, length(dir_vec)); // smaller but original circular star
-		star = max(main, center); // each pixel takes max of the two values in time
-	
+		float r = mix(0.18, 0.3, size_random);   // tip reach, contained so never passes cell edge        
+		vec2 q = abs(dir_vec) / r;
+		float body = 1.0 - smoothstep(0.0, 1.0, pow(q.x, 0.4) + pow(q.y, 0.4)); // symmetric stars
+		body = pow(body, 2.0);
+		float center = 1.0 - smoothstep(0.0, size * 0.5, length(dir_vec));
+		star = max(body, center) * fade;
 	}
 	
 	// each star gets a random phase and speed so they don't twinkle at the same time
@@ -104,9 +105,9 @@ void sky()
 	float stars = 0.0; // init stars
 	
 	// grid layers for depth
-	stars += star_layer(dir, 150.0, 0.04, 0.050);
-	stars += star_layer(dir, 270.0, 0.12, 0.026);
-	stars += star_layer(dir, 430.0, 0.055, 0.017);
+	stars += star_layer(dir, 30.0,  0.1,  0.050);   // big crosses (was 150.0, 0.04)
+	stars += star_layer(dir, 270.0, 0.06,  0.026);   // dots (densities halved for the uv.x *= 2.0 change)
+	stars += star_layer(dir, 430.0, 0.0275, 0.017);
 
 	// tints background stars blue 
 	vec3 star_color = vec3(0.72, 0.84, 1.0);
