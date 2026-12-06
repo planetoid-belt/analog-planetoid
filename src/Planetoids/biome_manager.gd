@@ -46,6 +46,8 @@ enum Biome { SEABED, BEACH, GRASSLAND, FOREST, DESERT, ROCK, SNOW }
 @export var desert_max_humidity := 0.35
 ## Forest where it's wetter than this.
 @export var forest_min_humidity := 0.6
+## Pixels per cube-face edge of the biome map. Lower = faster refresh, coarser biome borders.
+@export var biome_resolution := 32
 
 @export_group("Colors")
 @export var seabed_color := Color(0.15, 0.25, 0.35)
@@ -75,7 +77,7 @@ func update(planetoid: Planetoid) -> PlanetMap:
 	var water := planetoid.get_water_level()
 	var radius := planetoid.get_base_radius()
 	biome_map = planetoid.process_maps(["height"], func(dir: Vector3, v: Array) -> float:
-		return float(classify(dir, v[0], water, radius)))
+		return float(classify(dir, v[0], water, radius)), biome_resolution)
 	return biome_map
 	
 
@@ -88,7 +90,7 @@ func _near_water(dir: Vector3, water_level: float) -> bool:
 	for k in 6: # 6 points on a small ring around dir
 		var phi := TAU * k / 6.0
 		var d := dir * cos(a) + (tangent * cos(phi) + bitangent * sin(phi)) * sin(a)
-		if _height_map.sample(d.normalized()) < water_level:
+		if _height_map.get_value(d.normalized()) < water_level:
 			return true
 	return false
 

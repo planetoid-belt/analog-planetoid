@@ -50,7 +50,7 @@ test_terrain_flatness = 2.0
 test_terrain_amplitude = 0.7
 
 [node name="BiomeManager" parent="planetoid" index="5" unique_id=352113833]
-randomize_humidity_pattern = null
+biome_resolution = null
 
 [node name="ClimateController" parent="planetoid" index="7" unique_id=128842605]
 log_refresh_time = true

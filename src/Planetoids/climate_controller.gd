@@ -121,4 +121,5 @@ func refresh_biomes_now() -> void:
 	_time_since_refresh = 0.0
 	if log_refresh_time:
 		print("biome refresh took ", Time.get_ticks_msec() - start, " ms")
+	
 #endregion
