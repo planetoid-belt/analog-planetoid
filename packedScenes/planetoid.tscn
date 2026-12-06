@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://c64q4tjqugfd6" path="res://assets/2d/godot-prototype-texture/PNG/logo_512x512/logo_blue_512x512.png" id="6_yyhhu"]
 [ext_resource type="Script" uid="uid://dcuwkxg3tpdoa" path="res://src/Planetoids/sculpt_controller.gd" id="7_fxqu7"]
 [ext_resource type="Script" uid="uid://ccqhvbddu3ojr" path="res://src/Planetoids/water_manager.gd" id="7_ghgkn"]
+[ext_resource type="Script" uid="uid://da3dvt3wvudf0" path="res://src/Planetoids/biome_manager.gd" id="8_ghgkn"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_nla5k"]
 _surfaces = [{
@@ -115,7 +116,7 @@ height = 6.0
 radial_segments = 32
 rings = 16
 
-[node name="planetoid" type="Node3D" unique_id=1527083041 node_paths=PackedStringArray("anchor_node", "terrain_manager", "animation_player", "water_manager")]
+[node name="planetoid" type="Node3D" unique_id=1527083041 node_paths=PackedStringArray("anchor_node", "terrain_manager", "animation_player", "water_manager", "biome_manager")]
 editor_description = "The Planet holds a ChunkManager which manages chunks of meshes, which are based on the hexasphere. You can interact with each chunk on some base level via the editor. "
 script = ExtResource("1_iqx3a")
 anchor_node = NodePath("Anchor")
@@ -123,6 +124,7 @@ terrain_manager = NodePath("TerrainManager")
 quadsphere = SubResource("ArrayMesh_nla5k")
 animation_player = NodePath("AnimationPlayer")
 water_manager = NodePath("WaterManager")
+biome_manager = NodePath("BiomeManager")
 
 [node name="Anchor" type="Node3D" parent="." unique_id=330787732]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
@@ -137,12 +139,6 @@ speed_scale = 2.0
 script = ExtResource("3_iqx3a")
 quadsphere = SubResource("ArrayMesh_nla5k")
 chunking_factor = 2
-fill_test_terrain_on_start = null
-test_terrain_frequency = null
-test_terrain_contrast = null
-test_terrain_octaves = null
-test_terrain_ridged = null
-test_terrain_seed = null
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="TerrainManager" unique_id=83496222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.3385615)
@@ -158,3 +154,6 @@ terrain_manager = NodePath("../TerrainManager")
 
 [node name="WaterManager" type="Node3D" parent="." unique_id=1641417385]
 script = ExtResource("7_ghgkn")
+
+[node name="BiomeManager" type="Node3D" parent="." unique_id=352113833]
+script = ExtResource("8_ghgkn")

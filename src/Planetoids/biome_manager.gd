@@ -1,0 +1,126 @@
+@tool
+class_name BiomeManager
+extends Node
+## Decides which biome each spot of the planet is, and builds the "biome" map.
+##
+## Rules use height above the water, latitude and two global climate inputs
+## (humidity and temperature). First matching rule wins:
+## seabed → beach → snow → rock → desert → forest → grassland.
+## The map stores one biome ID per pixel (never blend/sample it, read pixels or get_value).
+
+enum Biome { SEABED, BEACH, GRASSLAND, FOREST, DESERT, ROCK, SNOW }
+
+#region Exports
+@export_group("Climate")
+## Global temperature, 0 = cold (lots of snow), 1 = hot (no snow, more desert).
+@export_range(0.0, 1.0) var temperature := 0.5
+## Global humidity, 0 = very dry (deserts), 1 = very wet (forests).
+@export_range(0.0, 1.0) var humidity := 0.5
+## How much humidity varies across the planet (dry and wet regions). 0 = uniform.
+@export_range(0.0, 1.0) var humidity_variation := 0.35
+## Size of the dry/wet regions. Higher = more, smaller regions.
+@export var humidity_noise_frequency := 1.5
+
+@export_group("Rules")
+## Beach only on land this low above the water (fraction of planet radius)...
+@export var beach_max_height_ratio := 0.03
+## ...and within this many degrees of water.
+@export var beach_width_deg := 4.0
+## Land this high above the water is rock (fraction of planet radius).
+@export var rock_height_ratio := 0.15
+## How much colder it gets from equator to pole.
+@export var latitude_cooling := 0.4
+## How much colder it gets per (fraction of radius) of altitude.
+@export var altitude_cooling := 1.5
+## Below this local temperature: snow.
+@export var snow_temperature := 0.15
+## Extra humidity right at the coast, fading out inland.
+@export var coast_wetness := 0.3
+## How far above the water the coast wetness reaches (fraction of planet radius).
+@export var coast_range_ratio := 0.08
+## Desert where it's warmer than this...
+@export var desert_min_temperature := 0.4
+## ...and drier than this.
+@export var desert_max_humidity := 0.35
+## Forest where it's wetter than this.
+@export var forest_min_humidity := 0.6
+
+@export_group("Colors")
+@export var seabed_color := Color(0.15, 0.25, 0.35)
+@export var beach_color := Color(0.96, 0.859, 0.202, 1.0)
+@export var grassland_color := Color(0.222, 0.562, 0.09, 1.0)
+@export var forest_color := Color(0.018, 0.22, 0.058, 1.0)
+@export var desert_color := Color(1.0, 0.488, 0.625, 1.0)
+@export var rock_color := Color(0.33, 0.296, 0.274, 1.0)
+@export var snow_color := Color(0.95, 0.95, 0.97)
+#endregion
+
+
+## The last built biome map (null until update() runs).
+var biome_map: PlanetMap
+var _height_map: PlanetMap
+var _humidity_noise := FastNoiseLite.new()
+
+#region Biomes
+## Builds the biome map from the planet's "height" map and water level
+func update(planetoid: Planetoid) -> PlanetMap:
+	_height_map = planetoid.get_map("height")
+	_humidity_noise.frequency = humidity_noise_frequency
+	var water := planetoid.get_water_level()
+	var radius := planetoid.get_base_radius()
+	biome_map = planetoid.process_maps(["height"], func(dir: Vector3, v: Array) -> float:
+		return float(classify(dir, v[0], water, radius)))
+	return biome_map
+	
+
+## True if any spot within beach_width_deg of dir is underwater (= dir is at a coast).
+func _near_water(dir: Vector3, water_level: float) -> bool:
+	var helper := Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT
+	var tangent := dir.cross(helper).normalized()
+	var bitangent := dir.cross(tangent)
+	var a := deg_to_rad(beach_width_deg)
+	for k in 6: # 6 points on a small ring around dir
+		var phi := TAU * k / 6.0
+		var d := dir * cos(a) + (tangent * cos(phi) + bitangent * sin(phi)) * sin(a)
+		if _height_map.sample(d.normalized()) < water_level:
+			return true
+	return false
+
+
+## The biome at one spot. dir = direction from the planet centre, height = heightmap value
+func classify(dir: Vector3, height: float, water_level: float, radius: float) -> Biome:
+	if height < water_level:
+		return Biome.SEABED
+
+	var altitude := (height - water_level) / radius # height above the water, as a fraction of the radius
+	var latitude := absf(dir.y)                       # 0 at the equator, 1 at the poles
+	var local_temp := temperature - latitude_cooling * latitude - altitude_cooling * altitude
+	var coast := 1.0 - clampf(altitude / coast_range_ratio, 0.0, 1.0) # 1 at the shore, 0 inland
+	#var local_humidity := humidity + coast_wetness * coast
+	var local_humidity := humidity + coast_wetness * coast \
+			+ humidity_variation * 2.0 * _humidity_noise.get_noise_3dv(dir) # noise ~ ±0.5, so ×2
+
+	if altitude < beach_max_height_ratio and _near_water(dir, water_level):
+		return Biome.BEACH
+	if local_temp < snow_temperature:
+		return Biome.SNOW
+	if altitude > rock_height_ratio:
+		return Biome.ROCK
+	if local_temp > desert_min_temperature and local_humidity < desert_max_humidity:
+		return Biome.DESERT
+	if local_humidity > forest_min_humidity:
+		return Biome.FOREST
+	return Biome.GRASSLAND
+
+
+## The display colour of a biome ID (as stored in the biome map).
+func color_for(biome_id: int) -> Color:
+	match biome_id:
+		Biome.SEABED: return seabed_color
+		Biome.BEACH: return beach_color
+		Biome.FOREST: return forest_color
+		Biome.DESERT: return desert_color
+		Biome.ROCK: return rock_color
+		Biome.SNOW: return snow_color
+	return grassland_color
+#endregion

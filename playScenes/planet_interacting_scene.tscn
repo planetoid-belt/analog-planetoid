@@ -35,23 +35,17 @@ target_position = Vector3(0, 0, -3)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1373179947]
 
-[node name="planetoid" parent="." unique_id=1527083041 instance=ExtResource("3_4fgam")]
+[node name="planetoid" parent="." unique_id=1527083041 node_paths=PackedStringArray("biome_manager") instance=ExtResource("3_4fgam")]
+biome_manager = NodePath("BiomeManager")
 
 [node name="AnimationPlayer" parent="planetoid" index="1" unique_id=575226558]
 speed_scale = 1.0
 
 [node name="TerrainManager" parent="planetoid" index="2" unique_id=1964606288]
 smooth_brush = true
-fill_test_terrain_on_start = false
-test_terrain_frequency = 4.0
-test_terrain_contrast = 2.0
-test_terrain_octaves = 5
-test_terrain_ridged = false
-test_terrain_seed = 0
+fill_test_terrain_on_start = true
 
 [node name="WaterManager" parent="planetoid" index="5" unique_id=1641417385]
-water_fill = null
-range_margin_ratio = null
 debug_step = 0.01
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=93062789]

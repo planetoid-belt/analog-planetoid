@@ -41,21 +41,19 @@ target_position = Vector3(0, 0, -3)
 speed_scale = 1.0
 
 [node name="TerrainManager" parent="planetoid" index="2" unique_id=1964606288]
-transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
+transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
 smooth_brush = true
-fill_test_terrain_on_start = false
+fill_test_terrain_on_start = true
 test_terrain_frequency = 4.0
 test_terrain_contrast = 2.0
 test_terrain_octaves = 5
-test_terrain_ridged = false
-test_terrain_seed = 0
+test_terrain_flatness = null
+test_terrain_amplitude = null
 
 [node name="Atmosphere" parent="planetoid" index="3" unique_id=676510832]
-transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
+transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
 
 [node name="WaterManager" parent="planetoid" index="5" unique_id=1641417385]
-water_fill = null
-range_margin_ratio = null
 debug_step = 0.01
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=93062789]

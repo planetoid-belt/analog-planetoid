@@ -29,6 +29,9 @@ extends Node3D
 ## WaterManager owns the ocean sphere and the water level.
 @export var water_manager: WaterManager
 
+## BiomeManager decides the biome of each spot and builds the "biome" map.
+@export var biome_manager: BiomeManager
+
 ## All planet maps by name ("height", "humidity", "biome", ...), each a [PlanetMap].
 ## Children own their maps; Planetoid collects them here so any system can look them up.
 var maps: Dictionary = {}
@@ -116,6 +119,24 @@ func _register_child_maps() -> void:
 ## Water surface as a height offset, or -INF if there's no water.
 func get_water_level() -> float:
 	return water_manager.get_water_level() if water_manager != null else -INF
+	
+
+## Radius of the undeformed planet.
+func get_base_radius() -> float:
+	return terrain_manager.get_base_radius() if terrain_manager != null else 1.0
+
+
+## Rebuilds the biome map from the current terrain and water, and registers it as "biome".
+func refresh_biomes() -> void:
+	if biome_manager == null:
+		push_warning("Planetoid.refresh_biomes: no BiomeManager")
+		return
+	var map := biome_manager.update(self)
+	if map != null:
+		register_map("biome", map)
+		if terrain_manager != null:
+			terrain_manager.apply_biome_colors(map, biome_manager)
+
 #endregion
 
 
@@ -142,9 +163,12 @@ func _ensure_hierarchy() -> void:
 
 	if animation_player == null:
 		animation_player = get_node_or_null("AnimationPlayer") as AnimationPlayer
-		
+
 	if water_manager == null:
 		water_manager = get_node_or_null("WaterManager") as WaterManager
+
+	if biome_manager == null:
+		biome_manager = get_node_or_null("BiomeManager") as BiomeManager
 
 
 # ai generated. kinda pointless? like this is gonna run at most once.
@@ -193,3 +217,14 @@ func _set_editor_owner(node: Node) -> void:
 	var edited_scene_root := scene_tree.edited_scene_root
 	if edited_scene_root != null:
 		node.owner = edited_scene_root
+
+## Debug: action debug_refresh_biomes rebuilds the biome map and saves it as a PNG.
+func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint():
+		return
+	if event.is_action_pressed("debug_refresh_biomes"):
+		refresh_biomes()
+		var map := get_map("biome")
+		if map != null:
+			map.save_debug_png("user://biomes.png", 0.0, 6.0) # IDs 0..6 → black..white
+			print("biome map saved")
