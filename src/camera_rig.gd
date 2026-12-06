@@ -1,0 +1,282 @@
+extends Node3D
+
+signal transition_started(target_anchor: Node3D)
+signal transition_finished(target_anchor: Node3D)
+
+const PLANETOID_SCRIPT := preload("res://src/Planetoids/planetoid.gd")
+const TRANSITION_ANIMATION := &"anchor_transition"
+
+## Automatically apply the current StateManager state after the scene finishes readying.
+@export var sync_state_on_ready: bool = true
+
+@export_group("Rig Nodes")
+@export var path: Path3D
+@export var animation_player: AnimationPlayer
+@export var path_follow: PathFollow3D
+@export var camera: Camera3D
+
+var planetoids: Array[Node3D] = []
+var anchors: Array[Node3D] = []
+var galaxy_anchor: Node3D = null
+var active_planetoid_index: int = 0
+var current_anchor_index: int = -1
+var current_anchor: Node3D = null
+
+var _is_transitioning: bool = false
+var _target_anchor: Node3D = null
+var _start_rotation: Quaternion = Quaternion.IDENTITY
+var _rotation_tween: Tween = null
+
+
+func _ready() -> void:
+	if path == null or path_follow == null or camera == null:
+		push_error("CameraRig: Assign path, path_follow, and camera in the inspector.")
+		return
+
+	# Keep PathFollow3D from overriding rotation with the curve tangent so we can
+	# match the target anchor's viewing angle directly.
+	path_follow.rotation_mode = PathFollow3D.ROTATION_NONE
+	path_follow.loop = false
+
+	if animation_player != null and not animation_player.animation_finished.is_connected(_on_animation_finished):
+		animation_player.animation_finished.connect(_on_animation_finished)
+
+	if not StateManager.change_state.is_connected(_on_state_changed):
+		StateManager.change_state.connect(_on_state_changed)
+
+	# Defer so all sibling Planetoids in main_scene.tscn have finished _ready() first.
+	_initialize_anchors.call_deferred()
+
+
+func _initialize_anchors() -> void:
+	refresh_planetoids()
+	if sync_state_on_ready:
+		_apply_state(StateManager.state, true)
+
+
+func _on_state_changed(new_state: StateManager.curr_state) -> void:
+	_apply_state(new_state, false)
+
+
+func _apply_state(target_state: StateManager.curr_state, instant: bool) -> void:
+	match target_state:
+		StateManager.curr_state.Galaxy:
+			if not is_instance_valid(galaxy_anchor):
+				refresh_planetoids()
+			transition_to_anchor(galaxy_anchor, instant)
+		StateManager.curr_state.Attract, StateManager.curr_state.Prepare, StateManager.curr_state.Finished:
+			if planetoids.is_empty():
+				refresh_planetoids()
+			transition_to_planetoid(active_planetoid_index, &"IdleAnchor", instant)
+		StateManager.curr_state.Create:
+			if planetoids.is_empty():
+				refresh_planetoids()
+			transition_to_planetoid(active_planetoid_index, &"PassAnchor", instant)
+
+
+func _process(_delta: float) -> void:
+	if not _is_transitioning and is_instance_valid(current_anchor) and path_follow != null and camera != null:
+		path_follow.global_position = current_anchor.global_position
+		camera.global_basis = Basis(current_anchor.global_basis.get_rotation_quaternion())
+		return
+	if not _is_transitioning or not is_instance_valid(_target_anchor):
+		return
+	if path == null or path_follow == null or camera == null:
+		return
+
+	# Keep the path destination synced in case the target anchor moves during the transition.
+	if path.curve != null and path.curve.point_count >= 2:
+		path.curve.set_point_position(1, path.to_local(_target_anchor.global_position))
+
+	var t: float = clampf(path_follow.progress_ratio, 0.0, 1.0)
+	var target_rotation := _target_anchor.global_basis.get_rotation_quaternion()
+	var blended_rotation := _start_rotation.slerp(target_rotation, t)
+	camera.global_basis = Basis(blended_rotation)
+
+
+## Scans the parent (e.g., Main in main_scene.tscn) for Planetoid nodes, their Anchor Node3Ds, and GalaxyAnchor.
+func refresh_planetoids() -> void:
+	planetoids.clear()
+	anchors.clear()
+	galaxy_anchor = null
+
+	var root := get_parent()
+	if root == null:
+		return
+
+	galaxy_anchor = root.get_node_or_null(^"GalaxyAnchor") as Node3D
+
+	for child in root.get_children():
+		if _is_planetoid(child):
+			var planetoid := child as Node3D
+			planetoids.append(planetoid)
+			for anchor in get_anchors_in_planetoid(planetoid):
+				anchors.append(anchor)
+
+
+## Returns all Anchor Node3Ds inside a planetoid instance.
+func get_anchors_in_planetoid(planetoid: Node3D) -> Array[Node3D]:
+	var found: Array[Node3D] = []
+	if planetoid == null:
+		return found
+
+	for child in planetoid.get_children():
+		if _is_anchor_node(child, planetoid):
+			found.append(child as Node3D)
+
+	return found
+
+
+## Transitions the camera to a specific Anchor Node3D (matching both position and rotation).
+func transition_to_anchor(target_anchor: Node3D, instant: bool = false) -> void:
+	if path == null or path_follow == null or camera == null:
+		push_error("CameraRig: Cannot transition because path, path_follow, or camera is not assigned.")
+		return
+	if target_anchor == null or not is_instance_valid(target_anchor):
+		push_warning("CameraRig: Cannot transition to an invalid anchor.")
+		return
+
+	var anchor_idx := anchors.find(target_anchor)
+	if anchor_idx != -1:
+		current_anchor_index = anchor_idx
+
+	_target_anchor = target_anchor
+	var target_rotation := target_anchor.global_basis.get_rotation_quaternion()
+
+	if _rotation_tween != null:
+		_rotation_tween.kill()
+		_rotation_tween = null
+
+	var has_anim := animation_player != null and animation_player.has_animation(TRANSITION_ANIMATION)
+	if instant or not has_anim:
+		if animation_player != null:
+			animation_player.stop()
+		_is_transitioning = false
+		path_follow.global_position = target_anchor.global_position
+		camera.position = Vector3.ZERO
+		camera.global_basis = Basis(target_rotation)
+		current_anchor = target_anchor
+		transition_finished.emit(target_anchor)
+		return
+
+	var start_position := camera.global_position
+	_start_rotation = camera.global_basis.get_rotation_quaternion()
+
+	animation_player.stop()
+
+	# Avoid setting progress_ratio on a zero-length curve when already at the target position.
+	if start_position.is_equal_approx(target_anchor.global_position):
+		_is_transitioning = false
+		path_follow.global_position = target_anchor.global_position
+		camera.position = Vector3.ZERO
+		if _start_rotation.is_equal_approx(target_rotation):
+			camera.global_basis = Basis(target_rotation)
+			current_anchor = target_anchor
+			transition_finished.emit(target_anchor)
+			return
+
+		transition_started.emit(target_anchor)
+		var duration := animation_player.get_animation(TRANSITION_ANIMATION).length
+		_rotation_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_rotation_tween.tween_method(_apply_slerped_rotation, 0.0, 1.0, duration)
+		_rotation_tween.finished.connect(_finish_anchor_snap)
+		return
+
+	_set_path_points(start_position, target_anchor.global_position)
+	path_follow.progress_ratio = 0.0
+	camera.position = Vector3.ZERO
+	camera.global_basis = Basis(_start_rotation)
+
+	_is_transitioning = true
+	transition_started.emit(target_anchor)
+	animation_player.play(TRANSITION_ANIMATION)
+
+
+## Transitions to an anchor by its index in the collected anchors array.
+func transition_to_index(index: int, instant: bool = false) -> void:
+	if anchors.is_empty():
+		push_warning("CameraRig: No planetoid anchors found.")
+		return
+
+	var wrapped_index := posmod(index, anchors.size())
+	current_anchor_index = wrapped_index
+	transition_to_anchor(anchors[wrapped_index], instant)
+
+
+## Transitions to the next collected anchor point.
+func next_anchor(instant: bool = false) -> void:
+	if anchors.is_empty():
+		return
+	transition_to_index(current_anchor_index + 1, instant)
+
+
+## Transitions to the previous collected anchor point.
+func previous_anchor(instant: bool = false) -> void:
+	if anchors.is_empty():
+		return
+	transition_to_index(current_anchor_index - 1, instant)
+
+
+## Transitions to a named anchor (e.g. "PassAnchor" or "IdleAnchor") on a specific planetoid index.
+func transition_to_planetoid(planetoid_index: int, anchor_name: StringName = &"PassAnchor", instant: bool = false) -> void:
+	if planetoid_index < 0 or planetoid_index >= planetoids.size():
+		push_warning("CameraRig: Planetoid index %d out of range." % planetoid_index)
+		return
+
+	active_planetoid_index = planetoid_index
+	var planetoid := planetoids[planetoid_index]
+	for anchor in get_anchors_in_planetoid(planetoid):
+		if anchor.name == anchor_name:
+			transition_to_anchor(anchor, instant)
+			return
+
+	push_warning("CameraRig: Anchor '%s' not found in planetoid '%s'." % [anchor_name, planetoid.name])
+
+
+func _apply_slerped_rotation(t: float) -> void:
+	if not is_instance_valid(_target_anchor) or camera == null:
+		return
+	var target_rotation := _target_anchor.global_basis.get_rotation_quaternion()
+	camera.global_basis = Basis(_start_rotation.slerp(target_rotation, t))
+
+
+func _finish_anchor_snap() -> void:
+	if is_instance_valid(_target_anchor) and path_follow != null and camera != null:
+		if path != null and path.curve != null and path.curve.get_baked_length() > 0.0:
+			path_follow.progress_ratio = 1.0
+		path_follow.global_position = _target_anchor.global_position
+		camera.position = Vector3.ZERO
+		camera.global_basis = Basis(_target_anchor.global_basis.get_rotation_quaternion())
+		current_anchor = _target_anchor
+		transition_finished.emit(_target_anchor)
+
+
+func _set_path_points(start_global: Vector3, end_global: Vector3) -> void:
+	var curve := Curve3D.new()
+	curve.add_point(path.to_local(start_global))
+	curve.add_point(path.to_local(end_global))
+	path.curve = curve
+
+
+func _on_animation_finished(anim_name: StringName) -> void:
+	if anim_name != TRANSITION_ANIMATION:
+		return
+
+	_is_transitioning = false
+	_finish_anchor_snap()
+
+
+func _is_planetoid(node: Node) -> bool:
+	if not (node is Node3D):
+		return false
+	if is_instance_of(node, PLANETOID_SCRIPT):
+		return true
+	return node.scene_file_path.ends_with("planetoid.tscn")
+
+
+func _is_anchor_node(node: Node, planetoid: Node3D) -> bool:
+	if not (node is Node3D):
+		return false
+	if node == planetoid.get("anchor_node"):
+		return true
+	return node.get_class() == "Node3D" and node.name.ends_with("Anchor")
