@@ -2,8 +2,11 @@
 
 ## Important re. the loop:
 - 4 / 4 rhythm, meaning 1 bar = 1 2 3 4 beats
-- 1 planetary revolution = 4 bars
-  - **1** 2 3 4 | **2** 2 3 4 | **3** 2 3 4 | **4** 2 3 4
+- 1 planetary revolution = 6 bars
+  - **1** 2 3 4 | **2** 2 3 4 | **3** 2 3 4 | **4** 2 3 4 | **5** 2 3 4 | **6** 2 3 4
+- 96 BPM
+- 1 Revolution = 15 s
+- 1 playloop = 4 revolutions = 60 s
 
 ## Musical concepts in discussion:
 - **Chords**: Major and minor chords
