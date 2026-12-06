@@ -15,7 +15,7 @@ const NOTE_NAMES: Array[String] = [
 @onready var _import_dialog: FileDialog = $ImportDialog
 @onready var _export_dialog: FileDialog = $ExportDialog
 
-var _mapping_source_labels: Array[Label] = []
+var _mapping_source_containers: Array[HFlowContainer] = []
 var _capture_target_pitch := -1
 
 
@@ -35,55 +35,83 @@ func _ready() -> void:
 # Mapping UI
 
 func _build_mapping_rows() -> void:
-	_mapping_source_labels.clear()
 
 	for target_pitch in range(128):
+		var panel := PanelContainer.new()
+		_mapping_rows_container.add_child(panel)
+
 		var row := HBoxContainer.new()
-		_mapping_rows_container.add_child(row)
+		panel.add_child(row)
 
 		var note_label := Label.new()
 		note_label.text = "Note %s" % _note_name(target_pitch)
 		note_label.custom_minimum_size.x = 90
 		row.add_child(note_label)
 
-		var source_label := Label.new()
-		source_label.text = "MIDI map: --"
-		source_label.custom_minimum_size.x = 190
-		row.add_child(source_label)
-		_mapping_source_labels.append(source_label)
+		_style_note_row(panel, note_label, target_pitch)
+
+		var mapped_sources := HFlowContainer.new()
+		mapped_sources.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(mapped_sources)
+		_mapping_source_containers.append(mapped_sources)
 
 		var map_button := Button.new()
-		map_button.text = "Map new pitch"
+		map_button.text = "Map"
 		map_button.pressed.connect(_start_key_capture.bind(target_pitch))
 		row.add_child(map_button)
 
 		var reset_button := Button.new()
-		reset_button.text = "Reset"
+		reset_button.text = "X"
 		reset_button.pressed.connect(_reset_row_mapping.bind(target_pitch))
 		row.add_child(reset_button)
 
 
 func _refresh_mapping_list() -> void:
-	if _mapping_source_labels.size() != 128:
+	if _mapping_source_containers.size() != 128:
 		return
 
 	var targets := controller.get_pitch_targets()
 
 	for target_pitch in range(128):
-		var source_labels := PackedStringArray()
+		var container := _mapping_source_containers[target_pitch]
 
-		for source_pitch in _sources_for_target(targets, target_pitch):
-			source_labels.append(
-				"%s (%d)" % [_note_name(source_pitch), source_pitch]
+		for child in container.get_children():
+			container.remove_child(child)
+			child.queue_free()
+
+		var sources := _sources_for_target(targets, target_pitch)
+
+		if sources.is_empty():
+			var empty_label := Label.new()
+			empty_label.text = "--"
+			container.add_child(empty_label)
+			continue
+
+		for source_pitch in sources:
+			var reset_button := Button.new()
+			reset_button.text = "%s (%d)" % [
+				_note_name(source_pitch),
+				source_pitch,
+			]
+			reset_button.tooltip_text = "Reset this input to its default note"
+			reset_button.pressed.connect(
+				_reset_source_mapping.bind(source_pitch)
 			)
+			container.add_child(reset_button)
 
-		if source_labels.is_empty():
-			_mapping_source_labels[target_pitch].text = "MIDI map: --"
-		else:
-			_mapping_source_labels[target_pitch].text = (
-				"MIDI map: %s" % ", ".join(source_labels)
-			)
+			# var remove_button := Button.new()
+			# remove_button.text = "x"
+			# remove_button.tooltip_text = "Disable this MIDI input"
+			# remove_button.pressed.connect(
+			# 	_unmap_source_mapping.bind(source_pitch)
+			# )
+			# container.add_child(remove_button)
 
+func _reset_source_mapping(source_pitch: int) -> void:
+	controller.set_pitch_mapping(source_pitch, source_pitch)
+
+func _unmap_source_mapping(source_pitch: int) -> void:
+	controller.set_pitch_mapping(source_pitch, -1)
 
 func _sources_for_target(
 	targets: PackedInt32Array,
@@ -150,13 +178,39 @@ func _cancel_capture() -> void:
 
 
 func _reset_row_mapping(target_pitch: int) -> void:
-	controller.set_pitch_mapping(target_pitch, target_pitch)
+	var targets := controller.get_pitch_targets()
+
+	for source_pitch in range(128):
+		if targets[source_pitch] == target_pitch:
+			targets[source_pitch] = source_pitch
+
+	controller.set_pitch_targets(targets)
 	_cancel_capture()
 	_status_label.text = (
-		"Reset input %s to its default pitch."
+		"Reset all inputs mapped to %s."
 		% _note_name(target_pitch)
 	)
 
+func _style_note_row(
+	panel: PanelContainer,
+	note_label: Label,
+	pitch: int
+) -> void:
+	var is_black_key := pitch % 12 in [1, 3, 6, 8, 10]
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = (
+		Color(0.16, 0.17, 0.20)
+		if is_black_key
+		else Color(0.92, 0.91, 0.87)
+	)
+	style.set_content_margin_all(4.0)
+	panel.add_theme_stylebox_override("panel", style)
+
+	note_label.add_theme_color_override(
+		"font_color",
+		Color.WHITE if is_black_key else Color(0.12, 0.12, 0.14)
+	)
 
 # Retained for the existing ResetMapButton connection in midi_mapper.tscn.
 func _on_reset_map_button_pressed() -> void:
@@ -192,7 +246,7 @@ func _import_mapping_file(path: String) -> void:
 		return
 
 	_cancel_capture()
-	_status_label.text = "Imported mapping from %s." % path
+	_status_label.text = "Imported mapping from \n %s." % path
 
 
 func _export_mapping_file(path: String) -> void:
