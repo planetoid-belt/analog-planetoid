@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c3mnhiqtxyl8n"]
 
-[ext_resource type="Script" uid="uid://tue5y0hnqw67" path="res://midi_input/midi_controller.gd" id="1_ohw4x"]
+[ext_resource type="Script" uid="uid://tue5y0hnqw67" path="res://midi_input/src/midi_controller.gd" id="1_ohw4x"]
 
 [node name="MidiController" type="Node" unique_id=212663071]
 script = ExtResource("1_ohw4x")

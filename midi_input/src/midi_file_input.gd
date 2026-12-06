@@ -1,3 +1,5 @@
+@icon("res://midi_input/src/player.svg")
+
 extends Node
 class_name MidiFileInput
 

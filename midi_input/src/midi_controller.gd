@@ -1,4 +1,4 @@
-@icon("res://midi_input/controller.svg")
+@icon("res://midi_input/src/controller.svg")
 
 extends Node
 ## MIDI Controller
@@ -10,9 +10,11 @@ signal raw_midi_event(event: InputEventMIDI)
 signal mapped_midi_event(event: InputEventMIDI)
 signal capture_note(event: InputEventMIDI)
 signal mapping_changed(targets: PackedInt32Array)
+signal normalized_note_event(pitch: float, velocity: int, note_down: bool, note_id: StringName)
 
 const CONFIG_VERSION := 1
 
+## Remaps the keyboard
 ## Leave empty to accept events from any MIDI input.
 @export var midi_input_name: String = ""
 
@@ -22,8 +24,25 @@ var _input_name_resolved := true
 ## Leave empty to use the identity map.
 @export_file("*.json") var mapping_path: String = ""
 
+@export_subgroup("Normalized Note Output")
+## Lowest raw MIDI note mapped to normalized pitch 0.0.
+@export_range(0, 127, 1) var normalized_pitch_low: int = 0
+## Highest raw MIDI note mapped to normalized pitch 1.0.
+@export_range(0, 127, 1) var normalized_pitch_high: int = 127
+
+@export_subgroup("Debug")
+## Disable this in the mapper scene to prevent learned keys from playing.
+@export var play_sound := true
+@export var print_midi := false
+
+@export_category("Node connections")
+## Node path to input hub, is shared if multiple controllers
+@export_node_path("Node") var input_hub_path: NodePath
+
 ## Node path to the shared MidiPlayer that owns the SoundFont for this scene.
 @export_node_path("MidiPlayer") var midi_player_path: NodePath
+
+@export_subgroup("Soundfont selections")
 
 ## MIDI channel to send mapped events to (0-15). Give each instrument controller
 ## a separate channel when they share one MidiPlayer.
@@ -35,11 +54,6 @@ var _input_name_resolved := true
 ## SoundFont bank selected for this controller's channel (0-16383).
 @export_range(0, 16383, 1) var bank_number: int = 0
 
-## Disable this in the mapper scene to prevent learned keys from playing.
-@export var play_sound := true
-@export var print_midi := false
-
-@export_node_path("Node") var input_hub_path: NodePath
 
 @onready var midi_player: MidiPlayer = get_node_or_null(midi_player_path) as MidiPlayer
 
@@ -228,15 +242,44 @@ func _process_controller_event(event: InputEventMIDI, emit_raw: bool) -> void:
 		return
 
 	if _is_note_off(event):
+		_emit_normalized_note(event, false)
 		_forward_note_off(event)
 		return
 
 	if _is_note_on(event):
+		_emit_normalized_note(event, true)
 		_forward_note_on(event)
 		return
 
 	_forward_mapped_event(event.duplicate() as InputEventMIDI)
 
+func _emit_normalized_note(event: InputEventMIDI, note_down: bool) -> void:
+	var pitch_span := normalized_pitch_high - normalized_pitch_low
+	if pitch_span <= 0:
+		push_warning(
+			"normalized_pitch_high must be greater than normalized_pitch_low "
+			+ "on %s." % name
+		)
+		return
+
+	var normalized_pitch := clampf(
+		float(event.pitch - normalized_pitch_low) / float(pitch_span),
+		0.0,
+		1.0
+	)
+
+	# Include this controller instance so IDs stay distinct across controllers.
+	var note_id := StringName(
+		"midi:%d:%d:%d:%d"
+		% [get_instance_id(), event.device, event.channel, event.pitch]
+	)
+
+	normalized_note_event.emit(
+		normalized_pitch,
+		clampi(event.velocity, 0, 127),
+		note_down,
+		note_id
+	)
 
 func _forward_note_on(event: InputEventMIDI) -> void:
 	var target_pitch := _pitch_targets[event.pitch]

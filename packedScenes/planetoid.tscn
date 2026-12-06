@@ -98,6 +98,14 @@ _data = {
 top_radius = 0.29003906
 bottom_radius = 0.29003906
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u3m7n"]
+albedo_color = Color(0.3254902, 0.40784314, 0.16862746, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_sif7b"]
+material = SubResource("StandardMaterial3D_u3m7n")
+radius = 0.25
+height = 0.5
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tq44f"]
 transparency = 4
 blend_mode = 1
@@ -139,6 +147,14 @@ chunking_factor = 2
 [node name="MeshInstance3D" type="MeshInstance3D" parent="TerrainManager" unique_id=83496222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.3385615)
 mesh = SubResource("CylinderMesh_sif7b")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="TerrainManager" unique_id=1346676922]
+transform = Transform3D(0.8697052, 0, 0.4935715, 0, 1, 0, -0.4935715, 0, 0.8697052, 2.420333, 0.5885836, 0.56266814)
+mesh = SubResource("CapsuleMesh_sif7b")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="TerrainManager" unique_id=2147202161]
+transform = Transform3D(0.26878396, 0, -0.9632004, 0, 1, 0, 0.9632004, 0, 0.26878396, 0.6865614, 0, 2.4603262)
+mesh = SubResource("CapsuleMesh_sif7b")
 
 [node name="Atmosphere" type="MeshInstance3D" parent="." unique_id=676510832]
 visible = false

@@ -1,3 +1,5 @@
+@icon("res://midi_input/src/recorder.svg")
+
 extends Node
 class_name MidiRecorder
 
@@ -9,23 +11,37 @@ const CHUNK_DURATION_SECONDS := 60.0
 const MIDI_TIMEBASE := 480
 const DEFAULT_TEMPO_US_PER_QUARTER := 625_000 # 96 BPM
 
-@export_node_path("MidiController") var midi_controller_path: NodePath
+## MIDI controller nodes to be recorded
+@export_node_path("MidiInputHub") var midi_input_hub_path: NodePath
+
+var _controllers: Array[MidiController] = []
+
 
 var completed_chunks: Array[SMF.SMFData] = []
 
-var _controller: MidiController
 var _recording := false
 var _chunk_started_ms := 0
 var _chunk_events: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	_controller = get_node_or_null(midi_controller_path) as MidiController
-	if _controller == null:
-		push_error("MidiRecorder needs midi_controller_path set.")
+	var hub := get_node_or_null(midi_input_hub_path) as MidiInputHub
+	if hub == null:
+		push_error("MidiRecorder needs midi_input_hub_path set to a MidiInputHub.")
 		return
 
-	_controller.raw_midi_event.connect(_on_raw_midi_event)
+	var callback := Callable(self, "_on_mapped_midi_event")
+
+	for child in hub.get_children():
+		if child is MidiController:
+			var controller := child as MidiController
+			_controllers.append(controller)
+
+			if not controller.mapped_midi_event.is_connected(callback):
+				controller.mapped_midi_event.connect(callback)
+
+	if _controllers.is_empty():
+		push_warning("MidiRecorder found no MidiController children on the MIDI hub.")
 
 
 func _process(_delta: float) -> void:
@@ -47,7 +63,7 @@ func _input(event: InputEvent) -> void:
 
 
 func start_recording() -> void:
-	if _controller == null or _recording:
+	if _controllers.is_empty() or _recording:
 		return
 	print("Recording in progress")
 	_recording = true
@@ -120,7 +136,7 @@ func _next_available_chunk_path() -> String:
 	return candidate
 
 
-func _on_raw_midi_event(event: InputEventMIDI) -> void:
+func _on_mapped_midi_event(event: InputEventMIDI) -> void:
 	if not _recording:
 		return
 
@@ -165,6 +181,8 @@ func _build_smf_chunk() -> SMF.SMFData:
 		})
 	))
 
+	_append_controller_setup_events(events)
+
 	for item in _chunk_events:
 		var event := item["event"] as InputEventMIDI
 		var absolute_tick := int(round(
@@ -178,7 +196,7 @@ func _build_smf_chunk() -> SMF.SMFData:
 
 		events.append(SMF.MIDIEventChunk.new(
 			absolute_tick,
-			clampi(event.channel - 1, 0, 15),
+			clampi(event.channel, 0, 15),
 			midi_event
 		))
 
@@ -186,6 +204,43 @@ func _build_smf_chunk() -> SMF.SMFData:
 	var track := SMF.MIDITrack.new(0, events)
 	return SMF.SMFData.new(SMF.SMFFormat.format_0, 1, MIDI_TIMEBASE, [track])
 
+func _append_controller_setup_events(
+	events: Array[SMF.MIDIEventChunk]
+) -> void:
+	var configured_channels: Dictionary = {}
+
+	for controller in _controllers:
+		var channel := controller.output_channel
+
+		if configured_channels.has(channel):
+			push_warning(
+				"Multiple MIDI controllers use output channel %d. "
+				% channel
+				+ "Each instrument needs its own channel for correct playback."
+			)
+			continue
+
+		configured_channels[channel] = true
+
+		var bank_msb := (controller.bank_number >> 7) & 0x7F
+		var bank_lsb := controller.bank_number & 0x7F
+
+		# Bank Select MSB (CC 0), then LSB (CC 32), then Program Change.
+		events.append(SMF.MIDIEventChunk.new(
+			0,
+			channel,
+			SMF.MIDIEventControlChange.new(0, bank_msb)
+		))
+		events.append(SMF.MIDIEventChunk.new(
+			0,
+			channel,
+			SMF.MIDIEventControlChange.new(32, bank_lsb)
+		))
+		events.append(SMF.MIDIEventChunk.new(
+			0,
+			channel,
+			SMF.MIDIEventProgramChange.new(controller.preset_number)
+		))
 
 func _to_smf_event(event: InputEventMIDI) -> SMF.MIDIEvent:
 	match event.message:

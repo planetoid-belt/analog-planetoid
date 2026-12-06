@@ -44,7 +44,7 @@ The Launchpad MK2 uses MIDI channel 1 for its Session layout. Velocity 21 select
 In `playScenes/sandbox_midi.tscn`, add `LaunchpadLedBridge` as a child of `MidiInputHub`, alongside `LaunchPadMidiController`. Add the script resource:
 
 ```ini
-[ext_resource type="Script" path="res://midi_input/launchpad_led_bridge.gd" id="launchpad_led_bridge"]
+[ext_resource type="Script" path="res://midi_input/src/launchpad_led_bridge.gd" id="launchpad_led_bridge"]
 ```
 
 Configure the node to listen to that controller:

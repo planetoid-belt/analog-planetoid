@@ -6,9 +6,9 @@
 [ext_resource type="Script" uid="uid://bimfi4n82bitt" path="res://src/planet_interactor.gd" id="4_myqia"]
 [ext_resource type="PackedScene" uid="uid://cuyd1qv0pn26e" path="res://addons/midi/MidiPlayer.tscn" id="5_myqia"]
 [ext_resource type="PackedScene" uid="uid://c3mnhiqtxyl8n" path="res://midi_input/midi_controller.tscn" id="6_pa6mb"]
-[ext_resource type="Script" uid="uid://dxf16gq1yo3lq" path="res://midi_input/launchpad_led_bridge.gd" id="7_myqia"]
-[ext_resource type="Script" uid="uid://dkgwd07faswn3" path="res://midi_input/midi_recorder.gd" id="8_pa6mb"]
-[ext_resource type="Script" uid="uid://dpql3ij18yo66" path="res://midi_input/midi_file_input.gd" id="10_sdvw8"]
+[ext_resource type="Script" uid="uid://dxf16gq1yo3lq" path="res://midi_input/src/launchpad_led_bridge.gd" id="7_myqia"]
+[ext_resource type="Script" uid="uid://dkgwd07faswn3" path="res://midi_input/src/midi_recorder.gd" id="8_pa6mb"]
+[ext_resource type="Script" uid="uid://dpql3ij18yo66" path="res://midi_input/src/midi_file_input.gd" id="10_sdvw8"]
 
 [sub_resource type="Environment" id="Environment_m6kmv"]
 background_mode = 1
@@ -59,32 +59,37 @@ soundfont = "res://assets/audio/Jnsgm2.sf2"
 [node name="AlesisMidiController" parent="MidiInputHub" unique_id=212663071 instance=ExtResource("6_pa6mb")]
 editor_description = "MIDI controller controls sound mapping for a singular physical controller"
 midi_input_name = "VMini"
-midi_player_path = NodePath("../MidiPlayer")
-preset_number = 10
 input_hub_path = NodePath("..")
+midi_player_path = NodePath("../MidiPlayer")
+preset_number = 54
 
 [node name="LaunchPadMidiController" parent="MidiInputHub" unique_id=1315985433 instance=ExtResource("6_pa6mb")]
 editor_description = "MIDI controller controls sound mapping for a singular physical controller"
 midi_input_name = "Launchpad MK2 4"
 mapping_path = "res://launchpad-all-major.json"
+normalized_pitch_low = 11
+normalized_pitch_high = 88
+input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 output_channel = 1
+preset_number = 82
 bank_number = 8
-print_midi = true
-input_hub_path = NodePath("..")
 
 [node name="GOKEYSMidiController" parent="MidiInputHub" unique_id=1987195354 instance=ExtResource("6_pa6mb")]
 midi_input_name = "GO:KEYS"
+normalized_pitch_low = 36
+normalized_pitch_high = 96
+input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 output_channel = 3
-input_hub_path = NodePath("..")
 
 [node name="SaxophoneMidiController" parent="MidiInputHub" unique_id=693923947 instance=ExtResource("6_pa6mb")]
 editor_description = "If plugged in on MIDI OUT 1"
 midi_input_name = "USB Midi 4i4o"
-midi_player_path = NodePath("../MidiPlayer")
-preset_number = 64
 input_hub_path = NodePath("..")
+midi_player_path = NodePath("../MidiPlayer")
+output_channel = 4
+preset_number = 64
 
 [node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub" unique_id=749953179]
 script = ExtResource("7_myqia")
@@ -92,7 +97,7 @@ midi_controller_path = NodePath("../LaunchPadMidiController")
 
 [node name="MidiRecorder" type="Node" parent="MidiInputHub" unique_id=886468396]
 script = ExtResource("8_pa6mb")
-midi_controller_path = NodePath("../LaunchPadMidiController")
+midi_input_hub_path = NodePath("..")
 
 [node name="MidiFileInput" type="Node" parent="MidiInputHub" unique_id=1537553134]
 script = ExtResource("10_sdvw8")
@@ -100,7 +105,8 @@ midi_file_path = "res://recordings/chunk_001.mid"
 midi_player_path = NodePath("../MidiPlayer")
 midi_controller_path = NodePath("../LaunchPadMidiController")
 
-[connection signal="mapped_midi_event" from="MidiInputHub/AlesisMidiController" to="planetoid/SculptController" method="_on_launchpad_midi_event"]
-[connection signal="mapped_midi_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/SculptController" method="_on_launchpad_midi_event"]
+[connection signal="normalized_note_event" from="MidiInputHub/AlesisMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/GOKEYSMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
 
 [editable path="planetoid"]
