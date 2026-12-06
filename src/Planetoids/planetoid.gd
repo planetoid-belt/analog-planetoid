@@ -26,6 +26,9 @@ extends Node3D
 ## For any element that you want to have animated, use the animation player to manage it.
 @export var animation_player: AnimationPlayer
 
+## WaterManager owns the ocean sphere and the water level.
+@export var water_manager: WaterManager
+
 ## All planet maps by name ("height", "humidity", "biome", ...), each a [PlanetMap].
 ## Children own their maps; Planetoid collects them here so any system can look them up.
 var maps: Dictionary = {}
@@ -50,6 +53,12 @@ func _ready() -> void:
 		_update_source_mesh_visibility(terrain_manager.get_chunks().size())
 	if animation_player != null and not animation_player.is_playing() and animation_player.has_animation("revolution"):
 		animation_player.play("revolution")
+	
+	if water_manager != null and terrain_manager != null:
+		water_manager.set_planet_info(
+			terrain_manager.get_base_radius(),
+			terrain_manager.get_min_height(),
+			terrain_manager.get_max_height())
 
 	_register_child_maps() 
 
@@ -102,6 +111,11 @@ func process_maps(input_names: Array[String], rule: Callable, resolution: int = 
 func _register_child_maps() -> void:
 	if terrain_manager != null and terrain_manager.heightmap != null:
 		register_map("height", terrain_manager.heightmap)
+
+
+## Water surface as a height offset, or -INF if there's no water.
+func get_water_level() -> float:
+	return water_manager.get_water_level() if water_manager != null else -INF
 #endregion
 
 
@@ -128,6 +142,9 @@ func _ensure_hierarchy() -> void:
 
 	if animation_player == null:
 		animation_player = get_node_or_null("AnimationPlayer") as AnimationPlayer
+		
+	if water_manager == null:
+		water_manager = get_node_or_null("WaterManager") as WaterManager
 
 
 # ai generated. kinda pointless? like this is gonna run at most once.
@@ -160,6 +177,11 @@ func _update_source_mesh_visibility(chunk_count: int) -> void:
 func _on_chunks_rebuilt(chunk_count: int) -> void:
 	_cache_quadsphere_source()
 	_update_source_mesh_visibility(chunk_count)
+	if water_manager != null and terrain_manager != null:
+		water_manager.set_planet_info(
+			terrain_manager.get_base_radius(),
+			terrain_manager.get_min_height(),
+			terrain_manager.get_max_height())
 
 
 func _set_editor_owner(node: Node) -> void:

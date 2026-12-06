@@ -42,6 +42,17 @@ speed_scale = 1.0
 
 [node name="TerrainManager" parent="planetoid" index="2" unique_id=1964606288]
 smooth_brush = true
+fill_test_terrain_on_start = false
+test_terrain_frequency = 4.0
+test_terrain_contrast = 2.0
+test_terrain_octaves = 5
+test_terrain_ridged = false
+test_terrain_seed = 0
+
+[node name="WaterManager" parent="planetoid" index="5" unique_id=1641417385]
+water_fill = null
+range_margin_ratio = null
+debug_step = 0.01
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=93062789]
 environment = SubResource("Environment_m6kmv")

@@ -452,10 +452,20 @@ func apply_brush(center_dir: Vector3, radius_deg: float, amount: float) -> void:
 	for chunk in get_chunks():
 		if chunk.overlaps_cap(center_dir, max_angle + margin):
 			chunk.apply_heightmap(heightmap)
-	
+
+
 ## Radius of the undeformed planet.
 func get_base_radius() -> float:
 	return _base_radius
+
+## Lowest height the terrain can reach (same unit as the heightmap).
+func get_min_height() -> float:
+	return min_height_ratio * _base_radius
+
+
+## Highest height the terrain can reach (same unit as the heightmap).
+func get_max_height() -> float:
+	return max_height_ratio * _base_radius
 
 
 ## Debug: fills the heightmap with seamless noise between the min and max height, then rebuilds.
