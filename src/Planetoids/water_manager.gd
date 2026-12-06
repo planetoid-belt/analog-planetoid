@@ -36,10 +36,11 @@ var _min_height := -0.15 ## lowest possible terrain height, set by Planetoid
 var _max_height := 0.25  ## highest possible terrain height, set by Planetoid
 var _mesh_instance: MeshInstance3D
 var _sphere := SphereMesh.new()
+var _placeholder_material: StandardMaterial3D 
 #endregion
 
 
-#region Lifecycle & Input
+#region Lifecycle
 func _ready() -> void:
 	_sphere.radial_segments = 64
 	_sphere.rings = 32
@@ -77,10 +78,17 @@ func get_water_level() -> float:
 func _update_sphere() -> void:
 	if _mesh_instance == null:
 		return # not ready yet
+		
+	if water_material != null:
+		_mesh_instance.material_override = water_material
+	else:
+		if _placeholder_material == null:
+			_placeholder_material = _default_material()
+		_mesh_instance.material_override = _placeholder_material
+		
 	var r := maxf(_base_radius + get_water_level(), 0.001)
 	_sphere.radius = r
 	_sphere.height = r * 2.0
-	_mesh_instance.material_override = water_material if water_material != null else _default_material()
 
 
 func _default_material() -> StandardMaterial3D:

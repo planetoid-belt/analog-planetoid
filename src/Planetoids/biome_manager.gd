@@ -20,6 +20,8 @@ enum Biome { SEABED, BEACH, GRASSLAND, FOREST, DESERT, ROCK, SNOW }
 @export_range(0.0, 1.0) var humidity_variation := 0.35
 ## Size of the dry/wet regions. Higher = more, smaller regions.
 @export var humidity_noise_frequency := 1.5
+## Give each planet its own pattern of dry and wet regions.
+@export var randomize_humidity_pattern := true
 
 @export_group("Rules")
 ## Beach only on land this low above the water (fraction of planet radius)...
@@ -54,15 +56,16 @@ enum Biome { SEABED, BEACH, GRASSLAND, FOREST, DESERT, ROCK, SNOW }
 @export var rock_color := Color(0.4, 0.263, 0.212)
 @export var snow_color := Color(0.95, 0.95, 0.97)
 
-## Give each planet its own pattern of dry and wet regions.
-@export var randomize_humidity_pattern := true
 #endregion
-
 
 ## The last built biome map (null until update() runs).
 var biome_map: PlanetMap
 var _height_map: PlanetMap
 var _humidity_noise := FastNoiseLite.new()
+
+func _ready() -> void:
+	if randomize_humidity_pattern and not Engine.is_editor_hint():
+		_humidity_noise.seed = randi()
 
 #region Biomes
 ## Builds the biome map from the planet's "height" map and water level
@@ -90,7 +93,25 @@ func _near_water(dir: Vector3, water_level: float) -> bool:
 	return false
 
 
-## The biome at one spot. dir = direction from the planet centre, height = heightmap value
+## Returns the biome at one spot of the planet.
+## [param dir] = direction from the planet centre, [param height] = heightmap value there,
+## [param water_level] = current water level (same unit as height), [param radius] = base planet radius.
+##
+## Local climate is computed first:[br]
+## - altitude = height above the water, as a fraction of the radius[br]
+## - local temperature = [member temperature] − colder toward the poles ([member latitude_cooling])
+##   − colder with altitude ([member altitude_cooling])[br]
+## - local humidity = [member humidity] + wetter near the coast ([member coast_wetness])
+##   ± dry/wet regions from noise ([member humidity_variation])
+##
+## Then the first matching rule wins:[br]
+## 1. SEABED: below the water[br]
+## 2. BEACH: lower than [member beach_max_height_ratio] and water within [member beach_width_deg][br]
+## 3. SNOW: local temperature below [member snow_temperature][br]
+## 4. ROCK: higher than [member rock_height_ratio][br]
+## 5. DESERT: warmer than [member desert_min_temperature] and drier than [member desert_max_humidity][br]
+## 6. FOREST: wetter than [member forest_min_humidity][br]
+## 7. GRASSLAND: everything else
 func classify(dir: Vector3, height: float, water_level: float, radius: float) -> Biome:
 	if height < water_level:
 		return Biome.SEABED
@@ -127,7 +148,3 @@ func color_for(biome_id: int) -> Color:
 		Biome.SNOW: return snow_color
 	return grassland_color
 #endregion
-
-func _ready() -> void:
-	if randomize_humidity_pattern and not Engine.is_editor_hint():
-		_humidity_noise.seed = randi()

@@ -127,18 +127,6 @@ func _exit_tree() -> void:
 		quadsphere.changed.disconnect(_on_quadsphere_changed)
 
 
-## Sets the edited scene root as owner for the node in the editor.
-func _set_editor_owner(node: Node) -> void:
-	if not Engine.is_editor_hint() or not is_inside_tree():
-		return
-	var scene_tree := get_tree()
-	if scene_tree == null:
-		return
-	var edited_scene_root := scene_tree.edited_scene_root
-	if edited_scene_root != null:
-		node.owner = edited_scene_root
-
-
 ## Rebuilds all chunks when the underlying QuadSphere resource changes.
 func _on_quadsphere_changed() -> void:
 	rebuild_chunks()
@@ -315,7 +303,6 @@ func _create_chunk(chunk_name: String, mesh: ArrayMesh) -> void:
 	chunk.name = chunk_name
 	chunk.set_meta(&"generated_by_terrain_manager", true)
 	add_child(chunk)
-	# _set_editor_owner(chunk)
 	chunk.configure(mesh, collision_enabled)
 	if not chunk.mesh_changed.is_connected(_on_chunk_mesh_changed):
 		chunk.mesh_changed.connect(_on_chunk_mesh_changed)
@@ -504,9 +491,8 @@ func fill_test_terrain() -> void:
 				n = clampf(n * test_terrain_contrast, -1.0, 1.0)      # stretch to use the full range
 				n = signf(n) * pow(absf(n), test_terrain_flatness) # flatten the middle, keep the extremes
 				n *= test_terrain_amplitude
-				var h := lerpf(min_h, max_h, 0.5 + 0.5 * n)
+				var h := n * max_h if n > 0.0 else -n * min_h 
 				heightmap.faces[face].set_pixel(x, y, Color(h, 0, 0))
-	apply_heightmap()
 
 
 ## Colours all chunks by biome. Remembered, so chunks rebuilt later get coloured too.
@@ -525,6 +511,5 @@ func _default_biome_material() -> StandardMaterial3D:
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 0.9
 	return mat
-
 
 #endregion

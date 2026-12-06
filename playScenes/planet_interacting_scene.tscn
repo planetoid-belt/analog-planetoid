@@ -46,7 +46,6 @@ transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
 [node name="TerrainManager" parent="planetoid" index="3" unique_id=1964606288]
 transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
 smooth_brush = true
-fill_test_terrain_on_start = true
 test_terrain_flatness = 2.0
 test_terrain_amplitude = 0.7
 
