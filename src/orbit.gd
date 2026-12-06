@@ -1,7 +1,7 @@
 extends Node
 
 @export var center: Node3D 
-@export var speed: float = 10.0
+@export var speed: float = 1
 @export var kep_exp: float = 1.5 
 
 var planetoid: Node3D
