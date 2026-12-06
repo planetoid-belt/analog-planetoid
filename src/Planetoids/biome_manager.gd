@@ -50,9 +50,12 @@ enum Biome { SEABED, BEACH, GRASSLAND, FOREST, DESERT, ROCK, SNOW }
 @export var beach_color := Color(0.96, 0.859, 0.202, 1.0)
 @export var grassland_color := Color(0.222, 0.562, 0.09, 1.0)
 @export var forest_color := Color(0.018, 0.22, 0.058, 1.0)
-@export var desert_color := Color(1.0, 0.488, 0.625, 1.0)
-@export var rock_color := Color(0.33, 0.296, 0.274, 1.0)
+@export var desert_color := Color(1.0, 0.537, 0.165, 1.0)
+@export var rock_color := Color(0.4, 0.263, 0.212)
 @export var snow_color := Color(0.95, 0.95, 0.97)
+
+## Give each planet its own pattern of dry and wet regions.
+@export var randomize_humidity_pattern := true
 #endregion
 
 
@@ -124,3 +127,7 @@ func color_for(biome_id: int) -> Color:
 		Biome.SNOW: return snow_color
 	return grassland_color
 #endregion
+
+func _ready() -> void:
+	if randomize_humidity_pattern and not Engine.is_editor_hint():
+		_humidity_noise.seed = randi()

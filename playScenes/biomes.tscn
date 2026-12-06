@@ -40,21 +40,17 @@ target_position = Vector3(0, 0, -3)
 [node name="AnimationPlayer" parent="planetoid" index="1" unique_id=575226558]
 speed_scale = 1.0
 
-[node name="TerrainManager" parent="planetoid" index="2" unique_id=1964606288]
+[node name="Atmosphere" parent="planetoid" index="2" unique_id=676510832]
+transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
+
+[node name="TerrainManager" parent="planetoid" index="3" unique_id=1964606288]
 transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
 smooth_brush = true
-fill_test_terrain_on_start = true
-test_terrain_frequency = 4.0
-test_terrain_contrast = 2.0
-test_terrain_octaves = 5
-test_terrain_flatness = null
-test_terrain_amplitude = null
+test_terrain_flatness = 2.0
+test_terrain_amplitude = 0.7
 
-[node name="Atmosphere" parent="planetoid" index="3" unique_id=676510832]
-transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
-
-[node name="WaterManager" parent="planetoid" index="5" unique_id=1641417385]
-debug_step = 0.01
+[node name="BiomeManager" parent="planetoid" index="5" unique_id=352113833]
+desert_color = Color(0.99999994, 0.53507483, 0.16990408, 1)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=93062789]
 environment = SubResource("Environment_m6kmv")

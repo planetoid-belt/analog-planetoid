@@ -217,14 +217,3 @@ func _set_editor_owner(node: Node) -> void:
 	var edited_scene_root := scene_tree.edited_scene_root
 	if edited_scene_root != null:
 		node.owner = edited_scene_root
-
-## Debug: action debug_refresh_biomes rebuilds the biome map and saves it as a PNG.
-func _unhandled_input(event: InputEvent) -> void:
-	if Engine.is_editor_hint():
-		return
-	if event.is_action_pressed("debug_refresh_biomes"):
-		refresh_biomes()
-		var map := get_map("biome")
-		if map != null:
-			map.save_debug_png("user://biomes.png", 0.0, 6.0) # IDs 0..6 → black..white
-			print("biome map saved")

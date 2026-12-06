@@ -35,18 +35,26 @@ target_position = Vector3(0, 0, -3)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1373179947]
 
-[node name="planetoid" parent="." unique_id=1527083041 node_paths=PackedStringArray("biome_manager") instance=ExtResource("3_4fgam")]
-biome_manager = NodePath("BiomeManager")
+[node name="planetoid" parent="." unique_id=1527083041 instance=ExtResource("3_4fgam")]
 
 [node name="AnimationPlayer" parent="planetoid" index="1" unique_id=575226558]
 speed_scale = 1.0
 
-[node name="TerrainManager" parent="planetoid" index="2" unique_id=1964606288]
+[node name="Atmosphere" parent="planetoid" index="2" unique_id=676510832]
+transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
+
+[node name="TerrainManager" parent="planetoid" index="3" unique_id=1964606288]
+transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
 smooth_brush = true
 fill_test_terrain_on_start = true
+test_terrain_flatness = 2.0
+test_terrain_amplitude = 0.7
 
-[node name="WaterManager" parent="planetoid" index="5" unique_id=1641417385]
-debug_step = 0.01
+[node name="BiomeManager" parent="planetoid" index="5" unique_id=352113833]
+randomize_humidity_pattern = null
+
+[node name="ClimateController" parent="planetoid" index="7" unique_id=128842605]
+log_refresh_time = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=93062789]
 environment = SubResource("Environment_m6kmv")

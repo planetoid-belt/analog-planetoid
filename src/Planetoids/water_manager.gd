@@ -27,12 +27,6 @@ signal water_level_changed(water_level: float) ## Emitted whenever the water lev
 	set(value):
 		water_material = value
 		_update_sphere()
-
-@export_group("Debug")
-## water_up / water_down actions change the fill while the game runs.
-@export var debug_keys := true
-## How much one key press changes water_fill.
-@export var debug_step := 0.02
 #endregion
 
 
@@ -54,16 +48,7 @@ func _ready() -> void:
 	_mesh_instance.mesh = _sphere
 	add_child(_mesh_instance) # no owner: generated, never saved into the scene
 	_update_sphere()
-
-
-## Debug input: actions water_up / water_down raise / lower the water.
-func _unhandled_input(event: InputEvent) -> void:
-	if not debug_keys or Engine.is_editor_hint():
-		return
-	if event.is_action_pressed("water_up", true):
-		set_water_fill(water_fill + debug_step)
-	elif event.is_action_pressed("water_down", true):
-		set_water_fill(water_fill - debug_step)
+	
 #endregion
 
 
