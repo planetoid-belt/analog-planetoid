@@ -120,8 +120,7 @@ _data = {
 material = ExtResource("5_8ikds")
 radius = 3.0
 height = 6.0
-radial_segments = 32
-rings = 16
+rings = 24
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_sif7b"]
 top_radius = 0.29003906

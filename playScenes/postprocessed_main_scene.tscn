@@ -2,10 +2,10 @@
 
 [ext_resource type="PackedScene" uid="uid://drtps3umv0ben" path="res://playScenes/main_scene.tscn" id="1_aguc2"]
 [ext_resource type="Material" uid="uid://c2jos38ucjkla" path="res://assets/materials/postProc.tres" id="2_klokg"]
-[ext_resource type="Script" uid="uid://dgf02s7w0u7ww" path="res://midi_input/midi_input_hub.gd" id="3_flsql"]
+[ext_resource type="Script" uid="uid://dgf02s7w0u7ww" path="res://midi_input/src/midi_input_hub.gd" id="3_flsql"]
 [ext_resource type="PackedScene" uid="uid://cpmssvm30lpbw" path="res://packedScenes/stateManagement/create.tscn" id="3_n6u3m"]
 [ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state_screen.gd" id="4_flsql"]
-[ext_resource type="Script" uid="uid://tue5y0hnqw67" path="res://midi_input/midi_controller.gd" id="4_qr8yt"]
+[ext_resource type="Script" uid="uid://tue5y0hnqw67" path="res://midi_input/src/midi_controller.gd" id="4_qr8yt"]
 [ext_resource type="PackedScene" uid="uid://dhs3wdve1glgy" path="res://packedScenes/stateManagement/attract_screen.tscn" id="5_qr8yt"]
 [ext_resource type="PackedScene" uid="uid://d5o208r0b6rc" path="res://packedScenes/stateManagement/finished.tscn" id="6_xbnvg"]
 [ext_resource type="PackedScene" uid="uid://dqhjwxtgvhkup" path="res://packedScenes/stateManagement/galaxy.tscn" id="7_br25h"]
@@ -79,3 +79,4 @@ script = ExtResource("4_flsql")
 show_in = 1
 
 [editable path="CanvasLayer/SubViewportContainer/SubViewport/Main"]
+[editable path="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid"]
