@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://bwompoh5ew8pf" path="res://src/Planetoids/terrain_manager.gd" id="3_iqx3a"]
 [ext_resource type="Script" uid="uid://ck3yqwohb0h58" path="res://src/runtime_disable.gd" id="4_fxqu7"]
 [ext_resource type="Script" uid="uid://grf4ldb5fukn" path="res://src/quadsphere.gd" id="4_ghgkn"]
-[ext_resource type="Texture2D" uid="uid://c64q4tjqugfd6" path="res://assets/2d/godot-prototype-texture/PNG/logo_512x512/logo_blue_512x512.png" id="6_yyhhu"]
+[ext_resource type="Material" uid="uid://db6m8yshxeeed" path="res://assets/materials/atmosphere.tres" id="5_8ikds"]
 [ext_resource type="Script" uid="uid://dcuwkxg3tpdoa" path="res://src/Planetoids/sculpt_controller.gd" id="7_fxqu7"]
 [ext_resource type="Script" uid="uid://ccqhvbddu3ojr" path="res://src/Planetoids/water_manager.gd" id="7_ghgkn"]
 [ext_resource type="Script" uid="uid://da3dvt3wvudf0" path="res://src/Planetoids/biome_manager.gd" id="8_ghgkn"]
@@ -116,17 +116,8 @@ _data = {
 &"revolution": SubResource("Animation_fxqu7")
 }
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tq44f"]
-transparency = 4
-blend_mode = 1
-shading_mode = 2
-diffuse_mode = 3
-specular_mode = 1
-albedo_color = Color(1, 1, 1, 0.4)
-albedo_texture = ExtResource("6_yyhhu")
-
 [sub_resource type="SphereMesh" id="SphereMesh_m6kmv"]
-material = SubResource("StandardMaterial3D_tq44f")
+material = ExtResource("5_8ikds")
 radius = 3.0
 height = 6.0
 radial_segments = 32
@@ -179,7 +170,6 @@ speed_scale = 2.0
 
 [node name="Atmosphere" type="MeshInstance3D" parent="." unique_id=676510832]
 transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
-visible = false
 mesh = SubResource("SphereMesh_m6kmv")
 
 [node name="TerrainManager" type="Node3D" parent="." unique_id=1964606288]

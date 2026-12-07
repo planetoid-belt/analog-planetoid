@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://db6m8yshxeeed"]
+
+[ext_resource type="Shader" uid="uid://dsm0dovkk1tw" path="res://assets/shaders/atmosphere.gdshader" id="1_2ph4s"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_2ph4s")
