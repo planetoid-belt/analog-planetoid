@@ -1,8 +1,10 @@
 [gd_scene format=3 uid="uid://dhs3wdve1glgy"]
 
 [ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state_screen.gd" id="1_xfkx1"]
+[ext_resource type="FontFile" uid="uid://cojlv3t4louso" path="res://assets/Blue Screen Personal Use.ttf" id="2_cac38"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_m6kmv"]
+font = ExtResource("2_cac38")
 font_size = 32
 
 [node name="AttractScreen" type="Control" unique_id=2121993815]
@@ -71,6 +73,7 @@ offset_bottom = 11.5
 grow_horizontal = 2
 grow_vertical = 2
 text = "Instrument 1"
+label_settings = SubResource("LabelSettings_m6kmv")
 
 [node name="Control2" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=870637331]
 layout_mode = 2
@@ -107,6 +110,7 @@ offset_bottom = 11.5
 grow_horizontal = 2
 grow_vertical = 2
 text = "Instrument 2"
+label_settings = SubResource("LabelSettings_m6kmv")
 
 [node name="Control3" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=313848552]
 layout_mode = 2
@@ -143,6 +147,7 @@ offset_bottom = 11.5
 grow_horizontal = 2
 grow_vertical = 2
 text = "Instrument 3"
+label_settings = SubResource("LabelSettings_m6kmv")
 
 [node name="Control4" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=974153749]
 layout_mode = 2
@@ -179,3 +184,4 @@ offset_bottom = 11.5
 grow_horizontal = 2
 grow_vertical = 2
 text = "Instrument 4"
+label_settings = SubResource("LabelSettings_m6kmv")
