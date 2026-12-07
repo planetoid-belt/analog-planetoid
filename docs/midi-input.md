@@ -25,28 +25,29 @@ receive MIDI. The hub opens MIDI input when it enters the tree and closes it
 when it leaves. MIDI input is process-wide, so do not make a separate hub for
 every controller.
 
-For example:
+For example, the controllers are children of the shared hub:
 
 ```text
 GameScene
-├── MidiInputHub              # instance midi_input_hub.tscn once
-├── PianoController           # instance midi_controller.tscn
-└── SynthController           # another controller instance
+└── MidiInputHub              # instance midi_input_hub.tscn once
+    ├── MidiPlayer            # shared SoundFont player
+    ├── PianoController       # instance midi_controller.tscn
+    └── SynthController       # another controller instance
 ```
 
-For each controller, set `input_hub_path` to the shared hub. If the controller
-and hub are siblings, the value is:
+For each controller, set `input_hub_path` to the shared hub. When the
+controller is a direct child of the hub, the value is:
 
 ```text
-../MidiInputHub
+..
 ```
 
-Set each controller's `device_id` to the MIDI device it should handle. Use
-`-1` to accept events from all devices. If more than one controller uses `-1`,
-each one will receive and process the same events.
+Set each controller's `midi_input_name` to the connected MIDI device name it
+should handle. Leave it empty to accept events from every device. If multiple
+controllers accept the same device, each will process its events.
 
 The mapper scene already contains a hub and a controller instance. Its
-controller also needs `input_hub_path` set to `../MidiInputHub`. Set that
+controller also needs `input_hub_path` set to `..`. Set that
 controller instance's `play_sound` property to `false` if you want the mapper
 to edit mappings without playing the keys as they are learned.
 
@@ -58,9 +59,9 @@ The hub exposes one signal:
 | --- | --- | --- |
 | `midi_event(event)` | `InputEventMIDI` | Every MIDI event received by Godot, before controller filtering or note remapping. |
 
-The hub also prints the connected input names when it starts. The event's
-`device` property is the runtime device identifier used by `MidiController`'s
-`device_id` filter.
+The hub also prints the connected input names when it starts. Each controller
+resolves its `midi_input_name` against that list. An empty name accepts all
+devices.
 
 Controllers subscribe to the hub signal in `_ready()` and disconnect when they
 leave the tree. Other scripts can connect to the hub directly when they need
@@ -75,10 +76,16 @@ scene `midi_controller.tscn` includes a player with the project's SoundFont.
 
 | Property | Default | Use |
 | --- | --- | --- |
-| `device_id` | `-1` | Runtime MIDI device ID to accept; `-1` accepts any device. |
+| `midi_input_name` | empty | Connected MIDI device name to accept; empty accepts every device. |
 | `mapping_path` | empty | Optional JSON mapping path. Empty uses the identity mapping. |
+| `normalized_pitch_low` | `0` | Raw MIDI pitch mapped to normalized pitch `0.0`. |
+| `normalized_pitch_high` | `127` | Raw MIDI pitch mapped to normalized pitch `1.0`; must be greater than the low value. |
 | `play_sound` | `true` | Send mapped events to the child `MidiPlayer`. |
 | `input_hub_path` | empty | NodePath to the shared `MidiInputHub`. This must be assigned. |
+| `midi_player_path` | empty | NodePath to the shared `MidiPlayer` used for SoundFont playback. |
+| `output_channel` | `0` | MIDI output channel (`0`–`15`) used by this controller. |
+| `preset_number` | `0` | SoundFont preset program (`0`–`127`) for the output channel. |
+| `bank_number` | `0` | SoundFont bank (`0`–`16383`) for the output channel. |
 
 Set `mapping_path` to a `res://` or `user://` JSON file. If the path is empty,
 the controller starts with the identity mapping: MIDI pitch 0 maps to output
@@ -90,7 +97,8 @@ pitch.
 | Signal | Payload | Meaning |
 | --- | --- | --- |
 | `raw_midi_event(event)` | `InputEventMIDI` | Event from the selected device, before note mapping. Emitted during capture too. |
-| `mapped_midi_event(event)` | `InputEventMIDI` | Event forwarded after note mapping. Non-note events pass through unchanged. |
+| `mapped_midi_event(event)` | `InputEventMIDI` | Event forwarded after note mapping and assigned to `output_channel`. Incoming bank and program changes are ignored. |
+| `normalized_note_event(pitch, velocity, note_down, note_id)` | `float`, `int`, `bool`, `StringName` | Note press or release with pitch normalized from the raw pitch range to `0.0`–`1.0`. `note_id` distinguishes controller, device, channel, and pitch. |
 | `capture_note(event)` | `InputEventMIDI` | Positive-velocity note-on received while capture mode is active. |
 | `mapping_changed(targets)` | `PackedInt32Array` | Emitted after a mapping is set, reset, or loaded successfully. The array has 128 entries. |
 
@@ -130,6 +138,15 @@ note-off, even if the map changes while the note is held. A note-on with
 velocity zero is treated as note-off. Other MIDI messages, such as control
 changes, sustain, and pitch bend, are copied and forwarded unchanged.
 
+Outside mapper capture mode, `normalized_note_event` uses the incoming raw
+pitch for note presses and releases, together with the controller's
+`normalized_pitch_low` and `normalized_pitch_high` settings. Pitches outside
+that range are clamped to `0.0` or `1.0`. If the high value is not greater
+than the low value, the controller warns and skips the normalized event. This
+signal is independent
+of pitch mapping and is useful when different instruments should cover
+different pitch ranges while driving the same normalized control.
+
 ## MidiMapper
 
 The mapper scene edits the `MidiController` child instance rather than owning
@@ -137,7 +154,7 @@ its own MIDI playback or mapping data. It builds rows for all 128 output
 pitches. To assign an input key:
 
 1. Click **Map new pitch** beside the desired output note.
-2. Press a MIDI key on a device accepted by the controller's `device_id`.
+2. Press a MIDI key on a device accepted by the controller's `midi_input_name`.
 3. The mapper assigns that source pitch to the selected output pitch and
    updates the rows through `mapping_changed`.
 

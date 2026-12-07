@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cj33h1axaovch"]
 
-[ext_resource type="Script" uid="uid://cxoe27jtb1fie" path="res://midi_input/midi_mapper.gd" id="1_aant8"]
+[ext_resource type="Script" uid="uid://cxoe27jtb1fie" path="res://midi_input/src/midi_mapper.gd" id="1_aant8"]
 [ext_resource type="PackedScene" uid="uid://c3mnhiqtxyl8n" path="res://midi_input/midi_controller.tscn" id="2_aant8"]
 [ext_resource type="PackedScene" uid="uid://xue6pwawikni" path="res://midi_input/midi_input_hub.tscn" id="3_kvovb"]
 [ext_resource type="PackedScene" uid="uid://cuyd1qv0pn26e" path="res://addons/midi/MidiPlayer.tscn" id="4_midi_player"]

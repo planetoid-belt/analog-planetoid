@@ -18,6 +18,7 @@ const NOTE_NAMES: Array[String] = [
 var _mapping_source_containers: Array[HFlowContainer] = []
 var _capture_target_pitch := -1
 
+var _pitch_targets := _identity_map()
 
 func _ready() -> void:
 	controller.raw_midi_event.connect(_on_raw_midi_event)
@@ -29,6 +30,7 @@ func _ready() -> void:
 	)
 
 	_build_mapping_rows()
+	_pitch_targets = controller.get_pitch_targets()
 	_refresh_mapping_list()
 
 
@@ -70,7 +72,7 @@ func _refresh_mapping_list() -> void:
 	if _mapping_source_containers.size() != 128:
 		return
 
-	var targets := controller.get_pitch_targets()
+	var targets := _pitch_targets
 
 	for target_pitch in range(128):
 		var container := _mapping_source_containers[target_pitch]
@@ -108,10 +110,8 @@ func _refresh_mapping_list() -> void:
 			# container.add_child(remove_button)
 
 func _reset_source_mapping(source_pitch: int) -> void:
-	controller.set_pitch_mapping(source_pitch, source_pitch)
-
-func _unmap_source_mapping(source_pitch: int) -> void:
-	controller.set_pitch_mapping(source_pitch, -1)
+	_pitch_targets[source_pitch] = source_pitch
+	_refresh_mapping_list()
 
 func _sources_for_target(
 	targets: PackedInt32Array,
@@ -142,12 +142,11 @@ func _on_capture_note(event: InputEventMIDI) -> void:
 		return
 
 	var source_pitch := event.pitch
-	var target_pitch := _capture_target_pitch
-	controller.set_pitch_mapping(source_pitch, target_pitch)
-	#_set_mapping_with_swap(source_pitch, target_pitch)
+	_pitch_targets[source_pitch] = _capture_target_pitch
 
 	controller.end_capture()
 	_capture_target_pitch = -1
+	_refresh_mapping_list()
 
 	_status_label.text = "Mapped %s (%d) to %s (%d)." % [
 		_note_name(source_pitch),
@@ -164,32 +163,20 @@ func _cancel_capture() -> void:
 
 # Mapping edits
 
-#func _set_mapping_with_swap(source_pitch: int, target_pitch: int) -> void:
-	#var targets := controller.get_pitch_targets()
-	#var previous_source := _sources_for_target(targets, target_pitch)
-	#var previous_target := targets[source_pitch]
-#
-	#targets[source_pitch] = target_pitch
-#
-	#if previous_source >= 0 and previous_source != source_pitch:
-		#targets[previous_source] = previous_target
-#
-	#controller.set_pitch_targets(targets)
-
 
 func _reset_row_mapping(target_pitch: int) -> void:
-	var targets := controller.get_pitch_targets()
-
 	for source_pitch in range(128):
-		if targets[source_pitch] == target_pitch:
-			targets[source_pitch] = source_pitch
+		if _pitch_targets[source_pitch] == target_pitch:
+			_pitch_targets[source_pitch] = source_pitch
 
-	controller.set_pitch_targets(targets)
 	_cancel_capture()
-	_status_label.text = (
-		"Reset all inputs mapped to %s."
-		% _note_name(target_pitch)
-	)
+	_refresh_mapping_list()
+
+
+func _on_reset_map_button_pressed() -> void:
+	_pitch_targets = _identity_map()
+	_cancel_capture()
+	_refresh_mapping_list()
 
 func _style_note_row(
 	panel: PanelContainer,
@@ -211,13 +198,6 @@ func _style_note_row(
 		"font_color",
 		Color.WHITE if is_black_key else Color(0.12, 0.12, 0.14)
 	)
-
-# Retained for the existing ResetMapButton connection in midi_mapper.tscn.
-func _on_reset_map_button_pressed() -> void:
-	controller.reset_mapping()
-	_cancel_capture()
-	_status_label.text = "Reset the mapping to the default pitches."
-
 
 func _on_mapping_changed(_targets: PackedInt32Array) -> void:
 	_refresh_mapping_list()
@@ -268,3 +248,12 @@ func _note_name(pitch: int) -> String:
 
 	var octave := floori(float(pitch) / 12.0) - 1
 	return "%s%d" % [NOTE_NAMES[pitch % 12], octave]
+
+func _identity_map() -> PackedInt32Array:
+	var targets := PackedInt32Array()
+	targets.resize(128)
+
+	for pitch in range(128):
+		targets[pitch] = pitch
+
+	return targets

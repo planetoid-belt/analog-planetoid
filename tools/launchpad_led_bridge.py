@@ -74,7 +74,7 @@ def clear_lit_pads(
     for pitch in tuple(lit_pads):
         try:
             send_led(midi_out, pitch, False, channel, on_velocity=1)
-        except rtmidi.MidiError as error:
+        except rtmidi.RtMidiError as error:
             print(f"Could not clear LED for note {pitch}: {error}", file=sys.stderr)
         lit_pads.discard(pitch)
 
@@ -85,8 +85,15 @@ def handle_event(
     lit_pads: set[int],
     channel: int,
     on_velocity: int,
-) -> None:
+) -> bool:
     event = json.loads(line)
+    if not isinstance(event, dict):
+        raise ValueError("event must be a JSON object")
+
+    if event.get("command") == "shutdown":
+        clear_lit_pads(midi_out, lit_pads, channel)
+        print("Received shutdown command; stopping bridge.")
+        return False
 
     pitch = event.get("pitch")
     pressed = event.get("pressed")
@@ -102,6 +109,7 @@ def handle_event(
         lit_pads.add(pitch)
     else:
         lit_pads.discard(pitch)
+    return True
 
 
 def main() -> int:
@@ -132,10 +140,12 @@ def main() -> int:
 
     midi_out = rtmidi.MidiOut()
     lit_pads: set[int] = set()
+    output_open = False
 
     try:
         midi_port_index = choose_output_port(midi_out, args.port)
         midi_out.open_port(midi_port_index)
+        output_open = True
         print(f"Opened MIDI output: {midi_out.get_ports()[midi_port_index]}")
 
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
@@ -158,29 +168,38 @@ def main() -> int:
                                 if not line.strip():
                                     continue
                                 try:
-                                    handle_event(
+                                    should_continue = handle_event(
                                         line,
                                         midi_out,
                                         lit_pads,
                                         args.channel,
                                         args.on_velocity,
                                     )
+                                    if not should_continue:
+                                        break
                                 except (json.JSONDecodeError, ValueError) as error:
                                     print(f"Ignoring invalid event: {error}", file=sys.stderr)
                 finally:
                     # Clear any LEDs that might have been left on when the
                     # Godot connection ended.
                     clear_lit_pads(midi_out, lit_pads, args.channel)
-                    print("Godot disconnected; cleared lit pads.")
+                    print("Godot disconnected; cleared lit pads and stopping bridge.")
+
+                # The Godot node owns this helper process. Exit after a client
+                # disconnect so a forced game shutdown cannot leave an orphan.
+                # While Godot is still running, its process supervisor relaunches
+                # the helper if this connection ended unexpectedly.
+                break
 
     except KeyboardInterrupt:
         print("\nStopping.")
-    except (OSError, RuntimeError, rtmidi.MidiError) as error:
+    except (OSError, RuntimeError, rtmidi.RtMidiError) as error:
         print(f"Bridge error: {error}", file=sys.stderr)
         return 1
     finally:
         clear_lit_pads(midi_out, lit_pads, args.channel)
-        midi_out.close_port()
+        if output_open:
+            midi_out.close_port()
 
     return 0
 
