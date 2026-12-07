@@ -206,7 +206,7 @@ num_stars_press = 3.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, -99.234)
 quadsphere = SubResource("ArrayMesh_yy5hw")
 
-[node name="TerrainManager" parent="planetoid" index="3" unique_id=1964606288]
+[node name="TerrainManager" parent="planetoid" index="4" unique_id=1964606288]
 quadsphere = SubResource("ArrayMesh_yy5hw")
 
 [node name="Orbit" type="Node" parent="planetoid" unique_id=1396600955 node_paths=PackedStringArray("center")]
@@ -341,7 +341,7 @@ midi_player = NodePath("../MidiPlayer")
 midi_recorder = NodePath("../MidiRecorder")
 
 [connection signal="normalized_note_event" from="MidiInputHub/AlesisMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
-[connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/SculptController" method="_on_launch_pad_midi_controller_normalized_note_event"]
 [connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/SculptController" method="_on_launch_pad_midi_controller_normalized_note_event"]
 
 [editable path="planetoid"]
