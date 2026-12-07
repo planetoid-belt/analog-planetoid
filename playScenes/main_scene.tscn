@@ -239,7 +239,6 @@ script = ExtResource("8_5r5mg")
 show_in = 2
 
 [node name="AttractScreen" parent="CanvasLayer" unique_id=872345407 instance=ExtResource("9_vhtbi")]
-script = ExtResource("8_5r5mg")
 
 [node name="Finished" parent="CanvasLayer" unique_id=143870510 instance=ExtResource("10_s2qsk")]
 
