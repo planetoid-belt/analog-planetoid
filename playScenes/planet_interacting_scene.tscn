@@ -65,9 +65,20 @@ target_position = Vector3(0, 0, -3)
 [node name="AnimationPlayer" parent="planetoid" index="2" unique_id=575226558]
 speed_scale = 1.0
 
+[node name="Atmosphere" parent="planetoid" index="2" unique_id=676510832]
+transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
+
 [node name="TerrainManager" parent="planetoid" index="3" unique_id=1964606288]
-quadsphere = SubResource("ArrayMesh_nla5k")
+transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
 smooth_brush = true
+test_terrain_flatness = 2.0
+test_terrain_amplitude = 0.7
+
+[node name="BiomeManager" parent="planetoid" index="5" unique_id=352113833]
+biome_resolution = null
+
+[node name="ClimateController" parent="planetoid" index="7" unique_id=128842605]
+log_refresh_time = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=93062789]
 environment = SubResource("Environment_m6kmv")
