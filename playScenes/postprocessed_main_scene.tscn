@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://oqt4wd5s2xim"]
+
+[ext_resource type="PackedScene" uid="uid://drtps3umv0ben" path="res://playScenes/main_scene.tscn" id="1_aguc2"]
+[ext_resource type="Material" uid="uid://c2jos38ucjkla" path="res://assets/materials/postProc.tres" id="2_klokg"]
+[ext_resource type="PackedScene" uid="uid://cpmssvm30lpbw" path="res://packedScenes/stateManagement/create.tscn" id="3_n6u3m"]
+[ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state_screen.gd" id="4_flsql"]
+[ext_resource type="PackedScene" uid="uid://dhs3wdve1glgy" path="res://packedScenes/stateManagement/attract_screen.tscn" id="5_qr8yt"]
+[ext_resource type="PackedScene" uid="uid://d5o208r0b6rc" path="res://packedScenes/stateManagement/finished.tscn" id="6_xbnvg"]
+[ext_resource type="PackedScene" uid="uid://dqhjwxtgvhkup" path="res://packedScenes/stateManagement/galaxy.tscn" id="7_br25h"]
+[ext_resource type="PackedScene" uid="uid://byhvldnhjj6jc" path="res://packedScenes/stateManagement/prepare.tscn" id="8_1orob"]
+
+[node name="Node" type="Node" unique_id=957807099]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1274531394]
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="CanvasLayer" unique_id=888404401]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="CanvasLayer/SubViewportContainer" unique_id=1611419601]
+handle_input_locally = false
+size = Vector2i(1152, 648)
+render_target_update_mode = 4
+
+[node name="Main" parent="CanvasLayer/SubViewportContainer/SubViewport" unique_id=315966380 instance=ExtResource("1_aguc2")]
+
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=599180499]
+material = ExtResource("2_klokg")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CanvasLayer" type="CanvasLayer" parent="CanvasLayer" unique_id=256440585]
+
+[node name="Create" parent="CanvasLayer/CanvasLayer" unique_id=2121993815 instance=ExtResource("3_n6u3m")]
+script = ExtResource("4_flsql")
+show_in = 2
+
+[node name="AttractScreen" parent="CanvasLayer/CanvasLayer" unique_id=582677173 instance=ExtResource("5_qr8yt")]
+
+[node name="Finished" parent="CanvasLayer/CanvasLayer" unique_id=1929778604 instance=ExtResource("6_xbnvg")]
+
+[node name="Galaxy" parent="CanvasLayer/CanvasLayer" unique_id=1604133097 instance=ExtResource("7_br25h")]
+script = ExtResource("4_flsql")
+show_in = 4
+
+[node name="Prepare" parent="CanvasLayer/CanvasLayer" unique_id=2040321202 instance=ExtResource("8_1orob")]
+script = ExtResource("4_flsql")
+show_in = 1
