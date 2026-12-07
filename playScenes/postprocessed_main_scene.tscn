@@ -78,6 +78,10 @@ script = ExtResource("4_flsql")
 show_in = 1
 
 [connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/AlesisMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Alesis/ColorRect" method="_on_raw_midi_event"]
+[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/LaunchPadMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/LaunchPad/ColorRect" method="_on_raw_midi_event"]
+[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GOKEYSMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Keyboard/ColorRect" method="_on_raw_midi_event"]
+[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/SaxophoneMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Saxophone/ColorRect" method="_on_raw_midi_event"]
+[connection signal="mapped_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GamepadController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Guitar/ColorRect" method="_on_raw_midi_event"]
 
 [editable path="CanvasLayer/SubViewportContainer/SubViewport/Main"]
 [editable path="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid"]

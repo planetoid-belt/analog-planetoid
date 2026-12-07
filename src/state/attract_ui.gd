@@ -14,14 +14,16 @@ func _ready() -> void:
 	_base_color = color
 
 
-func _on_raw_midi_event(_event: InputEventMIDI) -> void:
+func _on_raw_midi_event(event: InputEventMIDI) -> void:
 	if not is_inside_tree():
 		return
 
 	if _fade_tween != null:
 		_fade_tween.kill()
 
-	color = interact_color
-	_fade_tween = create_tween()
-	_fade_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_fade_tween.tween_property(self, "color", _base_color, maxf(fade_time, 0.01))
+	if event.message == MIDI_MESSAGE_NOTE_ON and event.velocity > 0:
+		color = interact_color
+	elif event.message == MIDI_MESSAGE_NOTE_OFF or (event.message == MIDI_MESSAGE_NOTE_ON and event.velocity == 0):
+		_fade_tween = create_tween()
+		_fade_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_fade_tween.tween_property(self, "color", _base_color, maxf(fade_time, 0.01))
