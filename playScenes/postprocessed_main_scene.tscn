@@ -29,10 +29,10 @@ render_target_update_mode = 4
 [node name="Main" parent="CanvasLayer/SubViewportContainer/SubViewport" unique_id=315966380 instance=ExtResource("1_aguc2")]
 
 [node name="Atmosphere" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid" parent_id_path=PackedInt32Array(315966380, 1527083041) index="3" unique_id=676510832]
-transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
+transform = Transform3D(0.9999998, 0, 0, 0, 1, 0, 0, 0, 0.9999998, 0, 0, 0)
 
 [node name="TerrainManager" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid" parent_id_path=PackedInt32Array(315966380, 1527083041) index="4" unique_id=1964606288]
-transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
+transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
 
 [node name="PostProccesingShader" type="ColorRect" parent="CanvasLayer" unique_id=599180499]
 material = ExtResource("2_klokg")

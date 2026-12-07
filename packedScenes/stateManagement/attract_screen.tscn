@@ -8,6 +8,10 @@
 font = ExtResource("2_cac38")
 font_size = 32
 
+[sub_resource type="LabelSettings" id="LabelSettings_c7idj"]
+font = ExtResource("2_cac38")
+font_size = 24
+
 [node name="AttractScreen" type="Control" unique_id=2121993815]
 layout_mode = 3
 anchors_preset = 15
@@ -74,8 +78,10 @@ offset_right = 44.0
 offset_bottom = 11.5
 grow_horizontal = 2
 grow_vertical = 2
-text = "Instrument 1"
-label_settings = SubResource("LabelSettings_m6kmv")
+text = "Mini keyboard
+"
+label_settings = SubResource("LabelSettings_c7idj")
+horizontal_alignment = 1
 
 [node name="Keyboard" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=870637331]
 layout_mode = 2
@@ -112,8 +118,10 @@ offset_right = 44.0
 offset_bottom = 11.5
 grow_horizontal = 2
 grow_vertical = 2
-text = "Instrument 2"
-label_settings = SubResource("LabelSettings_m6kmv")
+text = "Big keyboard
+(for pros >.< )"
+label_settings = SubResource("LabelSettings_c7idj")
+horizontal_alignment = 1
 
 [node name="Saxophone" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=313848552]
 layout_mode = 2
@@ -150,8 +158,9 @@ offset_right = 44.0
 offset_bottom = 11.5
 grow_horizontal = 2
 grow_vertical = 2
-text = "Instrument 3"
-label_settings = SubResource("LabelSettings_m6kmv")
+text = "Saxophone"
+label_settings = SubResource("LabelSettings_c7idj")
+horizontal_alignment = 1
 
 [node name="LaunchPad" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=974153749]
 layout_mode = 2
@@ -188,8 +197,9 @@ offset_right = 44.0
 offset_bottom = 11.5
 grow_horizontal = 2
 grow_vertical = 2
-text = "Instrument 4"
-label_settings = SubResource("LabelSettings_m6kmv")
+text = "Launchpad"
+label_settings = SubResource("LabelSettings_c7idj")
+horizontal_alignment = 1
 
 [node name="Guitar" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=691460589]
 layout_mode = 2
@@ -226,5 +236,7 @@ offset_right = 44.0
 offset_bottom = 11.5
 grow_horizontal = 2
 grow_vertical = 2
-text = "Instrument 4"
-label_settings = SubResource("LabelSettings_m6kmv")
+text = "Guitar
+(beginner)"
+label_settings = SubResource("LabelSettings_c7idj")
+horizontal_alignment = 1
