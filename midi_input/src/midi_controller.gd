@@ -25,9 +25,9 @@ var _input_name_resolved := true
 @export_file("*.json") var mapping_path: String = ""
 
 @export_subgroup("Normalized Note Output")
-## Lowest raw MIDI note mapped to normalized pitch 0.0.
+## Lowest mapped MIDI note normalized to pitch 0.0.
 @export_range(0, 127, 1) var normalized_pitch_low: int = 0
-## Highest raw MIDI note mapped to normalized pitch 1.0.
+## Highest mapped MIDI note normalized to pitch 1.0.
 @export_range(0, 127, 1) var normalized_pitch_high: int = 127
 
 @export_subgroup("Debug")
@@ -58,6 +58,7 @@ var _input_name_resolved := true
 @onready var midi_player: MidiPlayer = get_node_or_null(midi_player_path) as MidiPlayer
 
 var _input_hub: MidiInputHub
+var _has_pitch_mapping := false
 var _pitch_targets := _identity_map()
 var _capture_mode := false
 
@@ -67,11 +68,14 @@ var _active_note_targets: Dictionary = {}
 
 
 func _ready() -> void:
-	if not mapping_path.is_empty() and not load_mapping(mapping_path):
-		push_warning(
-			"Could not load MIDI mapping '%s'; using identity map."
-			% mapping_path
-		)
+	if not mapping_path.is_empty():
+		if load_mapping(mapping_path):
+			_has_pitch_mapping = true
+		else:
+			push_warning(
+				"Could not load MIDI mapping '%s'; using identity map."
+				% mapping_path
+			)
 
 	_input_hub = get_node_or_null(input_hub_path) as MidiInputHub
 	if _input_hub == null:
@@ -82,6 +86,8 @@ func _ready() -> void:
 
 	if not _input_hub.midi_event.is_connected(_on_midi_event):
 		_input_hub.midi_event.connect(_on_midi_event)
+	if not _input_hub.release_active_notes.is_connected(_release_active_notes):
+		_input_hub.release_active_notes.connect(_release_active_notes)
 
 	if not midi_input_name.is_empty():
 		_device_id = _input_hub._connected_midi_inputs.find(midi_input_name)
@@ -109,6 +115,8 @@ func _exit_tree() -> void:
 	if is_instance_valid(_input_hub):
 		if _input_hub.midi_event.is_connected(_on_midi_event):
 			_input_hub.midi_event.disconnect(_on_midi_event)
+		if _input_hub.release_active_notes.is_connected(_release_active_notes):
+			_input_hub.release_active_notes.disconnect(_release_active_notes)
 
 
 # Mapping API
@@ -233,6 +241,9 @@ func receive_replay_event(event: InputEventMIDI) -> void:
 
 
 func _process_controller_event(event: InputEventMIDI, emit_raw: bool) -> void:
+	if print_midi:
+		_debug_print_event("source", event)
+
 	if emit_raw:
 		raw_midi_event.emit(event)
 
@@ -241,19 +252,14 @@ func _process_controller_event(event: InputEventMIDI, emit_raw: bool) -> void:
 			capture_note.emit(event)
 		return
 
-	if _is_note_off(event):
-		_emit_normalized_note(event, false)
-		_forward_note_off(event)
-		return
-
 	if _is_note_on(event):
-		_emit_normalized_note(event, true)
-		_forward_note_on(event)
-		return
+		_forward_note_event(event, true)
+	elif _is_note_off(event):
+		_forward_note_event(event, false)
+	else:
+		_forward_mapped_event(event)
 
-	_forward_mapped_event(event.duplicate() as InputEventMIDI)
-
-func _emit_normalized_note(event: InputEventMIDI, note_down: bool) -> void:
+func _emit_normalized_note(mapped_event: InputEventMIDI, note_down: bool, event: InputEventMIDI) -> void:
 	var pitch_span := normalized_pitch_high - normalized_pitch_low
 	if pitch_span <= 0:
 		push_warning(
@@ -263,95 +269,101 @@ func _emit_normalized_note(event: InputEventMIDI, note_down: bool) -> void:
 		return
 
 	var normalized_pitch := clampf(
-		float(event.pitch - normalized_pitch_low) / float(pitch_span),
+		float(mapped_event.pitch - normalized_pitch_low) / float(pitch_span),
 		0.0,
 		1.0
 	)
 
-	# Include this controller instance so IDs stay distinct across controllers.
 	var note_id := StringName(
 		"midi:%d:%d:%d:%d"
 		% [get_instance_id(), event.device, event.channel, event.pitch]
 	)
 
+	var normalized_velocity := clampi(event.velocity, 0, 127)
+
+	if print_midi:
+		print(
+			"[%s] normalized pseudo MIDI event: %s"
+			% [
+				midi_input_name if not midi_input_name.is_empty() else "Any MIDI input",
+				{
+					"type": "normalized_note",
+					"pitch": normalized_pitch,
+					"velocity": normalized_velocity,
+					"note_down": note_down,
+					"note_id": note_id,
+				},
+			]
+		)
+
 	normalized_note_event.emit(
 		normalized_pitch,
-		clampi(event.velocity, 0, 127),
+		normalized_velocity,
 		note_down,
 		note_id
 	)
 
-func _forward_note_on(event: InputEventMIDI) -> void:
-	var target_pitch := _pitch_targets[event.pitch]
-	
-	if print_midi:
-		var source_name := midi_input_name
-		if source_name.is_empty():
-			source_name = "Any MIDI input"
-		print("[%s] %s" % [source_name, event])
+func _forward_note_event(source_event: InputEventMIDI, note_down: bool) -> void:
+	var note_key := _make_note_key(source_event)
+	var target_pitch := source_event.pitch
 
-	# -1 disables this source pitch.
-	if target_pitch < 0:
-		return
+	if note_down:
+		if _has_pitch_mapping:
+			target_pitch = _pitch_targets[source_event.pitch]
+			if target_pitch < 0:
+				return
 
-	var note_key := _make_note_key(event)
-	if not _active_note_targets.has(note_key):
-		_active_note_targets[note_key] = []
+		if not _active_note_targets.has(note_key):
+			_active_note_targets[note_key] = []
 
-	var queued_targets: Array = _active_note_targets[note_key]
-	queued_targets.append(target_pitch)
-
-	var note_on := event.duplicate() as InputEventMIDI
-	note_on.pitch = target_pitch
-	_forward_mapped_event(note_on)
-
-
-func _forward_note_off(event: InputEventMIDI) -> void:
-	var note_key := _make_note_key(event)
-	if not _active_note_targets.has(note_key):
-		return
-
-	
-	if print_midi:
-		var source_name := midi_input_name
-		if source_name.is_empty():
-			source_name = "Any MIDI input"
-		print("[%s] %s" % [source_name, event])
-
-
-	var queued_targets: Array = _active_note_targets[note_key]
-	var target_pitch := int(queued_targets.pop_front())
-
-	if queued_targets.is_empty():
-		_active_note_targets.erase(note_key)
+		var queued_targets: Array = _active_note_targets[note_key]
+		queued_targets.append(target_pitch)
 	else:
-		_active_note_targets[note_key] = queued_targets
+		if not _active_note_targets.has(note_key):
+			return
 
-	var note_off := event.duplicate() as InputEventMIDI
-	note_off.pitch = target_pitch
-	note_off.message = MIDI_MESSAGE_NOTE_OFF
-	_forward_mapped_event(note_off)
+		var queued_targets: Array = _active_note_targets[note_key]
+		target_pitch = int(queued_targets.pop_front())
+
+		if queued_targets.is_empty():
+			_active_note_targets.erase(note_key)
+
+	var output_event := _forward_mapped_event(source_event, target_pitch, not note_down)
+	
+	if output_event == null:
+		return
+
+	_emit_normalized_note(output_event, note_down, source_event)
 
 
-func _forward_mapped_event(event: InputEventMIDI) -> void:
-	var output_event := event.duplicate() as InputEventMIDI
+func _forward_mapped_event(source_event: InputEventMIDI, target_pitch: int = -1, force_note_off: bool = false) -> InputEventMIDI:
+	var output_event := source_event.duplicate() as InputEventMIDI
+
+	if target_pitch >= 0:
+		output_event.pitch = target_pitch
+
 	output_event.channel = output_channel
 
-	# The controller's inspector settings own the shared channel's instrument.
-	# Ignore incoming program and bank changes so one physical controller cannot
-	# change another controller's instrument or replace its configured preset.
+	if force_note_off:
+		output_event.message = MIDI_MESSAGE_NOTE_OFF
+
 	if output_event.message == MIDI_MESSAGE_PROGRAM_CHANGE:
-		return
+		return null
 	if (
 		output_event.message == MIDI_MESSAGE_CONTROL_CHANGE
 		and output_event.controller_number in [0, 32]
 	):
-		return
+		return null
+
+	if print_midi and _has_pitch_mapping:
+		_debug_print_event("mapped", output_event)
 
 	mapped_midi_event.emit(output_event)
 
 	if play_sound and midi_player != null:
 		midi_player.receive_raw_midi_message(output_event)
+
+	return output_event
 
 
 func _configure_output_channel() -> void:
@@ -365,6 +377,22 @@ func _configure_output_channel() -> void:
 	channel_status.program = preset_number
 	channel_status.bank = bank_number
 
+func _release_active_notes() -> void:
+	for note_key in _active_note_targets.keys():
+		var parts := str(note_key).split(":")
+		if parts.size() != 3:
+			continue
+
+		var source_event := InputEventMIDI.new()
+		source_event.device = int(parts[0])
+		source_event.channel = int(parts[1])
+		source_event.pitch = int(parts[2])
+		source_event.message = MIDI_MESSAGE_NOTE_OFF
+		source_event.velocity = 0
+
+		var queued_targets: Array = _active_note_targets[note_key].duplicate()
+		for _i in range(queued_targets.size()):
+			_forward_note_event(source_event, false)
 
 # Helpers
 
@@ -381,6 +409,11 @@ func _is_note_off(event: InputEventMIDI) -> bool:
 		)
 	)
 
+func _debug_print_event(label: String, event: InputEventMIDI) -> void:
+	var source_name := (
+		midi_input_name if not midi_input_name.is_empty() else "Any MIDI input"
+	)
+	print("[%s] %s MIDI event: %s" % [source_name, label, event])
 
 func _make_note_key(event: InputEventMIDI) -> String:
 	return "%d:%d:%d" % [event.device, event.channel, event.pitch]

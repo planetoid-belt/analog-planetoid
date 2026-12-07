@@ -1,70 +1,94 @@
 # Godot Launchpad MK2 LED Bridge
 
-Godot receives Launchpad MIDI input. `LaunchpadLedBridge` forwards raw pad press and release events to the Python process over TCP. Python sends MIDI messages to the Launchpad’s output port to control its LEDs.
+Godot receives Launchpad input. The existing `LaunchpadLedBridge` node starts the Python helper, forwards raw pad press/release events over TCP on loopback, and supervises the helper process. Python owns MIDI output and changes the Launchpad LEDs.
 
-## Prerequisites
-
-Run these commands in PowerShell from the project directory:
-
-```powershell
-Set-Location C:\Users\minzh\Dokument\gitrepos\analog-planetoid
-py -3.10 -m pip install python-rtmidi
+```mermaid
+flowchart LR
+    A[Godot starts] --> B[LaunchpadLedBridge starts Python helper]
+    B --> C[Python opens Launchpad MIDI output]
+    A --> D[Godot connects to 127.0.0.1:8765]
+    E[Pad press or release] --> F[Godot MIDI input]
+    F --> G[raw_midi_event before pitch mapping]
+    G --> H[JSON line over loopback TCP]
+    H --> I[Python converts event to LED MIDI]
+    C --> J[Launchpad LED]
+    I --> J
+    B --> K[Godot monitors helper and restarts it if it exits]
 ```
 
-To list Windows MIDI output ports:
+The helper listens on `127.0.0.1:8765`. Each event is a newline-delimited JSON object containing the physical MIDI pitch, channel, and pressed state. Python uses the pitch and pressed state; its configured output channel and velocity control the LED message. The connection stays on the same machine.
 
-```powershell
-py -3.10 -c "import rtmidi; m=rtmidi.MidiOut(); print(*enumerate(m.get_ports()), sep='\n'); del m"
+## Godot integration
+
+The main runtime scene already contains a `LaunchpadLedBridge` child under `MidiInputHub`, wired to `LaunchPadMidiController`. The bridge script is [midi_input/src/launchpad_led_bridge.gd](../midi_input/src/launchpad_led_bridge.gd). It listens to `raw_midi_event`, so it forwards the physical pad pitch before any controller pitch mapping.
+
+At startup the node launches `tools/launchpad_led_bridge.py`, connects to the helper, and retries if the connection is not ready yet. It monitors the helper process and starts it again if it exits unexpectedly. On normal scene shutdown, Godot sends a shutdown message; Python clears any lit pads and exits. If Godot is force-closed, Python sees the client disconnect, clears the pads, and exits rather than staying orphaned. Godot's `OS.create_process()` call is non-blocking, so Python startup does not freeze the game.
+
+Default settings are:
+
+- MIDI output name contains `Launchpad MK2`
+- MIDI output channel is 1
+- Press velocity is 21 (green on the MK2 Session layout)
+- TCP port is 8765
+
+## Windows development from WSL
+
+These commands use Windows Python 3.10 through WSL interop. Install the dependency once:
+
+```bash
+py.exe -3.10 -m pip install python-rtmidi
 ```
 
-The Launchpad MK2 port name may include a numeric suffix. Use the substring `Launchpad MK2` when selecting it.
+Check that Python can see the Launchpad output:
 
-## Test MIDI output
-
-The standalone test lights a pad briefly, then turns it off:
-
-```powershell
-py -3.10 .\tools\test_launchpad_led.py --port "Launchpad MK2"
+```bash
+py.exe -3.10 -c 'import rtmidi; m=rtmidi.MidiOut(); print(*enumerate(m.get_ports()), sep="\n"); del m'
 ```
 
-## Start the Python bridge
+The standalone hardware check lights a pad briefly and turns it off:
 
-Start the server in PowerShell and keep the window open:
-
-```powershell
-py -3.10 .\tools\launchpad_led_bridge.py --port "Launchpad MK2" --channel 1 --on-velocity 21
+```bash
+py.exe -3.10 "$(wslpath -w "$PWD/tools/test_launchpad_led.py")" --port "Launchpad MK2"
 ```
 
-The server should report that it is waiting at `127.0.0.1:8765`.
+When running the project from the Windows editor, the bridge starts `py.exe -3.10` automatically. There is no need to run the server in a separate terminal. To diagnose the helper directly from WSL, run:
 
-The Launchpad MK2 uses MIDI channel 1 for its Session layout. Velocity 21 selects green; velocity 0 turns the LED off. See the [Novation Launchpad MK2 Programmer’s Reference Guide](https://fael-downloads-prod.focusrite.com/customer/prod/s3fs-public/downloads/Launchpad%20MK2%20Programmers%20Reference%20Manual%20v1.03.pdf#page=8).
-
-## Connect Godot
-
-In `playScenes/sandbox_midi.tscn`, add `LaunchpadLedBridge` as a child of `MidiInputHub`, alongside `LaunchPadMidiController`. Add the script resource:
-
-```ini
-[ext_resource type="Script" path="res://midi_input/src/launchpad_led_bridge.gd" id="launchpad_led_bridge"]
+```bash
+py.exe -3.10 "$(wslpath -w "$PWD/tools/launchpad_led_bridge.py")" --port "Launchpad MK2" --channel 1 --on-velocity 21
 ```
 
-Configure the node to listen to that controller:
+## Linux exhibition deployment
 
-```ini
-[node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub" node_paths=PackedStringArray("midi_controller_path")]
-script = ExtResource("launchpad_led_bridge")
-midi_controller_path = NodePath("../LaunchPadMidiController")
+Export the Godot project for Linux and place the helper beside the exported game:
+
+```text
+release/
+  analog-planetoid.x86_64
+  bridge/
+    launchpad_led_bridge.py
+    .venv/
 ```
 
-Start the Python server before running the Godot scene. Godot should print that it connected to the Python bridge. Pressing and releasing a Launchpad pad should send one newline-delimited JSON event, for example:
+Create the virtual environment in the final install location so its interpreter path remains valid:
 
-```json
-{"pitch": 63, "channel": 0, "pressed": true}
+```bash
+cd /path/to/release/bridge
+python3 -m venv .venv
+./.venv/bin/python -m pip install python-rtmidi
 ```
 
-The bridge listens to `MidiController.raw_midi_event`, so it forwards the physical pad pitch before the controller’s pitch mapping is applied.
+Copy `tools/launchpad_led_bridge.py` into `release/bridge/`. Start `analog-planetoid.x86_64` normally; the bridge node resolves the sidecar script and virtual-environment interpreter relative to the game executable, then starts the helper itself. The exhibition operator does not need to start a terminal server.
+
+Before the exhibition, run the game as the same Linux account that will operate it. Confirm that Godot can see the Launchpad input and that the Python helper can open its MIDI output. Set `midi_input_name` on `LaunchPadMidiController` to the exact device name Godot reports on that machine. The Python helper selects an output whose name contains `Launchpad MK2`; change the bridge node's `output_device_name` if that substring does not uniquely match the device.
+
+The helper uses `python-rtmidi` with the Linux MIDI backend. Depending on the target architecture and installed Python version, pip may need native build dependencies. Prepare the environment on the exhibition machine or on a compatible Linux system, and verify it with the standalone LED test before the event. See the [python-rtmidi installation guide](https://spotlightkid.github.io/python-rtmidi/installation.html).
 
 ## Troubleshooting
 
-- If Python does not report a connection, check that the server is running and both sides use `127.0.0.1:8765`.
-- If Godot connects but no LED changes, check that the Launchpad is in Session layout and that the incoming pitch matches the LED note.
-- In `tools/launchpad_led_bridge.py`, use `rtmidi.RtMidiError` in exception handlers; the installed package does not expose `rtmidi.MidiError`.
+- If Godot reports that it cannot start the helper, check that `bridge/.venv/bin/python` is executable and that `bridge/launchpad_led_bridge.py` exists beside the exported game. The node's interpreter and helper-path override fields can point to another install location.
+- If the helper starts but Godot does not connect, confirm both sides use TCP port `8765` and that no other process is listening there.
+- If the bridge connects but no LED changes, check the selected output name, Launchpad Session layout, MIDI channel 1, and the incoming note pitch.
+- The Python package exposes `rtmidi.RtMidiError`; the helper catches that exception type.
+- If the helper starts but cannot see the hardware, check MIDI access and backend/device availability for the Linux account running the game.
+
+The MK2 Session layout uses MIDI channel 1 for LED feedback; velocity 21 selects green and velocity 0 turns the LED off. See the [Novation Launchpad MK2 Programmer's Reference Guide](https://fael-downloads-prod.focusrite.com/customer/prod/s3fs-public/downloads/Launchpad%20MK2%20Programmers%20Reference%20Manual%20v1.03.pdf#page=8).

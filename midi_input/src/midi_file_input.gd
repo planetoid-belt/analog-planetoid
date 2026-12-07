@@ -7,7 +7,7 @@ signal playback_started(path: String)
 signal playback_finished
 signal playback_failed(path: String)
 
-@export var play_midi := false
+@export var play_midi := true
 @export_file("*.mid") var midi_file_path := ""
 @export_node_path("MidiPlayer") var midi_player_path: NodePath
 @export_node_path("MidiController") var midi_controller_path: NodePath
@@ -17,7 +17,7 @@ var _controller: MidiController
 
 
 func _ready() -> void:
-	if !play_midi:
+	if not play_midi:
 		return
 	_player = get_node_or_null(midi_player_path) as MidiPlayer
 	_controller = get_node_or_null(midi_controller_path) as MidiController
@@ -28,9 +28,18 @@ func _ready() -> void:
 
 	_player.midi_event.connect(_on_player_midi_event)
 	_player.finished.connect(_on_player_finished)
+	StateManager.change_state.connect(_on_state_changed)
 
-	if not midi_file_path.is_empty():
+	# Handle the case where the game starts in Finished.
+	if StateManager.state == StateManager.curr_state.Finished:
 		play_file(midi_file_path)
+
+
+func _on_state_changed(new_state: int) -> void:
+	if new_state == StateManager.curr_state.Finished:
+		play_file(midi_file_path)
+	else:
+		_player.stop()
 
 
 func play_file(path: String) -> bool:
