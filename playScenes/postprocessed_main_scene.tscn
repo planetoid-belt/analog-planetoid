@@ -28,7 +28,7 @@ render_target_update_mode = 4
 
 [node name="Main" parent="CanvasLayer/SubViewportContainer/SubViewport" unique_id=315966380 instance=ExtResource("1_aguc2")]
 
-[node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=599180499]
+[node name="PostProccesingShader" type="ColorRect" parent="CanvasLayer" unique_id=599180499]
 material = ExtResource("2_klokg")
 anchors_preset = 15
 anchor_right = 1.0
@@ -37,20 +37,33 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="CanvasLayer" type="CanvasLayer" parent="CanvasLayer" unique_id=256440585]
+[node name="UI" type="Control" parent="CanvasLayer" unique_id=52870755]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 
-[node name="Create" parent="CanvasLayer/CanvasLayer" unique_id=2121993815 instance=ExtResource("3_n6u3m")]
+[node name="Create" parent="CanvasLayer/UI" unique_id=2121993815 instance=ExtResource("3_n6u3m")]
+layout_mode = 1
 script = ExtResource("4_flsql")
 show_in = 2
 
-[node name="AttractScreen" parent="CanvasLayer/CanvasLayer" unique_id=582677173 instance=ExtResource("5_qr8yt")]
+[node name="AttractScreen" parent="CanvasLayer/UI" unique_id=582677173 instance=ExtResource("5_qr8yt")]
+layout_mode = 1
 
-[node name="Finished" parent="CanvasLayer/CanvasLayer" unique_id=1929778604 instance=ExtResource("6_xbnvg")]
+[node name="Finished" parent="CanvasLayer/UI" unique_id=1929778604 instance=ExtResource("6_xbnvg")]
+layout_mode = 1
 
-[node name="Galaxy" parent="CanvasLayer/CanvasLayer" unique_id=1604133097 instance=ExtResource("7_br25h")]
+[node name="Galaxy" parent="CanvasLayer/UI" unique_id=1604133097 instance=ExtResource("7_br25h")]
+layout_mode = 1
 script = ExtResource("4_flsql")
 show_in = 4
 
-[node name="Prepare" parent="CanvasLayer/CanvasLayer" unique_id=2040321202 instance=ExtResource("8_1orob")]
+[node name="Prepare" parent="CanvasLayer/UI" unique_id=2040321202 instance=ExtResource("8_1orob")]
+layout_mode = 1
 script = ExtResource("4_flsql")
 show_in = 1
