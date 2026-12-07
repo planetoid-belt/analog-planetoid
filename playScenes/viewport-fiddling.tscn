@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://oqt4wd5s2xim"]
+
+[ext_resource type="Material" uid="uid://c2jos38ucjkla" path="res://assets/materials/postProc.tres" id="1_88pln"]
+[ext_resource type="PackedScene" uid="uid://drtps3umv0ben" path="res://playScenes/main_scene.tscn" id="2_70n2t"]
+
+[node name="Node" type="Node" unique_id=957807099]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1274531394]
+
+[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer" unique_id=2129033284]
+offset_right = 1144.0
+offset_bottom = 645.0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="CanvasLayer/MarginContainer" unique_id=888404401]
+layout_mode = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="CanvasLayer/MarginContainer/SubViewportContainer" unique_id=1611419601]
+handle_input_locally = false
+size = Vector2i(1144, 645)
+render_target_update_mode = 4
+
+[node name="Main" parent="CanvasLayer/MarginContainer/SubViewportContainer/SubViewport" unique_id=315966380 instance=ExtResource("2_70n2t")]
+
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=599180499]
+material = ExtResource("1_88pln")
+offset_right = 1144.0
+offset_bottom = 645.0
+grow_horizontal = 2
+grow_vertical = 2
