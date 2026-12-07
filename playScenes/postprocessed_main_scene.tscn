@@ -39,6 +39,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+<<<<<<< HEAD
 [node name="MidiInputHub" type="Node" parent="CanvasLayer" unique_id=1281599452]
 script = ExtResource("3_flsql")
 metadata/_custom_type_script = "uid://dgf02s7w0u7ww"
@@ -79,3 +80,26 @@ script = ExtResource("4_flsql")
 show_in = 1
 
 [editable path="CanvasLayer/SubViewportContainer/SubViewport/Main"]
+=======
+[node name="Create" parent="CanvasLayer" unique_id=2121993815 instance=ExtResource("3_n6u3m")]
+script = ExtResource("4_flsql")
+show_in = 2
+
+[node name="AttractScreen" parent="CanvasLayer" unique_id=582677173 instance=ExtResource("5_qr8yt")]
+
+[node name="Finished" parent="CanvasLayer" unique_id=1929778604 instance=ExtResource("6_xbnvg")]
+
+[node name="Galaxy" parent="CanvasLayer" unique_id=1604133097 instance=ExtResource("7_br25h")]
+script = ExtResource("4_flsql")
+show_in = 4
+
+[node name="Prepare" parent="CanvasLayer" unique_id=2040321202 instance=ExtResource("8_1orob")]
+script = ExtResource("4_flsql")
+show_in = 1
+
+[node name="Control" type="Control" parent="CanvasLayer" unique_id=1307619925]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+>>>>>>> 92ddcf80104104e7a61a7a1384295ad030717d2d
