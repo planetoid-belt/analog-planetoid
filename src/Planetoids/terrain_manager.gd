@@ -71,6 +71,30 @@ const MAX_CHUNKING_FACTOR := 6
 ## Brush shape. Off = hard edge. On = smooth rounded hill.
 @export var smooth_brush := false
 
+
+## Material used once biome colours are applied. Must show vertex colours
+## (StandardMaterial3D: Vertex Color → Use as Albedo, or COLOR in a shader).
+## Empty = default (does the above).
+@export var biome_material: Material
+
+@export_group("Debug") #AI generated
+## Fills the heightmap with noise terrain on start, to test water/biomes without sculpting.
+@export var fill_test_terrain_on_start := false
+## Size of the test terrain features. Higher = more, smaller hills.
+@export var test_terrain_frequency := 1.5
+## Stretches the noise toward the min/max height. Higher = deeper valleys and taller peaks.
+@export var test_terrain_contrast := 1.0
+## Layers of detail. More = rougher terrain.
+@export_range(1, 8) var test_terrain_octaves := 2
+## Sharp mountain ridges instead of rounded hills.
+@export var test_terrain_ridged := false
+## Seed for the test terrain. Change it for a different planet.
+@export var test_terrain_seed := 0
+## > 1 = more flat land near sea level with fewer, sharper peaks. 1 = plain noise.
+@export_range(1.0, 4.0) var test_terrain_flatness := 2.0
+## Share of the allowed height range the test terrain uses (0..1).
+@export_range(0.0, 1.0) var test_terrain_amplitude := 0.7
+
 #endregion
 
 
@@ -81,6 +105,9 @@ signal terrain_changed(chunk: TerrainChunk) ## emitted when terrain of a chunk i
 var _rebuilding := false
 var heightmap: Heightmap
 var _base_radius := 1.0 ## Radius of the undeformed planet, read from the quadsphere on rebuild.
+
+var _biome_map: PlanetMap            ## last applied biome map, re-applied after chunk rebuilds
+var _biome_manager: BiomeManager
 #endregion
 
 
@@ -92,23 +119,12 @@ func _ready() -> void:
 	if heightmap == null:
 		heightmap = Heightmap.new(heightmap_resolution)
 	rebuild_chunks()
-		
+
+
 ## Disconnects listeners from [member quadsphere] before leaving the scene tree.
 func _exit_tree() -> void:
 	if quadsphere != null and quadsphere.changed.is_connected(_on_quadsphere_changed):
 		quadsphere.changed.disconnect(_on_quadsphere_changed)
-
-
-## Sets the edited scene root as owner for the node in the editor.
-func _set_editor_owner(node: Node) -> void:
-	if not Engine.is_editor_hint() or not is_inside_tree():
-		return
-	var scene_tree := get_tree()
-	if scene_tree == null:
-		return
-	var edited_scene_root := scene_tree.edited_scene_root
-	if edited_scene_root != null:
-		node.owner = edited_scene_root
 
 
 ## Rebuilds all chunks when the underlying QuadSphere resource changes.
@@ -148,7 +164,12 @@ func rebuild_chunks() -> void:
 			chunk_count = _create_face_chunks(chunking_factor)
 
 	_rebuilding = false
+	
+	if fill_test_terrain_on_start and not Engine.is_editor_hint():
+		fill_test_terrain() 
 	apply_heightmap()
+	if _biome_map != null:
+		apply_biome_colors(_biome_map, _biome_manager) # new chunks need their colours again
 	chunks_rebuilt.emit(chunk_count)
 
 
@@ -282,7 +303,6 @@ func _create_chunk(chunk_name: String, mesh: ArrayMesh) -> void:
 	chunk.name = chunk_name
 	chunk.set_meta(&"generated_by_terrain_manager", true)
 	add_child(chunk)
-	# _set_editor_owner(chunk)
 	chunk.configure(mesh, collision_enabled)
 	if not chunk.mesh_changed.is_connected(_on_chunk_mesh_changed):
 		chunk.mesh_changed.connect(_on_chunk_mesh_changed)
@@ -356,7 +376,7 @@ class ChunkData:
 
 ## Projects a 3D vertex onto the normalized [0, 1] UV plane of a given cube face.
 func _get_face_uv(vertex: Vector3, face_index: int) -> Vector2:
-	return Heightmap.dir_to_uv(vertex, face_index)
+	return PlanetMap.dir_to_uv(vertex, face_index)
 
 ## Finds the matching source mesh surface index on [member quadsphere] for a given cube face.
 func _get_source_surface_for_face(face_index: int) -> int:
@@ -411,7 +431,7 @@ func apply_brush(center_dir: Vector3, radius_deg: float, amount: float) -> void:
 
 	for face in 6:
 		# Skip faces we cannot reach
-		var face_center := Heightmap.uv_to_dir(face, Vector2(0.5, 0.5))
+		var face_center := PlanetMap.uv_to_dir(face, Vector2(0.5, 0.5))
 		if face_center.angle_to(center_dir) > max_angle + deg_to_rad(55.0):
 			continue # brush can't reach this face
 			
@@ -435,9 +455,61 @@ func apply_brush(center_dir: Vector3, radius_deg: float, amount: float) -> void:
 	for chunk in get_chunks():
 		if chunk.overlaps_cap(center_dir, max_angle + margin):
 			chunk.apply_heightmap(heightmap)
-	
+
+
 ## Radius of the undeformed planet.
 func get_base_radius() -> float:
 	return _base_radius
-	
+
+## Lowest height the terrain can reach (same unit as the heightmap).
+func get_min_height() -> float:
+	return min_height_ratio * _base_radius
+
+
+## Highest height the terrain can reach (same unit as the heightmap).
+func get_max_height() -> float:
+	return max_height_ratio * _base_radius
+
+
+## Debug: fills the heightmap with seamless noise between the min and max height, then rebuilds.
+func fill_test_terrain() -> void:
+	if heightmap == null:
+		return
+	var noise := FastNoiseLite.new()
+	noise.seed = test_terrain_seed
+	noise.frequency = test_terrain_frequency
+	noise.fractal_type = FastNoiseLite.FRACTAL_RIDGED if test_terrain_ridged else FastNoiseLite.FRACTAL_FBM
+	noise.fractal_octaves = test_terrain_octaves
+	var min_h := min_height_ratio * _base_radius
+	var max_h := max_height_ratio * _base_radius
+	var r := heightmap.resolution
+	for face in 6:
+		for y in r:
+			for x in r:
+				var dir := heightmap.pixel_to_dir(face, x, y)
+				var n := noise.get_noise_3dv(dir)                     # ~ -0.5..0.5 most of the time
+				n = clampf(n * test_terrain_contrast, -1.0, 1.0)      # stretch to use the full range
+				n = signf(n) * pow(absf(n), test_terrain_flatness) # flatten the middle, keep the extremes
+				n *= test_terrain_amplitude
+				var h := n * max_h if n > 0.0 else -n * min_h 
+				heightmap.faces[face].set_pixel(x, y, Color(h, 0, 0))
+
+
+## Colours all chunks by biome. Remembered, so chunks rebuilt later get coloured too.
+func apply_biome_colors(biome_map: PlanetMap, biome_manager: BiomeManager) -> void:
+	_biome_map = biome_map
+	_biome_manager = biome_manager
+	var material := biome_material if biome_material != null else _default_biome_material()
+	for chunk in get_chunks():
+		chunk.apply_colors(biome_map, biome_manager)
+		chunk.mesh_instance.material_override = material
+
+
+## Plain material that shows vertex colours.
+func _default_biome_material() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.9
+	return mat
+
 #endregion

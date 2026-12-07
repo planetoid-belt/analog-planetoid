@@ -7,6 +7,9 @@
 [ext_resource type="Script" uid="uid://grf4ldb5fukn" path="res://src/quadsphere.gd" id="4_ghgkn"]
 [ext_resource type="Texture2D" uid="uid://c64q4tjqugfd6" path="res://assets/2d/godot-prototype-texture/PNG/logo_512x512/logo_blue_512x512.png" id="6_yyhhu"]
 [ext_resource type="Script" uid="uid://dcuwkxg3tpdoa" path="res://src/Planetoids/sculpt_controller.gd" id="7_fxqu7"]
+[ext_resource type="Script" uid="uid://ccqhvbddu3ojr" path="res://src/Planetoids/water_manager.gd" id="7_ghgkn"]
+[ext_resource type="Script" uid="uid://da3dvt3wvudf0" path="res://src/Planetoids/biome_manager.gd" id="8_ghgkn"]
+[ext_resource type="Script" uid="uid://cuoa0axe7fwv2" path="res://src/Planetoids/climate_controller.gd" id="9_odc02"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_nla5k"]
 _surfaces = [{
@@ -113,10 +116,6 @@ _data = {
 &"revolution": SubResource("Animation_fxqu7")
 }
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_sif7b"]
-top_radius = 0.29003906
-bottom_radius = 0.29003906
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tq44f"]
 transparency = 4
 blend_mode = 1
@@ -133,13 +132,19 @@ height = 6.0
 radial_segments = 32
 rings = 16
 
-[node name="Planetoid" type="Node3D" unique_id=1527083041 node_paths=PackedStringArray("anchor_node", "terrain_manager", "animation_player")]
+[sub_resource type="CylinderMesh" id="CylinderMesh_sif7b"]
+top_radius = 0.29003906
+bottom_radius = 0.29003906
+
+[node name="planetoid" type="Node3D" unique_id=1527083041 node_paths=PackedStringArray("anchor_node", "terrain_manager", "animation_player", "water_manager", "biome_manager")]
 editor_description = "The Planet holds a ChunkManager which manages chunks of meshes, which are based on the hexasphere. You can interact with each chunk on some base level via the editor. "
 script = ExtResource("1_iqx3a")
 anchor_node = NodePath("PassAnchor")
 terrain_manager = NodePath("TerrainManager")
 quadsphere = SubResource("ArrayMesh_nla5k")
 animation_player = NodePath("AnimationPlayer")
+water_manager = NodePath("WaterManager")
+biome_manager = NodePath("BiomeManager")
 
 [node name="PassAnchor" type="Node3D" parent="." unique_id=330787732]
 editor_description = "look for this anchor when you are switching to pass stage.
@@ -172,20 +177,34 @@ libraries/ = SubResource("AnimationLibrary_ghgkn")
 autoplay = &"revolution"
 speed_scale = 2.0
 
+[node name="Atmosphere" type="MeshInstance3D" parent="." unique_id=676510832]
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
+visible = false
+mesh = SubResource("SphereMesh_m6kmv")
+
 [node name="TerrainManager" type="Node3D" parent="." unique_id=1964606288]
 script = ExtResource("3_iqx3a")
 quadsphere = SubResource("ArrayMesh_nla5k")
 chunking_factor = 2
+test_terrain_frequency = 4.0
+test_terrain_contrast = 2.0
+test_terrain_octaves = 5
 
 [node name="DebugCylinder" type="MeshInstance3D" parent="TerrainManager" unique_id=83496222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.3385615)
 mesh = SubResource("CylinderMesh_sif7b")
 script = ExtResource("4_fxqu7")
 
-[node name="Atmosphere" type="MeshInstance3D" parent="." unique_id=676510832]
-visible = false
-mesh = SubResource("SphereMesh_m6kmv")
+[node name="WaterManager" type="Node3D" parent="." unique_id=1641417385]
+script = ExtResource("7_ghgkn")
+
+[node name="BiomeManager" type="Node3D" parent="." unique_id=352113833]
+script = ExtResource("8_ghgkn")
 
 [node name="SculptController" type="Node3D" parent="." unique_id=1547714061 node_paths=PackedStringArray("terrain_manager")]
 script = ExtResource("7_fxqu7")
 terrain_manager = NodePath("../TerrainManager")
+
+[node name="ClimateController" type="Node3D" parent="." unique_id=128842605 node_paths=PackedStringArray("planetoid")]
+script = ExtResource("9_odc02")
+planetoid = NodePath("..")

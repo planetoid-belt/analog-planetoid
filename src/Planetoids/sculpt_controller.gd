@@ -56,7 +56,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_released(action):
 			end_stroke("keys_%d" % i)
 
-
 ## Grows every held stroke a little, once per growth_interval.
 func _process(delta: float) -> void:
 	if _strokes.is_empty():

@@ -1,4 +1,5 @@
 @tool
+class_name Planetoid 
 ## the Planetoid script. This thing manages its children, and it should preferably NOT touch
 ## its grandchildren.
 extends Node3D
@@ -21,13 +22,19 @@ extends Node3D
 		if terrain_manager != null:
 			terrain_manager.quadsphere = value
 
-## an array of textures that can be used to keep track of the planetoid's terrain.
-## For instance, a height map. This is managed by the TerrainManager.
-@export var maps: Array[Texture2D]
-
 ## the animation player that controls rotation of the planetoid.
 ## For any element that you want to have animated, use the animation player to manage it.
 @export var animation_player: AnimationPlayer
+
+## WaterManager owns the ocean sphere and the water level.
+@export var water_manager: WaterManager
+
+## BiomeManager decides the biome of each spot and builds the "biome" map.
+@export var biome_manager: BiomeManager
+
+## All planet maps by name ("height", "humidity", "biome", ...), each a [PlanetMap].
+## Children own their maps; Planetoid collects them here so any system can look them up.
+var maps: Dictionary = {}
 
 var _source_mesh_instance: MeshInstance3D
 var _source_mesh_was_visible := true
@@ -49,6 +56,89 @@ func _ready() -> void:
 		_update_source_mesh_visibility(terrain_manager.get_chunks().size())
 	if animation_player != null and not animation_player.is_playing() and animation_player.has_animation("revolution"):
 		animation_player.play("revolution")
+	
+	if water_manager != null and terrain_manager != null:
+		water_manager.set_planet_info(
+			terrain_manager.get_base_radius(),
+			terrain_manager.get_min_height(),
+			terrain_manager.get_max_height())
+
+	_register_child_maps() 
+
+#region Maps
+## Adds or replaces a map under a name.
+func register_map(map_name: String, map: PlanetMap) -> void:
+	maps[map_name] = map
+
+
+## Returns the map with this name, or null if there is none.
+func get_map(map_name: String) -> PlanetMap:
+	return maps.get(map_name, null)
+	
+
+## Builds a new map by running [param rule] on every pixel of the planet.
+## [param rule] is called as rule(dir: Vector3, values: Array) -> float, where values holds
+## the input maps' values at that spot, in the same order as [param input_names].
+## Returns null if an input map is missing.
+## Example: process_maps(["height"], func(dir, v): return 1.0 if v[0] > 0.0 else 0.0)
+func process_maps(input_names: Array[String], rule: Callable, resolution: int = -1) -> PlanetMap:
+	var inputs: Array[PlanetMap] = []
+	for map_name in input_names:
+		var m := get_map(map_name)
+		if m == null:
+			push_error("Planetoid.process_maps: no map named '%s'" % map_name)
+			return null
+		inputs.append(m)
+
+	# output resolution: given, else same as the first input, else 64
+	var res := resolution
+	if res <= 0:
+		res = inputs[0].resolution if not inputs.is_empty() else 64
+
+	var out := PlanetMap.new(res)
+	var values := []
+	values.resize(inputs.size())
+	for face in 6:
+		for y in res:
+			for x in res:
+				var dir := out.pixel_to_dir(face, x, y)
+				for i in inputs.size():
+					var input := inputs[i]
+					# same layout: read the pixel directly (fast); different size: sample by direction
+					values[i] = input.faces[face].get_pixel(x, y).r if input.resolution == res else input.sample(dir)
+				out.faces[face].set_pixel(x, y, Color(rule.call(dir, values), 0, 0))
+	return out
+
+
+## Collects the maps owned by children. Children are ready before us, so their maps exist.
+func _register_child_maps() -> void:
+	if terrain_manager != null and terrain_manager.heightmap != null:
+		register_map("height", terrain_manager.heightmap)
+
+
+## Water surface as a height offset, or -INF if there's no water.
+func get_water_level() -> float:
+	return water_manager.get_water_level() if water_manager != null else -INF
+	
+
+## Radius of the undeformed planet.
+func get_base_radius() -> float:
+	return terrain_manager.get_base_radius() if terrain_manager != null else 1.0
+
+
+## Rebuilds the biome map from the current terrain and water, and registers it as "biome".
+func refresh_biomes() -> void:
+	if biome_manager == null:
+		push_warning("Planetoid.refresh_biomes: no BiomeManager")
+		return
+	var map := biome_manager.update(self)
+	if map != null:
+		register_map("biome", map)
+		if terrain_manager != null:
+			terrain_manager.apply_biome_colors(map, biome_manager)
+
+#endregion
+
 
 # helper function for making sure that we have everything ready :)
 # ai generated.
@@ -73,6 +163,12 @@ func _ensure_hierarchy() -> void:
 
 	if animation_player == null:
 		animation_player = get_node_or_null("AnimationPlayer") as AnimationPlayer
+
+	if water_manager == null:
+		water_manager = get_node_or_null("WaterManager") as WaterManager
+
+	if biome_manager == null:
+		biome_manager = get_node_or_null("BiomeManager") as BiomeManager
 
 
 # ai generated. kinda pointless? like this is gonna run at most once.
@@ -105,6 +201,11 @@ func _update_source_mesh_visibility(chunk_count: int) -> void:
 func _on_chunks_rebuilt(chunk_count: int) -> void:
 	_cache_quadsphere_source()
 	_update_source_mesh_visibility(chunk_count)
+	if water_manager != null and terrain_manager != null:
+		water_manager.set_planet_info(
+			terrain_manager.get_base_radius(),
+			terrain_manager.get_min_height(),
+			terrain_manager.get_max_height())
 
 
 func _set_editor_owner(node: Node) -> void:

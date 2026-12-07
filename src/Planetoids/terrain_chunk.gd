@@ -180,6 +180,26 @@ func apply_heightmap(hm: Heightmap) -> void:
 	_queue_collision_update()
 	mesh_changed.emit(self)
 
+
+## Colours every vertex by the biome at its direction, then rebuilds the mesh.
+## The biome map is read by nearest pixel (DO NOT blend IDs).
+func apply_colors(biome_map: PlanetMap, biome_manager: BiomeManager) -> void:
+	if _base_dirs.is_empty() or biome_map == null or biome_manager == null:
+		return
+	var colors := PackedColorArray()
+	colors.resize(_base_dirs.size())
+	for i in _base_dirs.size():
+		var biome_id := int(biome_map.get_value(_base_dirs[i]))
+		colors[i] = biome_manager.color_for(biome_id)
+	_arrays[Mesh.ARRAY_COLOR] = colors 
+
+	var old_mesh := mesh_instance.mesh as ArrayMesh
+	var new_mesh := ArrayMesh.new()
+	new_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arrays)
+	_copy_surface_properties(old_mesh, new_mesh, 0)
+	mesh_instance.mesh = new_mesh
+
+
 ## Copies surface name and material from a source mesh to a destination mesh surface.
 func _copy_surface_properties(source_mesh: ArrayMesh, destination_mesh: ArrayMesh, source_surface: int) -> void:
 	var destination_surface := destination_mesh.get_surface_count() - 1
