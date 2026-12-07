@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://lgoxu0opjq5x" path="res://src/Planetoids/planetoid.gd" id="1_iqx3a"]
 [ext_resource type="Material" uid="uid://djxbx452kuahv" path="res://assets/materials/planetoid_mat.tres" id="2_errtf"]
 [ext_resource type="Script" uid="uid://bwompoh5ew8pf" path="res://src/Planetoids/terrain_manager.gd" id="3_iqx3a"]
-[ext_resource type="Script" uid="uid://ck3yqwohb0h58" path="res://src/runtime_disable.gd" id="4_fxqu7"]
+[ext_resource type="Script" uid="uid://ck3yqwohb0h58" path="res://src/utility/runtime_disable.gd" id="4_fxqu7"]
 [ext_resource type="Script" uid="uid://grf4ldb5fukn" path="res://src/quadsphere.gd" id="4_ghgkn"]
 [ext_resource type="Texture2D" uid="uid://c64q4tjqugfd6" path="res://assets/2d/godot-prototype-texture/PNG/logo_512x512/logo_blue_512x512.png" id="6_yyhhu"]
 [ext_resource type="Script" uid="uid://dcuwkxg3tpdoa" path="res://src/Planetoids/sculpt_controller.gd" id="7_fxqu7"]

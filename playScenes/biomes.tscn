@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://wmxft7rtniyv"]
 
-[ext_resource type="Script" uid="uid://bslyg1caarug8" path="res://src/rotate.gd" id="1_e6ykb"]
+[ext_resource type="Script" uid="uid://bslyg1caarug8" path="res://src/utility/rotate.gd" id="1_e6ykb"]
 [ext_resource type="Script" uid="uid://bimfi4n82bitt" path="res://src/planet_interactor.gd" id="2_5y7hj"]
 [ext_resource type="PackedScene" uid="uid://cj6y8yx3di16d" path="res://packedScenes/planetoid.tscn" id="3_jqfca"]
 [ext_resource type="PackedScene" uid="uid://xue6pwawikni" path="res://midi_input/midi_input_hub.tscn" id="4_xo77c"]
 [ext_resource type="PackedScene" uid="uid://cuyd1qv0pn26e" path="res://addons/midi/MidiPlayer.tscn" id="5_kx5l6"]
 [ext_resource type="PackedScene" uid="uid://c3mnhiqtxyl8n" path="res://midi_input/midi_controller.tscn" id="6_tcdiv"]
-[ext_resource type="Script" uid="uid://dxf16gq1yo3lq" path="res://midi_input/launchpad_led_bridge.gd" id="7_uatkr"]
+[ext_resource type="Script" uid="uid://dxf16gq1yo3lq" path="res://midi_input/src/launchpad_led_bridge.gd" id="7_uatkr"]
 
 [sub_resource type="Environment" id="Environment_m6kmv"]
 background_mode = 1

@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://bepu7o7cafenk"]
 
-[ext_resource type="Script" uid="uid://bslyg1caarug8" path="res://src/rotate.gd" id="1_myqia"]
+[ext_resource type="Script" uid="uid://bslyg1caarug8" path="res://src/utility/rotate.gd" id="1_myqia"]
 [ext_resource type="PackedScene" uid="uid://cj6y8yx3di16d" path="res://packedScenes/planetoid.tscn" id="3_4fgam"]
 [ext_resource type="PackedScene" uid="uid://xue6pwawikni" path="res://midi_input/midi_input_hub.tscn" id="4_g3o8a"]
 [ext_resource type="Script" uid="uid://bimfi4n82bitt" path="res://src/planet_interactor.gd" id="4_myqia"]

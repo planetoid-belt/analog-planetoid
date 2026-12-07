@@ -2,10 +2,8 @@
 
 [ext_resource type="PackedScene" uid="uid://drtps3umv0ben" path="res://playScenes/main_scene.tscn" id="1_aguc2"]
 [ext_resource type="Material" uid="uid://c2jos38ucjkla" path="res://assets/materials/postProc.tres" id="2_klokg"]
-[ext_resource type="Script" uid="uid://dgf02s7w0u7ww" path="res://midi_input/midi_input_hub.gd" id="3_flsql"]
 [ext_resource type="PackedScene" uid="uid://cpmssvm30lpbw" path="res://packedScenes/stateManagement/create.tscn" id="3_n6u3m"]
-[ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state_screen.gd" id="4_flsql"]
-[ext_resource type="Script" uid="uid://tue5y0hnqw67" path="res://midi_input/midi_controller.gd" id="4_qr8yt"]
+[ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state/state_screen.gd" id="4_flsql"]
 [ext_resource type="PackedScene" uid="uid://dhs3wdve1glgy" path="res://packedScenes/stateManagement/attract_screen.tscn" id="5_qr8yt"]
 [ext_resource type="PackedScene" uid="uid://d5o208r0b6rc" path="res://packedScenes/stateManagement/finished.tscn" id="6_xbnvg"]
 [ext_resource type="PackedScene" uid="uid://dqhjwxtgvhkup" path="res://packedScenes/stateManagement/galaxy.tscn" id="7_br25h"]
@@ -30,6 +28,12 @@ render_target_update_mode = 4
 
 [node name="Main" parent="CanvasLayer/SubViewportContainer/SubViewport" unique_id=315966380 instance=ExtResource("1_aguc2")]
 
+[node name="Atmosphere" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid" parent_id_path=PackedInt32Array(315966380, 1527083041) index="3" unique_id=676510832]
+transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
+
+[node name="TerrainManager" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid" parent_id_path=PackedInt32Array(315966380, 1527083041) index="4" unique_id=1964606288]
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
+
 [node name="PostProccesingShader" type="ColorRect" parent="CanvasLayer" unique_id=599180499]
 material = ExtResource("2_klokg")
 anchors_preset = 15
@@ -38,14 +42,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-
-[node name="MidiInputHub" type="Node" parent="CanvasLayer" unique_id=1281599452]
-script = ExtResource("3_flsql")
-metadata/_custom_type_script = "uid://dgf02s7w0u7ww"
-
-[node name="MidiController" type="Node" parent="CanvasLayer/MidiInputHub" unique_id=621390624]
-script = ExtResource("4_qr8yt")
-metadata/_custom_type_script = "uid://tue5y0hnqw67"
 
 [node name="UI" type="Control" parent="CanvasLayer" unique_id=52870755]
 layout_mode = 3
@@ -65,6 +61,9 @@ show_in = 2
 [node name="AttractScreen" parent="CanvasLayer/UI" unique_id=582677173 instance=ExtResource("5_qr8yt")]
 layout_mode = 1
 
+[node name="ColorRect" parent="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Alesis" parent_id_path=PackedInt32Array(582677173, 1014808086) index="0" unique_id=551348955]
+interact_color = Color(0.5960546, 1.2044839, 0.75169927, 1)
+
 [node name="Finished" parent="CanvasLayer/UI" unique_id=1929778604 instance=ExtResource("6_xbnvg")]
 layout_mode = 1
 
@@ -78,4 +77,8 @@ layout_mode = 1
 script = ExtResource("4_flsql")
 show_in = 1
 
+[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/AlesisMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Alesis/ColorRect" method="_on_raw_midi_event"]
+
 [editable path="CanvasLayer/SubViewportContainer/SubViewport/Main"]
+[editable path="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid"]
+[editable path="CanvasLayer/UI/AttractScreen"]
