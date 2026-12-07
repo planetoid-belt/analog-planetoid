@@ -9,6 +9,7 @@ signal mapped_midi_event(event: InputEventMIDI)
 
 ## Leave empty to accept events from any MIDI input.
 @export var midi_input_name: String = "guitar"
+@export var chord_delay: float = 0.03 # delay between notes
 
 var key_inputs = ["guitar_green", "guitar_red", "guitar_yellow", "guitar_blue", "guitar_orange"]
 var key_to_pitch: Dictionary = {
@@ -18,6 +19,17 @@ var key_to_pitch: Dictionary = {
 	"guitar_blue":   48,
 	"guitar_orange": 60,
 } 
+
+var key_to_chord: Dictionary = {
+	"guitar_green":  [55, 59, 62], # G
+	"guitar_red":    [60, 64, 67], # C
+	"guitar_yellow": [62, 66, 69], # D
+	"guitar_blue":   [64, 67, 71], # Em
+	"guitar_orange": [57, 60, 64], # Am 
+} 
+
+var chord_key: String = ""
+
 
 ## Node path to the shared MidiPlayer that owns the SoundFont for this scene.
 @export_node_path("MidiPlayer") var midi_player_path: NodePath
@@ -81,16 +93,41 @@ func _input(event: InputEvent) -> void:
 				return
 
 func _strum_notes_on() -> void:
-	for key in key_inputs:
+	var notes: Array = []
+	for key in key_inputs: 
 		if Input.is_action_pressed(key):
-			_forward_note(key, true)
+			notes.append(key)
+	if notes.size() == 1:
+		chord_key = notes[0]
+		_chord_delay(chord_key)
+		return
+	# original code		
+	for key in notes:
+		_forward_note(key, true)
+		
+func _chord_delay(key: String) -> void: 
+	for notes in key_to_chord[key]:
+		if chord_key != key or not Input.is_action_pressed("guitar_strum"):
+			return
+		_forward_pitch(notes, true)
+		await get_tree().create_timer(chord_delay).timeout
+		
+func _stop_chord() -> void: 
+	if chord_key.is_empty():
+		return
+	for color in key_to_chord[chord_key]:
+		_forward_pitch(color, false)
+	chord_key = ""
 
 func _strum_notes_off() -> void:
+	_stop_chord()
 	for key in key_inputs:
 		_forward_note(key, false)
 
 func _forward_note(key: String, on: bool) -> void:
-	var target_pitch: int = key_to_pitch[key]
+	_forward_pitch(key_to_pitch[key], on)
+
+func _forward_pitch(target_pitch: int, on: bool) -> void:
 	var event: InputEventMIDI = InputEventMIDI.new()
 	event.channel = output_channel
 	event.pitch = target_pitch
