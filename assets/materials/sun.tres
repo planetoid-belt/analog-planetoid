@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://qvgob1sy7vuc"]
+
+[resource]
+diffuse_mode = 3
+specular_mode = 1
+emission_enabled = true
+emission = Color(0.6901961, 0.45882353, 0, 1)
+emission_energy_multiplier = 4.23
+backlight_enabled = true
+backlight = Color(1, 1, 1, 1)

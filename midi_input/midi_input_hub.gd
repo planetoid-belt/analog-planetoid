@@ -1,3 +1,5 @@
+@icon("res://midi_input/hub.svg")
+
 extends Node
 ## MIDI Input hub
 ##
