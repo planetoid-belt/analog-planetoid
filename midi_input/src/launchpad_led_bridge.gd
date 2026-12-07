@@ -1,3 +1,5 @@
+@icon("res://midi_input/src/led.svg")
+
 extends Node
 class_name LaunchpadLedBridge
 
