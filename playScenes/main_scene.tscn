@@ -7,13 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://mdqxkhgrekgf" path="res://assets/2d/godot-prototype-texture/PNG/grid_512x512/grid_orange_512x512.png" id="5_gslpy"]
 [ext_resource type="Script" uid="uid://grf4ldb5fukn" path="res://src/quadsphere.gd" id="5_nsvwt"]
 [ext_resource type="Script" uid="uid://d0gtjx7q1bd4j" path="res://src/orbit.gd" id="6_vhtbi"]
-[ext_resource type="PackedScene" uid="uid://cpmssvm30lpbw" path="res://packedScenes/stateManagement/create.tscn" id="7_gslpy"]
-[ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state_screen.gd" id="8_5r5mg"]
-[ext_resource type="PackedScene" uid="uid://dhs3wdve1glgy" path="res://packedScenes/stateManagement/attract_screen.tscn" id="9_vhtbi"]
-[ext_resource type="PackedScene" uid="uid://d5o208r0b6rc" path="res://packedScenes/stateManagement/finished.tscn" id="10_s2qsk"]
-[ext_resource type="PackedScene" uid="uid://dqhjwxtgvhkup" path="res://packedScenes/stateManagement/galaxy.tscn" id="11_jp7kj"]
 [ext_resource type="Shader" uid="uid://ct5biwk0qwxov" path="res://assets/shaders/starfield.gdshader" id="12_gslpy"]
-[ext_resource type="PackedScene" uid="uid://byhvldnhjj6jc" path="res://packedScenes/stateManagement/prepare.tscn" id="12_rpfhv"]
 [ext_resource type="PackedScene" uid="uid://xue6pwawikni" path="res://midi_input/midi_input_hub.tscn" id="15_6rylv"]
 [ext_resource type="PackedScene" uid="uid://cuyd1qv0pn26e" path="res://addons/midi/MidiPlayer.tscn" id="16_6rylv"]
 [ext_resource type="PackedScene" uid="uid://c3mnhiqtxyl8n" path="res://midi_input/midi_controller.tscn" id="17_c64rd"]
@@ -242,25 +236,6 @@ center = NodePath("../../Sun")
 [node name="GalaxyAnchor" type="Node3D" parent="." unique_id=1015228815]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 100, 120, -90)
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=281165060]
-
-[node name="Create" parent="CanvasLayer" unique_id=2121993815 instance=ExtResource("7_gslpy")]
-script = ExtResource("8_5r5mg")
-show_in = 2
-
-[node name="AttractScreen" parent="CanvasLayer" unique_id=872345407 instance=ExtResource("9_vhtbi")]
-script = ExtResource("8_5r5mg")
-
-[node name="Finished" parent="CanvasLayer" unique_id=143870510 instance=ExtResource("10_s2qsk")]
-
-[node name="Galaxy" parent="CanvasLayer" unique_id=645006749 instance=ExtResource("11_jp7kj")]
-script = ExtResource("8_5r5mg")
-show_in = 4
-
-[node name="Prepare" parent="CanvasLayer" unique_id=1385119524 instance=ExtResource("12_rpfhv")]
-script = ExtResource("8_5r5mg")
-show_in = 1
-
 [node name="Sun" type="Node3D" parent="." unique_id=2114431480]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -90)
 
@@ -290,6 +265,7 @@ midi_input_name = "VMini"
 mapping_path = "res://midi_input/mappings/alesis-full-octave-up.json"
 normalized_pitch_low = 60
 normalized_pitch_high = 84
+print_midi = true
 input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 preset_number = 29
@@ -341,7 +317,7 @@ midi_player = NodePath("../MidiPlayer")
 midi_recorder = NodePath("../MidiRecorder")
 
 [connection signal="normalized_note_event" from="MidiInputHub/AlesisMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
-[connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
 [connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/SculptController" method="_on_launch_pad_midi_controller_normalized_note_event"]
+[connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
 
 [editable path="planetoid"]

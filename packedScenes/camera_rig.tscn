@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://dqr8sbw4uctsf" path="res://src/camera_rig.gd" id="1_30vvu"]
 [ext_resource type="Script" uid="uid://bimfi4n82bitt" path="res://src/planet_interactor.gd" id="1_45mpm"]
 [ext_resource type="Shader" uid="uid://dv4molb33632w" path="res://assets/shaders/postProc.gdshader" id="2_1wap4"]
-[ext_resource type="Texture2D" uid="uid://6cjd6jwkrbd3" path="res://assets/2d/colorPalettes/paletteNeon.png" id="3_10dne"]
 
 [sub_resource type="Curve3D" id="Curve3D_10iih"]
 _data = {
@@ -37,11 +36,7 @@ _data = {
 }
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_j0xxr"]
-render_priority = 0
 shader = ExtResource("2_1wap4")
-shader_parameter/palette = ExtResource("3_10dne")
-shader_parameter/paletteWidth = 6
-shader_parameter/paletteHeight = 5
 
 [sub_resource type="QuadMesh" id="QuadMesh_jeyiy"]
 material = SubResource("ShaderMaterial_j0xxr")
@@ -68,6 +63,7 @@ transform = Transform3D(1.0000021, 0, 0, 0, 1.0000017, 0, 0, 0, 1.0000015, 0, 0,
 
 [node name="PostProcCamera" type="MeshInstance3D" parent="Path3D/PathFollow3D/MainCamera" unique_id=1587067258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
+visible = false
 mesh = SubResource("QuadMesh_jeyiy")
 
 [node name="PlanetInteractor" type="Node3D" parent="." unique_id=1391166446 node_paths=PackedStringArray("ray")]

@@ -1,6 +1,11 @@
 [gd_scene format=3 uid="uid://dhs3wdve1glgy"]
 
 [ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state_screen.gd" id="1_xfkx1"]
+[ext_resource type="FontFile" uid="uid://cojlv3t4louso" path="res://assets/Blue Screen Personal Use.ttf" id="2_cac38"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_m6kmv"]
+font = ExtResource("2_cac38")
+font_size = 32
 
 [node name="AttractScreen" type="Control" unique_id=2121993815]
 layout_mode = 3
@@ -9,12 +14,174 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_xfkx1")
 
-[node name="Label" type="Label" parent="." unique_id=400689629]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1535231261]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -40.0
+offset_bottom = 258.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="VBoxContainer" unique_id=400689629]
+layout_mode = 2
 text = "Waiting for players
 "
+label_settings = SubResource("LabelSettings_m6kmv")
 horizontal_alignment = 1
-script = ExtResource("1_xfkx1")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1678960474]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Control" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=1014808086]
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+
+[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/Control" unique_id=551348955]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.5
+offset_top = -100.5
+offset_right = 80.5
+offset_bottom = 100.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+color = Color(0.27058825, 0.26666668, 0.23529412, 0.32941177)
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/Control" unique_id=643064436]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -44.0
+offset_top = -11.5
+offset_right = 44.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "Instrument 1"
+label_settings = SubResource("LabelSettings_m6kmv")
+
+[node name="Control2" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=870637331]
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+
+[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/Control2" unique_id=1114094547]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.5
+offset_top = -100.5
+offset_right = 80.5
+offset_bottom = 100.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+color = Color(0.27058825, 0.26666668, 0.23529412, 0.32941177)
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/Control2" unique_id=1767274222]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -44.0
+offset_top = -11.5
+offset_right = 44.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "Instrument 2"
+label_settings = SubResource("LabelSettings_m6kmv")
+
+[node name="Control3" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=313848552]
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+
+[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/Control3" unique_id=1591923066]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.5
+offset_top = -100.5
+offset_right = 80.5
+offset_bottom = 100.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+color = Color(0.27058825, 0.26666668, 0.23529412, 0.32941177)
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/Control3" unique_id=1760851176]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -44.0
+offset_top = -11.5
+offset_right = 44.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "Instrument 3"
+label_settings = SubResource("LabelSettings_m6kmv")
+
+[node name="Control4" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=974153749]
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+
+[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/Control4" unique_id=700618292]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.5
+offset_top = -100.5
+offset_right = 80.5
+offset_bottom = 100.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+color = Color(0.27058825, 0.26666668, 0.23529412, 0.32941177)
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/Control4" unique_id=1368123404]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -44.0
+offset_top = -11.5
+offset_right = 44.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "Instrument 4"
+label_settings = SubResource("LabelSettings_m6kmv")
