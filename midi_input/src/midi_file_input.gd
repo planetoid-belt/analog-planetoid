@@ -9,37 +9,40 @@ signal playback_failed(path: String)
 
 @export var play_midi := true
 @export_file("*.mid") var midi_file_path := ""
-@export_node_path("MidiPlayer") var midi_player_path: NodePath
-@export_node_path("MidiController") var midi_controller_path: NodePath
+## Midiplayer for playback
+@export var midi_player: MidiPlayer
+## MidiRecorder node to receive direct playback from
+@export var midi_recorder: MidiRecorder
 
-var _player: MidiPlayer
-var _controller: MidiController
-
+var _pending_chunks: Array[SMF.SMFData] = []
 
 func _ready() -> void:
 	if not play_midi:
 		return
-	_player = get_node_or_null(midi_player_path) as MidiPlayer
-	_controller = get_node_or_null(midi_controller_path) as MidiController
 
-	if _player == null or _controller == null:
-		push_error("MidiFileInput needs valid player and controller paths.")
+	if midi_player == null:
+		push_error("MidiFileInput needs a MidiPlayer reference.")
+		return
+	if midi_recorder == null:
+		push_error("MidiFileInput needs a MidiRecorder reference.")
 		return
 
-	_player.midi_event.connect(_on_player_midi_event)
-	_player.finished.connect(_on_player_finished)
+	midi_player.finished.connect(_on_player_finished)
+	midi_recorder.chunk_completed.connect(_on_recording_chunk_completed)
 	StateManager.change_state.connect(_on_state_changed)
 
-	# Handle the case where the game starts in Finished.
-	if StateManager.state == StateManager.curr_state.Finished:
-		play_file(midi_file_path)
+	# Handle a scene that starts in Finished with a recording already available.
+	if (
+		StateManager.state == StateManager.curr_state.Finished
+		and not midi_recorder.completed_chunks.is_empty()
+	):
+		play_recording(midi_recorder.completed_chunks)
 
 
 func _on_state_changed(new_state: int) -> void:
-	if new_state == StateManager.curr_state.Finished:
-		play_file(midi_file_path)
-	else:
-		_player.stop()
+	if new_state != StateManager.curr_state.Finished:
+		_pending_chunks.clear()
+		midi_player.stop()
 
 
 func play_file(path: String) -> bool:
@@ -55,12 +58,12 @@ func play_file(path: String) -> bool:
 		return false
 	probe.close()
 
-	_player.stop()
-	_player.file = path
-	_player.smf_data = null
-	_player.play()
+	midi_player.stop()
+	midi_player.file = path
+	midi_player.smf_data = null
+	midi_player.play()
 
-	if not _player.playing:
+	if not midi_player.playing:
 		playback_failed.emit(path)
 		return false
 
@@ -68,14 +71,11 @@ func play_file(path: String) -> bool:
 	return true
 
 
-func _on_player_midi_event(channel: int, smf_event: SMF.MIDIEvent) -> void:
-	var event := _to_input_event(channel, smf_event)
-	if event != null:
-		_controller.receive_replay_event(event)
-
-
 func _on_player_finished() -> void:
-	playback_finished.emit()
+	if not _pending_chunks.is_empty():
+		_play_next_chunk()
+	else:
+		playback_finished.emit()
 
 
 func _to_input_event(channel: int, smf_event: SMF.MIDIEvent) -> InputEventMIDI:
@@ -105,3 +105,37 @@ func _to_input_event(channel: int, smf_event: SMF.MIDIEvent) -> InputEventMIDI:
 			return null
 
 	return event
+
+func _on_recording_chunk_completed(
+	_chunk_index: int,
+	_chunk: SMF.SMFData
+) -> void:
+	if StateManager.state != StateManager.curr_state.Finished:
+		return
+
+	play_recording(midi_recorder.completed_chunks)
+
+
+func play_recording(chunks: Array[SMF.SMFData]) -> bool:
+	if midi_player == null or chunks.is_empty():
+		return false
+
+	_pending_chunks = chunks.duplicate()
+	return _play_next_chunk()
+
+
+func _play_next_chunk() -> bool:
+	if _pending_chunks.is_empty():
+		return false
+
+	var chunk: SMF.SMFData = _pending_chunks.pop_front()
+	midi_player.stop()
+	midi_player.smf_data = chunk
+	midi_player.play()
+
+	if not midi_player.playing:
+		_pending_chunks.clear()
+		playback_failed.emit("recorded MIDI")
+		return false
+
+	return true

@@ -5,6 +5,8 @@ class_name MidiRecorder
 
 signal chunk_completed(chunk_index: int, midi_data: SMF.SMFData)
 signal chunk_saved(chunk_index: int, path: String, success: bool)
+
+# TODO change to user:// path in the future
 const SAVE_DIRECTORY := "res://recordings"
 
 const CHUNK_DURATION_SECONDS := 60.0
@@ -12,27 +14,27 @@ const MIDI_TIMEBASE := 480
 const DEFAULT_TEMPO_US_PER_QUARTER := 625_000 # 96 BPM
 
 ## MIDI controller nodes to be recorded
-@export_node_path("MidiInputHub") var midi_input_hub_path: NodePath
+@export var midi_input_hub: MidiInputHub
+
+@export var recording_track_id := "planetoid_default"
 
 var _controllers: Array[MidiController] = []
-
-
 var completed_chunks: Array[SMF.SMFData] = []
 
 var _recording := false
 var _chunk_started_ms := 0
 var _chunk_events: Array[Dictionary] = []
 
+var _recording_session_dir := ""
 
 func _ready() -> void:
-	var hub := get_node_or_null(midi_input_hub_path) as MidiInputHub
-	if hub == null:
-		push_error("MidiRecorder needs midi_input_hub_path set to a MidiInputHub.")
+	if midi_input_hub == null:
+		push_error("MidiRecorder needs a MidiInputHub reference.")
 		return
 
 	var callback := Callable(self, "_on_mapped_midi_event")
 
-	for child in hub.get_children():
+	for child in midi_input_hub.get_children():
 		if child is MidiController:
 			var controller := child as MidiController
 			_controllers.append(controller)
@@ -42,6 +44,14 @@ func _ready() -> void:
 
 	if _controllers.is_empty():
 		push_warning("MidiRecorder found no MidiController children on the MIDI hub.")
+
+	if not midi_input_hub.release_active_notes.is_connected(_on_create_stage_ended):
+		midi_input_hub.release_active_notes.connect(_on_create_stage_ended)
+	if not StateManager.change_state.is_connected(_on_state_changed):
+		StateManager.change_state.connect(_on_state_changed)
+
+	if StateManager.state == StateManager.curr_state.Create:
+		start_recording()
 
 
 func _process(_delta: float) -> void:
@@ -62,12 +72,39 @@ func _input(event: InputEvent) -> void:
 			)
 
 
+func _new_recording_session_dir() -> String:
+	var track_id := recording_track_id.strip_edges()
+	track_id = track_id.replace("/", "_").replace("\\", "_").replace("..", "_")
+	if track_id.is_empty():
+		track_id = "unassigned"
+
+	var timestamp := Time.get_datetime_string_from_system(true, false)
+	timestamp = timestamp.replace(":", "-")
+	var take_id := "take_%s_%d" % [timestamp, Time.get_ticks_msec()]
+
+	return SAVE_DIRECTORY.path_join(track_id).path_join(take_id)
+
+
+func _on_state_changed(new_state: int) -> void:
+	if new_state == StateManager.curr_state.Create:
+		start_recording()
+
+
+func _on_create_stage_ended() -> void:
+	stop_recording()
+
+
 func start_recording() -> void:
+	if StateManager.state != StateManager.curr_state.Create:
+		return
 	if _controllers.is_empty() or _recording:
 		return
-	print("Recording in progress")
+
+	completed_chunks.clear()
+	_recording_session_dir = _new_recording_session_dir()
 	_recording = true
 	_begin_chunk()
+	print("Recording in progress: ", _recording_session_dir)
 
 
 func stop_recording() -> void:
@@ -85,7 +122,12 @@ func save_chunk(index: int, path: String = "") -> bool:
 		return false
 
 	if path.is_empty():
-		path = _next_available_chunk_path()
+		if not _recording_session_dir.is_empty():
+			path = _recording_session_dir.path_join(
+				"chunk_%03d.mid" % (index + 1)
+			)
+		else:
+			path = _next_available_chunk_path()
 	elif FileAccess.file_exists(path):
 		chunk_saved.emit(index, path, false)
 		push_warning("Refusing to overwrite existing MIDI file: %s" % path)
@@ -161,6 +203,10 @@ func _finish_chunk() -> void:
 	if chunk != null:
 		var index := completed_chunks.size()
 		completed_chunks.append(chunk)
+
+		if not save_chunk(index):
+			push_warning("Could not save recorded MIDI chunk %d." % index)
+
 		chunk_completed.emit(index, chunk)
 
 	_begin_chunk()

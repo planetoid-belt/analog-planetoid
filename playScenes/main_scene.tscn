@@ -292,6 +292,7 @@ normalized_pitch_low = 60
 normalized_pitch_high = 84
 input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
+preset_number = 29
 
 [node name="LaunchPadMidiController" parent="MidiInputHub" unique_id=328820422 instance=ExtResource("17_c64rd")]
 editor_description = "MIDI controller controls sound mapping for a singular physical controller"
@@ -320,23 +321,24 @@ normalized_pitch_high = 103
 input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 output_channel = 4
+preset_number = 64
 
 [node name="GamepadController" parent="MidiInputHub" unique_id=1401552702 instance=ExtResource("18_mchbe")]
+midi_player_path = NodePath("../MidiPlayer")
 preset_number = 29
 
 [node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub" unique_id=275844441]
 script = ExtResource("19_u5jxo")
 midi_controller_path = NodePath("../LaunchPadMidiController")
 
-[node name="MidiRecorder" type="Node" parent="MidiInputHub" unique_id=1130610309]
+[node name="MidiRecorder" type="Node" parent="MidiInputHub" unique_id=1130610309 node_paths=PackedStringArray("midi_input_hub")]
 script = ExtResource("20_rk7uc")
-midi_input_hub_path = NodePath("..")
+midi_input_hub = NodePath("..")
 
-[node name="MidiFileInput" type="Node" parent="MidiInputHub" unique_id=1293962942]
+[node name="MidiFileInput" type="Node" parent="MidiInputHub" unique_id=1293962942 node_paths=PackedStringArray("midi_player", "midi_recorder")]
 script = ExtResource("21_7vp42")
-midi_file_path = "res://recordings/chunk_001.mid"
-midi_player_path = NodePath("../MidiPlayer")
-midi_controller_path = NodePath("../LaunchPadMidiController")
+midi_player = NodePath("../MidiPlayer")
+midi_recorder = NodePath("../MidiRecorder")
 
 [connection signal="normalized_note_event" from="MidiInputHub/AlesisMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
 [connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/SculptController" method="_on_launch_pad_midi_controller_normalized_note_event"]
