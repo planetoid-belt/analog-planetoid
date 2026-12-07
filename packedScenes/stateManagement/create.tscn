@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cpmssvm30lpbw"]
 
-[ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state_screen.gd" id="1_bpu4i"]
+[ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state/state_screen.gd" id="1_bpu4i"]
 
 [node name="AttractScreen" type="Control" unique_id=2121993815]
 layout_mode = 3
