@@ -41,6 +41,8 @@ var _source_mesh_was_visible := true
 
 
 func _ready() -> void:
+	
+	
 	_ensure_hierarchy()
 	if quadsphere == null:
 		_cache_quadsphere_source()
@@ -217,3 +219,4 @@ func _set_editor_owner(node: Node) -> void:
 	var edited_scene_root := scene_tree.edited_scene_root
 	if edited_scene_root != null:
 		node.owner = edited_scene_root
+		
