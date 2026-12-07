@@ -27,9 +27,15 @@ func go(next:curr_state) -> void:
 	if not (next in allowed_states[state]):
 		push_warning("Not an allowed transition")
 		return
+	# DELETE LATER: snapshot initial planetoid defaults before leaving Galaxy for rehearsal reset.
+	if state == curr_state.Galaxy:
+		_cache_planetoids_initial_state()
 	print("State: ", curr_state.keys()[state], " -> ", curr_state.keys()[next])
 	state = next
 	change_state.emit(next) # signal
+	# DELETE LATER: temporary dress-rehearsal reset when returning to Galaxy view.
+	if next == curr_state.Galaxy:
+		_reset_planetoids_for_galaxy()
 
 
 # Listen to keyboard and call go()
@@ -53,6 +59,73 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
 		print("key: ", event.as_text(), " | host_next? ", event.is_action_pressed("host_next"))
+
+
+# DELETE LATER: temporary function for dress-rehearsal testing; resets planetoids on entering Galaxy view.
+func _reset_planetoids_for_galaxy() -> void:
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return
+
+	var found_planetoids: Array[Planetoid] = []
+	_collect_planetoids(tree.root, found_planetoids)
+
+	for planetoid in found_planetoids:
+		var sculpt_controller := planetoid.get_node_or_null("SculptController") as SculptController
+		if sculpt_controller != null:
+			sculpt_controller._strokes.clear()
+			sculpt_controller._tick_timer = 0.0
+
+		var climate_controller := planetoid.get_node_or_null("ClimateController") as ClimateController
+		if climate_controller != null:
+			climate_controller._biomes_dirty = false
+			climate_controller._time_since_refresh = 0.0
+
+		if planetoid.water_manager != null:
+			var initial_water: float = planetoid.get_meta(&"_rehearsal_water_fill", 0.35)
+			planetoid.water_manager.set_water_fill(initial_water)
+
+		if planetoid.biome_manager != null:
+			planetoid.biome_manager.temperature = planetoid.get_meta(&"_rehearsal_temperature", 0.5)
+			planetoid.biome_manager.humidity = planetoid.get_meta(&"_rehearsal_humidity", 0.5)
+			planetoid.biome_manager.biome_map = null
+
+		if planetoid.terrain_manager != null:
+			var tm := planetoid.terrain_manager
+			tm.heightmap = Heightmap.new(tm.heightmap_resolution)
+			tm._biome_map = null
+			tm._biome_manager = null
+			tm.rebuild_chunks()
+			planetoid.maps.clear()
+			planetoid.register_map("height", tm.heightmap)
+
+
+# DELETE LATER
+func _cache_planetoids_initial_state() -> void:
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return
+
+	var found_planetoids: Array[Planetoid] = []
+	_collect_planetoids(tree.root, found_planetoids)
+
+	for planetoid in found_planetoids:
+		if planetoid.water_manager != null and not planetoid.has_meta(&"_rehearsal_water_fill"):
+			planetoid.set_meta(&"_rehearsal_water_fill", planetoid.water_manager.water_fill)
+		if planetoid.biome_manager != null:
+			if not planetoid.has_meta(&"_rehearsal_temperature"):
+				planetoid.set_meta(&"_rehearsal_temperature", planetoid.biome_manager.temperature)
+			if not planetoid.has_meta(&"_rehearsal_humidity"):
+				planetoid.set_meta(&"_rehearsal_humidity", planetoid.biome_manager.humidity)
+
+
+# DELETE LATER
+func _collect_planetoids(node: Node, out: Array[Planetoid]) -> void:
+	if node is Planetoid:
+		out.append(node as Planetoid)
+		return
+	for child in node.get_children():
+		_collect_planetoids(child, out)
 
 
 
