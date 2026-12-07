@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cfrktfxp72yu2"
-path="res://.godot/imported/paletteRed.png-3a3865dc472357f9ecf341a64f10fc5f.ctex"
+path="res://.godot/imported/paletteRed.png-305ae5dafef39087ab782ece3f04e048.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/2d/paletteRed.png"
-dest_files=["res://.godot/imported/paletteRed.png-3a3865dc472357f9ecf341a64f10fc5f.ctex"]
+source_file="res://assets/2d/colorPalettes/paletteRed.png"
+dest_files=["res://.godot/imported/paletteRed.png-305ae5dafef39087ab782ece3f04e048.ctex"]
 
 [params]
 

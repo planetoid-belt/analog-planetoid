@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://baglhrpryv6ww"]
+
+[ext_resource type="Script" uid="uid://bvp1o5n0bos40" path="res://midi_input/gamepad_controller.gd" id="1_lb6l8"]
+
+[node name="GamepadController" type="Node" unique_id=1401552702]
+script = ExtResource("1_lb6l8")
