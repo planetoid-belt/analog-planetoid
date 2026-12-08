@@ -3,10 +3,23 @@
 extends Node
 class_name LaunchpadLedBridge
 
+@export_category("Python")
+@export_file("*.py") var python_script_path := "res://tools/launchpad_led_bridge.py"
+@export var python_executable := "py.exe"
+@export var python_args: PackedStringArray = ["-3.10"]
+
+@export_category("Launchpad MIDI output")
+@export var midi_output_port_name := "Launchpad MK2"
+@export_range(1, 16, 1) var midi_output_channel := 1
+@export_range(1, 127, 1) var led_on_velocity := 21
+
 @export_node_path("MidiController") var midi_controller_path: NodePath
 @export var host := "127.0.0.1"
 @export_range(1, 65535, 1) var port := 8765
 @export_range(0.1, 10.0, 0.1) var reconnect_delay := 1.0
+
+var _python_pid: int = -1
+var _python_retry_in := 0.0
 
 const MAX_QUEUED_LINES := 128
 
@@ -23,7 +36,9 @@ func _ready() -> void:
 		push_error("LaunchpadLedBridge needs midi_controller_path set.")
 		set_process(false)
 		return
-
+	
+	_start_python_bridge()
+	
 	if not _controller.raw_midi_event.is_connected(_on_raw_midi_event):
 		_controller.raw_midi_event.connect(_on_raw_midi_event)
 
@@ -31,6 +46,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _python_pid > 0 and not OS.is_process_running(_python_pid):
+		_python_pid = -1
+		_python_retry_in = reconnect_delay
+	elif _python_pid <= 0:
+		_python_retry_in -= delta
+		if _python_retry_in <= 0.0:
+			_start_python_bridge()
+
 	if _peer == null:
 		_retry_in -= delta
 		if _retry_in <= 0.0:
@@ -52,6 +75,23 @@ func _process(delta: float) -> void:
 			_was_connected = true
 		_flush_pending_lines()
 
+func _start_python_bridge() -> void:
+	var script_path := ProjectSettings.globalize_path(python_script_path)
+	var args: PackedStringArray = python_args.duplicate()
+	args.append(script_path)
+	args.append_array([
+		"--port", midi_output_port_name,
+		"--channel", str(midi_output_channel),
+		"--on-velocity", str(led_on_velocity),
+	])
+
+	_python_pid = OS.create_process(python_executable, args)
+	if _python_pid <= 0:
+		push_error(
+			"Could not start Python bridge with '%s'."
+			% python_executable
+		)
+		_python_retry_in = reconnect_delay
 
 func _on_raw_midi_event(event: InputEventMIDI) -> void:
 	var pressed := (
@@ -122,5 +162,8 @@ func _exit_tree() -> void:
 		_controller.raw_midi_event.disconnect(_on_raw_midi_event)
 
 	if _peer != null:
+		if _peer.get_status() == StreamPeerTCP.STATUS_CONNECTED:
+			var shutdown := {"command": "shutdown"}
+			_peer.put_data((JSON.stringify(shutdown) + "\n").to_utf8_buffer())
 		_peer.disconnect_from_host()
 		_peer = null
