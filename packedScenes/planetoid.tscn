@@ -9,7 +9,9 @@
 [ext_resource type="Script" uid="uid://dcuwkxg3tpdoa" path="res://src/Planetoids/sculpt_controller.gd" id="7_fxqu7"]
 [ext_resource type="Script" uid="uid://ccqhvbddu3ojr" path="res://src/Planetoids/water_manager.gd" id="7_ghgkn"]
 [ext_resource type="Script" uid="uid://da3dvt3wvudf0" path="res://src/Planetoids/biome_manager.gd" id="8_ghgkn"]
+[ext_resource type="Script" uid="uid://cfuvnj8ldasi8" path="res://src/Planetoids/plant_manager.gd" id="9_iuftq"]
 [ext_resource type="Script" uid="uid://cuoa0axe7fwv2" path="res://src/Planetoids/climate_controller.gd" id="9_odc02"]
+[ext_resource type="Script" uid="uid://cswo86dl0rg2y" path="res://src/Planetoids/plant_controller.gd" id="12_copbb"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_nla5k"]
 _surfaces = [{
@@ -195,6 +197,10 @@ forest_color = Color(0.14105676, 0.70770365, 0.07883616, 1)
 desert_color = Color(0.83137256, 0.6862745, 0.37254903, 1)
 rock_color = Color(0.5633627, 0.5390318, 0.48122358, 1)
 
+[node name="PlantManager" type="Node3D" parent="." unique_id=787465511 node_paths=PackedStringArray("planetoid")]
+script = ExtResource("9_iuftq")
+planetoid = NodePath("..")
+
 [node name="SculptController" type="Node3D" parent="." unique_id=1547714061 node_paths=PackedStringArray("terrain_manager")]
 script = ExtResource("7_fxqu7")
 terrain_manager = NodePath("../TerrainManager")
@@ -202,3 +208,7 @@ terrain_manager = NodePath("../TerrainManager")
 [node name="ClimateController" type="Node3D" parent="." unique_id=128842605 node_paths=PackedStringArray("planetoid")]
 script = ExtResource("9_odc02")
 planetoid = NodePath("..")
+
+[node name="PlantController" type="Node3D" parent="." unique_id=1534953226 node_paths=PackedStringArray("plant_manager")]
+script = ExtResource("12_copbb")
+plant_manager = NodePath("../PlantManager")
