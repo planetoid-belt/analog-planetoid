@@ -13,11 +13,11 @@ signal mapped_midi_event(event: InputEventMIDI)
 
 var key_inputs = ["guitar_green", "guitar_red", "guitar_yellow", "guitar_blue", "guitar_orange"]
 var key_to_pitch: Dictionary = {
-	"guitar_green":  12,
-	"guitar_red":    24,
-	"guitar_yellow": 36,
-	"guitar_blue":   48,
-	"guitar_orange": 60,
+	"guitar_green":  55,
+	"guitar_red":    59,
+	"guitar_yellow": 62,
+	"guitar_blue":   65,
+	"guitar_orange": 69,
 } 
 
 var key_to_chord: Dictionary = {
@@ -25,7 +25,7 @@ var key_to_chord: Dictionary = {
 	"guitar_red":    [60, 64, 67], # C
 	"guitar_yellow": [62, 66, 69], # D
 	"guitar_blue":   [64, 67, 71], # Em
-	"guitar_orange": [57, 60, 64], # Am 
+	"guitar_orange": [69, 72, 76], # Am 
 } 
 
 var chord_key: String = ""
