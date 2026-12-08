@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://b4miw8ad6vnet" path="res://packedScenes/camera_rig.tscn" id="1_jeyiy"]
 [ext_resource type="Script" uid="uid://ct14aet3uhatx" path="res://src/star_gen.gd" id="2_5r5mg"]
 [ext_resource type="PackedScene" uid="uid://cj6y8yx3di16d" path="res://packedScenes/planetoid.tscn" id="3_r3dwc"]
-[ext_resource type="Texture2D" uid="uid://dncawqkiv6j26" path="res://assets/2d/godot-prototype-texture/PNG/checker_512x512/checker_cyan_512x512.png" id="5_10iih"]
+[ext_resource type="Texture2D" uid="uid://dpg4ijiaes7lc" path="res://assets/2d/godot-prototype-texture/PNG/checker_512x512/checker_lime_512x512.png" id="4_s2qsk"]
 [ext_resource type="Texture2D" uid="uid://mdqxkhgrekgf" path="res://assets/2d/godot-prototype-texture/PNG/grid_512x512/grid_orange_512x512.png" id="5_gslpy"]
 [ext_resource type="Script" uid="uid://grf4ldb5fukn" path="res://src/quadsphere.gd" id="5_nsvwt"]
 [ext_resource type="Script" uid="uid://d0gtjx7q1bd4j" path="res://src/orbit.gd" id="6_vhtbi"]
@@ -47,7 +47,7 @@ glow_levels/5 = 0.1
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_104m3"]
 specular_mode = 1
 vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("5_10iih")
+albedo_texture = ExtResource("4_s2qsk")
 rim_enabled = true
 rim = 0.26
 rim_tint = 1.0
@@ -232,6 +232,7 @@ script = ExtResource("6_vhtbi")
 center = NodePath("../../Sun")
 
 [node name="Player" parent="." unique_id=1791074937 instance=ExtResource("1_jeyiy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114.37985, 1.9073486e-06, -55.79355)
 
 [node name="GalaxyAnchor" type="Node3D" parent="." unique_id=1015228815]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 100, 120, -90)

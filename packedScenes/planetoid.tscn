@@ -189,6 +189,11 @@ script = ExtResource("7_ghgkn")
 
 [node name="BiomeManager" type="Node3D" parent="." unique_id=352113833]
 script = ExtResource("8_ghgkn")
+seabed_color = Color(0.25075382, 0.21686703, 0.7205528, 1)
+grassland_color = Color(0.7343944, 1.6902257, 0.35650763, 1)
+forest_color = Color(0.14105676, 0.70770365, 0.07883616, 1)
+desert_color = Color(0.83137256, 0.6862745, 0.37254903, 1)
+rock_color = Color(0.5633627, 0.5390318, 0.48122358, 1)
 
 [node name="SculptController" type="Node3D" parent="." unique_id=1547714061 node_paths=PackedStringArray("terrain_manager")]
 script = ExtResource("7_fxqu7")
