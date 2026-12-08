@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://oqt4wd5s2xim"]
 
 [ext_resource type="PackedScene" uid="uid://drtps3umv0ben" path="res://playScenes/main_scene.tscn" id="1_aguc2"]
+[ext_resource type="Shader" uid="uid://ct5biwk0qwxov" path="res://assets/shaders/starfield.gdshader" id="2_flsql"]
 [ext_resource type="Material" uid="uid://c2jos38ucjkla" path="res://assets/materials/postProc.tres" id="2_klokg"]
 [ext_resource type="PackedScene" path="res://packedScenes/stateManagement/terrain_pass.tscn" id="3_n6u3m"]
 [ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state/state_screen.gd" id="4_flsql"]
@@ -10,6 +11,34 @@
 [ext_resource type="PackedScene" uid="uid://byhvldnhjj6jc" path="res://packedScenes/stateManagement/prepare.tscn" id="8_1orob"]
 [ext_resource type="PackedScene" path="res://packedScenes/stateManagement/climate_pass.tscn" id="9_c0l1m"]
 [ext_resource type="PackedScene" path="res://packedScenes/stateManagement/shrubbery_pass.tscn" id="10_s4r0b"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kmyit"]
+shader = ExtResource("2_flsql")
+shader_parameter/space_color = Color(0.001, 0.0005, 0.01, 1)
+shader_parameter/space_blue = Color(0.004, 0.002, 0.025, 1)
+shader_parameter/stars_per = 0.5600000266
+shader_parameter/star_brightness = 1.0
+shader_parameter/twinkle_speed = 1.0
+shader_parameter/star_movement = 0.001
+shader_parameter/flare_scale = 0.602
+
+[sub_resource type="Sky" id="Sky_qr8yt"]
+sky_material = SubResource("ShaderMaterial_kmyit")
+
+[sub_resource type="Environment" id="Environment_xbnvg"]
+background_mode = 2
+sky = SubResource("Sky_qr8yt")
+sky_custom_fov = 124.4
+ambient_light_source = 3
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 2.0
+reflected_light_source = 2
+glow_enabled = true
+glow_levels/1 = 12.21
+glow_levels/2 = 5.21
+glow_levels/3 = 2.82
+glow_levels/4 = 0.77
+glow_levels/5 = 0.1
 
 [node name="Node" type="Node" unique_id=957807099]
 
@@ -29,6 +58,13 @@ size = Vector2i(1152, 648)
 render_target_update_mode = 4
 
 [node name="Main" parent="CanvasLayer/SubViewportContainer/SubViewport" unique_id=315966380 instance=ExtResource("1_aguc2")]
+
+[node name="WorldEnvironment" parent="CanvasLayer/SubViewportContainer/SubViewport/Main" index="0" unique_id=2123685549]
+environment = SubResource("Environment_xbnvg")
+num_stars_press = 4.579
+
+[node name="AnimationPlayer" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid" parent_id_path=PackedInt32Array(315966380, 1527083041) index="2" unique_id=575226558]
+speed_scale = 1.0
 
 [node name="Atmosphere" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid" parent_id_path=PackedInt32Array(315966380, 1527083041) index="3" unique_id=676510832]
 transform = Transform3D(0.99999976, 0, 0, 0, 1, 0, 0, 0, 0.99999976, 0, 0, 0)

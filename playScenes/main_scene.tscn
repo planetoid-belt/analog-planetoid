@@ -21,11 +21,11 @@
 shader = ExtResource("12_gslpy")
 shader_parameter/space_color = Color(0.001, 0.0005, 0.01, 1)
 shader_parameter/space_blue = Color(0.004, 0.002, 0.025, 1)
-shader_parameter/stars_per = 0.050000002375
+shader_parameter/stars_per = 0.5600000266
 shader_parameter/star_brightness = 1.0
 shader_parameter/twinkle_speed = 1.0
 shader_parameter/star_movement = 0.001
-shader_parameter/flare_scale = 0.1
+shader_parameter/flare_scale = 0.602
 
 [sub_resource type="Sky" id="Sky_fv8rn"]
 sky_material = SubResource("ShaderMaterial_kmyit")

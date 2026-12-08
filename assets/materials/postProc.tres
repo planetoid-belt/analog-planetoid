@@ -66,4 +66,4 @@ shader = SubResource("Shader_r6plr")
 shader_parameter/palette = ExtResource("1_e16dc")
 shader_parameter/paletteWidth = 9
 shader_parameter/paletteHeight = 8
-shader_parameter/pixelSize = 4.0
+shader_parameter/pixelSize = 1.0
