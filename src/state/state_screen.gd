@@ -2,7 +2,7 @@
 extends Control
 
 # Dropdown in the inspector, order must match
-@export_enum("Attract", "Prepare", "Create", "Finished", "Galaxy") var show_in: int = 0
+@export_enum("Attract", "Prepare", "TerrainPass", "ClimatePass", "ShrubberyPass", "Finished", "Galaxy") var show_in: int = 0
 
 func _ready() -> void:
 	# When there is a state change, call _on_change_state function

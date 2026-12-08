@@ -68,7 +68,7 @@ func _apply_state(target_state: StateManager.curr_state, instant: bool) -> void:
 			if planetoids.is_empty():
 				refresh_planetoids()
 			transition_to_planetoid(active_planetoid_index, &"IdleAnchor", instant)
-		StateManager.curr_state.Create:
+		StateManager.curr_state.TerrainPass, StateManager.curr_state.ClimatePass, StateManager.curr_state.ShrubberyPass:
 			if planetoids.is_empty():
 				refresh_planetoids()
 			transition_to_planetoid(active_planetoid_index, &"PassAnchor", instant)
