@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://c2jos38ucjkla"]
 
-[ext_resource type="Texture2D" uid="uid://b228yle0ut0dv" path="res://assets/2d/colorPalettes/multicolor_palette_c.png" id="1_e16dc"]
+[ext_resource type="Texture2D" uid="uid://q1vp3rpewkg" path="res://assets/2d/colorPalettes/multicolor_palette_b.png" id="1_e16dc"]
 
 [sub_resource type="Shader" id="Shader_r6plr"]
 code = "shader_type canvas_item;
@@ -64,6 +64,6 @@ void fragment() {
 [resource]
 shader = SubResource("Shader_r6plr")
 shader_parameter/palette = ExtResource("1_e16dc")
-shader_parameter/paletteWidth = 4
+shader_parameter/paletteWidth = 9
 shader_parameter/paletteHeight = 8
 shader_parameter/pixelSize = 1.0
