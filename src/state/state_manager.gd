@@ -93,6 +93,8 @@ func _reset_planetoids_for_galaxy() -> void:
 
 		var climate_controller := planetoid.get_node_or_null("ClimateController") as ClimateController
 		if climate_controller != null:
+			climate_controller._clear_active_notes()
+			climate_controller._tick_timer = 0.0
 			climate_controller._biomes_dirty = false
 			climate_controller._time_since_refresh = 0.0
 
@@ -113,6 +115,9 @@ func _reset_planetoids_for_galaxy() -> void:
 			planetoid.biome_manager.temperature = planetoid.get_meta(&"_rehearsal_temperature", 0.5)
 			planetoid.biome_manager.humidity = planetoid.get_meta(&"_rehearsal_humidity", 0.5)
 			planetoid.biome_manager.biome_map = null
+
+		if climate_controller != null:
+			climate_controller.sync_from_planetoid()
 
 		if planetoid.terrain_manager != null:
 			var tm := planetoid.terrain_manager
