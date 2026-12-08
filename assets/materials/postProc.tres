@@ -1,69 +1,12 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://c2jos38ucjkla"]
 
 [ext_resource type="Texture2D" uid="uid://q1vp3rpewkg" path="res://assets/2d/colorPalettes/multicolor_palette_b.png" id="1_e16dc"]
-
-[sub_resource type="Shader" id="Shader_r6plr"]
-code = "shader_type canvas_item;
-render_mode unshaded;
-
-uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
-
-/**
-The color palette used by the shader. 
-Make sure to specify the correct [code]paletteWidth[/code] & [code]paletteHeight[/code]
-*/
-uniform sampler2D palette: filter_nearest;
-
-/** 
-Assuming uniform squares of colors in a palette, how many colors wide is it? 
-I.e How many colors are in a palette row? 
-*/
-uniform int paletteWidth;
-
-/** 
-Assuming uniform squares of colors in a palette, how many colors tall is it? 
-I.e how many rows of colors are there? 
-*/
-uniform int paletteHeight;
-uniform float pixelSize = 1.0;
-
-vec4 pixelate(vec2 screenPixelSize, vec2 screenUV) {
-	vec2 numPixels = 1.0 / (screenPixelSize * pixelSize);
-	vec2 sampleUV = (floor(screenUV * numPixels) + 0.5) / numPixels;
-	return texture(screen_texture, sampleUV);
-}
-
-void applyPalette(inout vec3 color) {
-	float closestDistance = 999.9;
-	vec3 closestColor = color;
-	for (int y = 0; y < paletteHeight; y++) {
-		for (int x = 0; x < paletteWidth; x++) {
-			vec3 paletteColor = texelFetch(palette, ivec2(x, y), 0).rgb;
-			float paletteDistance = distance(color, paletteColor);
-			if (paletteDistance < closestDistance) {
-				closestColor = paletteColor;
-				closestDistance = paletteDistance;
-			}
-		}
-	}
-	color = closestColor;
-}
-
-void vertex() {
-	// Called for every vertex the material is visible on.
-}
-
-void fragment() {
-	vec4 sampled = pixelate(SCREEN_PIXEL_SIZE, SCREEN_UV);
-	vec3 color = sampled.rgb;
-	applyPalette(color);
-	COLOR = vec4(color, sampled.a);
-}
-"
+[ext_resource type="Shader" uid="uid://dv4molb33632w" path="res://assets/shaders/postProc.gdshader" id="1_r6plr"]
 
 [resource]
-shader = SubResource("Shader_r6plr")
+shader = ExtResource("1_r6plr")
+shader_parameter/pixelSize = 2
+shader_parameter/usePalette = true
 shader_parameter/palette = ExtResource("1_e16dc")
 shader_parameter/paletteWidth = 9
 shader_parameter/paletteHeight = 8
-shader_parameter/pixelSize = 1.0
