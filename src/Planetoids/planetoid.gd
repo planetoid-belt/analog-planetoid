@@ -1,3 +1,4 @@
+@icon("res://packedScenes/planetoid.svg")
 @tool
 class_name Planetoid 
 ## the Planetoid script. This thing manages its children, and it should preferably NOT touch
