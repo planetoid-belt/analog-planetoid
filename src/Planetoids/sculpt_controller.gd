@@ -113,45 +113,10 @@ func _slot_to_pitch(slot: int) -> float:
 #region Placement
 ## Returns the direction where the next sculpt should happen.
 func pick_target_dir() -> Vector3:
-	var cam_dir := _camera_dir()
+	var cam_dir := PlanetPlacement.camera_dir(terrain_manager)
 	if placement == Placement.CENTER:
 		return cam_dir
-	for i in MAX_PLACEMENT_TRIES:
-		var d := random_dir_in_cap(cam_dir, visible_angle_deg)
-		if is_visible(d):
-			return d
-	return cam_dir # fallback: centre is always visible
-
-
-## True if dir is on the visible side and inside the latitude band.
-func is_visible(dir: Vector3) -> bool:
-	dir = dir.normalized()
-	var facing := dir.dot(_camera_dir()) >= cos(deg_to_rad(visible_angle_deg))
-	var in_band := absf(dir.y) <= sin(deg_to_rad(max_latitude_deg))
-	return facing and in_band
-
-
-## Returns a random direction within angle_deg of center, evenly spread over that cap.
-func random_dir_in_cap(center: Vector3, angle_deg: float) -> Vector3:
-	center = center.normalized()
-	# two directions perpendicular to center (and to each other)
-	var helper := Vector3.UP if absf(center.y) < 0.99 else Vector3.RIGHT
-	var tangent := center.cross(helper).normalized()
-	var bitangent := center.cross(tangent)
-
-	var cos_theta := randf_range(cos(deg_to_rad(angle_deg)), 1.0) # uniform in cos → even spread
-	var sin_theta := sqrt(1.0 - cos_theta * cos_theta)
-	var phi := randf() * TAU                                       # TAU = 2π = full circle
-
-	return (center * cos_theta + (tangent * cos(phi) + bitangent * sin(phi)) * sin_theta).normalized()
-
-
-## Direction from the planet centre toward the camera, in TerrainManager space.
-func _camera_dir() -> Vector3:
-	var cam := get_viewport().get_camera_3d()
-	if cam == null:
-		return Vector3.FORWARD
-	return terrain_manager.to_local(cam.global_position).normalized()
+	return PlanetPlacement.random_visible_dir(cam_dir, visible_angle_deg, max_latitude_deg, MAX_PLACEMENT_TRIES)
 #endregion
 
 

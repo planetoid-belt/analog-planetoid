@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://wmxft7rtniyv"]
 
-[ext_resource type="Script" uid="uid://bslyg1caarug8" path="res://src/rotate.gd" id="1_e6ykb"]
+[ext_resource type="Script" uid="uid://bslyg1caarug8" path="res://src/utility/rotate.gd" id="1_e6ykb"]
 [ext_resource type="Script" uid="uid://bimfi4n82bitt" path="res://src/planet_interactor.gd" id="2_5y7hj"]
 [ext_resource type="PackedScene" uid="uid://cj6y8yx3di16d" path="res://packedScenes/planetoid.tscn" id="3_jqfca"]
 [ext_resource type="PackedScene" uid="uid://xue6pwawikni" path="res://midi_input/midi_input_hub.tscn" id="4_xo77c"]
 [ext_resource type="PackedScene" uid="uid://cuyd1qv0pn26e" path="res://addons/midi/MidiPlayer.tscn" id="5_kx5l6"]
 [ext_resource type="PackedScene" uid="uid://c3mnhiqtxyl8n" path="res://midi_input/midi_controller.tscn" id="6_tcdiv"]
-[ext_resource type="Script" uid="uid://dxf16gq1yo3lq" path="res://midi_input/launchpad_led_bridge.gd" id="7_uatkr"]
+[ext_resource type="Script" uid="uid://dxf16gq1yo3lq" path="res://midi_input/src/launchpad_led_bridge.gd" id="7_uatkr"]
 
 [sub_resource type="Environment" id="Environment_m6kmv"]
 background_mode = 1
@@ -37,19 +37,18 @@ target_position = Vector3(0, 0, -3)
 
 [node name="planetoid" parent="." unique_id=1527083041 instance=ExtResource("3_jqfca")]
 
-[node name="AnimationPlayer" parent="planetoid" index="1" unique_id=575226558]
+[node name="AnimationPlayer" parent="planetoid" index="2" unique_id=575226558]
 speed_scale = 1.0
 
-[node name="Atmosphere" parent="planetoid" index="2" unique_id=676510832]
+[node name="Atmosphere" parent="planetoid" index="3" unique_id=676510832]
 transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
 
-[node name="TerrainManager" parent="planetoid" index="3" unique_id=1964606288]
+[node name="TerrainManager" parent="planetoid" index="4" unique_id=1964606288]
 transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999999, 0, 0, 0)
 smooth_brush = true
-test_terrain_flatness = 2.0
-test_terrain_amplitude = 0.7
+fill_test_terrain_on_start = true
 
-[node name="BiomeManager" parent="planetoid" index="5" unique_id=352113833]
+[node name="BiomeManager" parent="planetoid" index="6" unique_id=352113833]
 desert_color = Color(0.99999994, 0.53507483, 0.16990408, 1)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=93062789]
@@ -66,33 +65,33 @@ soundfont = "res://assets/audio/Jnsgm2.sf2"
 [node name="AlesisMidiController" parent="MidiInputHub" unique_id=212663071 instance=ExtResource("6_tcdiv")]
 editor_description = "MIDI controller controls sound mapping for a singular physical controller"
 midi_input_name = "VMini"
+input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 preset_number = 10
-input_hub_path = NodePath("..")
 
 [node name="LaunchPadMidiController" parent="MidiInputHub" unique_id=1315985433 instance=ExtResource("6_tcdiv")]
 editor_description = "MIDI controller controls sound mapping for a singular physical controller"
 midi_input_name = "Launchpad MK2 4"
 mapping_path = "res://bottom row C.json"
+print_midi = true
+input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 output_channel = 1
 preset_number = 116
 bank_number = 8
-print_midi = true
-input_hub_path = NodePath("..")
 
 [node name="GOKEYSMidiController" parent="MidiInputHub" unique_id=1987195354 instance=ExtResource("6_tcdiv")]
 midi_input_name = "GO:KEYS"
+input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 output_channel = 3
-input_hub_path = NodePath("..")
 
 [node name="SaxophoneMidiController" parent="MidiInputHub" unique_id=693923947 instance=ExtResource("6_tcdiv")]
 editor_description = "If plugged in on MIDI OUT 1"
 midi_input_name = "USB Midi 4i4o"
+input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 preset_number = 64
-input_hub_path = NodePath("..")
 
 [node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub" unique_id=749953179]
 script = ExtResource("7_uatkr")

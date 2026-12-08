@@ -36,13 +36,14 @@ func _input(event: InputEvent) -> void:
 	var midi_input_event := event as InputEventMIDI
 	if midi_input_event.message == 248:
 		return
-	if StateManager.state != StateManager.curr_state.Create:
+	if StateManager.state != StateManager.curr_state.Create and StateManager.state != StateManager.curr_state.Attract:
 		return
 
 	midi_event.emit(midi_input_event)
 
 
 func _on_state_changed(new_state: int) -> void:
+	# what does this do?
 	var entering_create := new_state == StateManager.curr_state.Create
 	if _was_in_create and not entering_create:
 		release_active_notes.emit()
