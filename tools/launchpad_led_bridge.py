@@ -48,21 +48,9 @@ def choose_output_port(midi_out: rtmidi.MidiOut, requested_name: str) -> int:
     )
 
 
-def send_led(
-    midi_out: rtmidi.MidiOut,
-    pitch: int,
-    pressed: bool,
-    channel: int,
-    on_velocity: int,
-) -> None:
+def send_led(midi_out: rtmidi.MidiOut, pitch: int, velocity: int, channel: int) -> None:
     led_note = LED_NOTE_MAP.get(pitch, pitch)
-
-    # MIDI channels in this script are 1-based; the status byte is 0-based.
     status = 0x90 | (channel - 1)
-
-    # For this starter, velocity 0 means off. The on velocity selects a color
-    # on Launchpads that use Note On velocity for LED color.
-    velocity = on_velocity if pressed else 0
     midi_out.send_message([status, led_note, velocity])
 
 
@@ -73,7 +61,7 @@ def clear_lit_pads(
 ) -> None:
     for pitch in tuple(lit_pads):
         try:
-            send_led(midi_out, pitch, False, channel, on_velocity=1)
+            send_led(midi_out, pitch, 0, channel)
         except rtmidi.RtMidiError as error:
             print(f"Could not clear LED for note {pitch}: {error}", file=sys.stderr)
         lit_pads.discard(pitch)
@@ -96,19 +84,28 @@ def handle_event(
         return False
 
     pitch = event.get("pitch")
-    pressed = event.get("pressed")
-
     if type(pitch) is not int or not 0 <= pitch <= 127:
         raise ValueError(f"pitch must be an integer from 0 to 127: {pitch!r}")
-    if type(pressed) is not bool:
-        raise ValueError(f"pressed must be true or false: {pressed!r}")
 
-    send_led(midi_out, pitch, pressed, channel, on_velocity)
+    velocity = event.get("velocity")
 
-    if pressed:
+    # Accept legacy press/release messages during the protocol change.
+    if velocity is None:
+        pressed = event.get("pressed")
+        if type(pressed) is not bool:
+            raise ValueError("event needs an integer velocity or boolean pressed value")
+        velocity = on_velocity if pressed else 0
+
+    if type(velocity) is not int or not 0 <= velocity <= 127:
+        raise ValueError(f"velocity must be an integer from 0 to 127: {velocity!r}")
+
+    send_led(midi_out, pitch, velocity, channel)
+
+    if velocity > 0:
         lit_pads.add(pitch)
     else:
         lit_pads.discard(pitch)
+
     return True
 
 

@@ -91,14 +91,15 @@ access = 2
 filters = PackedStringArray("*.json ; MIDI mapping configuration")
 
 [node name="MidiInputHub" parent="." unique_id=581690409 instance=ExtResource("3_kvovb")]
+accept_midi_in_all_states = true
 
 [node name="MidiPlayer" parent="MidiInputHub" unique_id=388517333 instance=ExtResource("4_midi_player")]
 soundfont = "res://assets/audio/Instruments_5.sf2"
 
 [node name="MidiController" parent="MidiInputHub" unique_id=148925327 instance=ExtResource("2_aant8")]
-midi_player_path = NodePath("../MidiPlayer")
 print_midi = true
 input_hub_path = NodePath("..")
+midi_player_path = NodePath("../MidiPlayer")
 
 [connection signal="pressed" from="UI/Mapper/Layout/ProfileRow/ResetMapButton" to="." method="_on_reset_map_button_pressed"]
 [connection signal="pressed" from="UI/Mapper/Layout/ProfileRow/ImportButton" to="." method="_open_import_dialog"]
