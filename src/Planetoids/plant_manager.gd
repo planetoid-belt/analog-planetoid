@@ -24,14 +24,8 @@ signal placement_failed(category: PlantType.Category) ## No valid spot among the
 @export var max_per_species := 1000
 ## Sinks plants slightly into the ground (fraction of planet radius), so they don't float on slopes.
 @export var sink_ratio := 0.004
-
-@export_group("Debug")
-## Trees planted per press of debug_plant_trees.
-@export var debug_batch_size := 10
-## Candidate spots tried per tree.
-@export var debug_candidates := 30
-## How far from the camera-facing point debug trees may land, in degrees.
-@export var debug_visible_angle_deg := 55.0
+## How strongly preferred_elevation (e.g. pitch) steers placement. 0 = ignored, higher = stricter.
+@export var elevation_preference_strength := 3.0
 #endregion
 
 
@@ -50,7 +44,7 @@ var _max_h := 0.0
 #endregion
 
 
-#region Lifecycle & Input
+#region Lifecycle
 func _ready() -> void:
 	if species.is_empty():
 		species = PlantType.placeholder_trees()
@@ -76,30 +70,20 @@ func _process(_delta: float) -> void:
 	if planetoid != null and planetoid.terrain_manager != null:
 		global_transform = planetoid.terrain_manager.global_transform
 
-
-## Debug: plants a batch of trees on the visible side.
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("debug_plant_trees"):
-		var cam := PlanetPlacement.camera_dir(planetoid.terrain_manager)
-		var placed := 0
-		for i in debug_batch_size:
-			var candidates: Array[Vector3] = []
-			for k in debug_candidates:
-				candidates.append(PlanetPlacement.random_dir_in_cap(cam, debug_visible_angle_deg))
-			if plant(PlantType.Category.TREE, candidates):
-				placed += 1
-		print("planted ", placed, " / ", debug_batch_size, " trees")
 #endregion
 
 
 #region API
 ## Plants one plant of [param category] at the best of [param candidates].
 ## [param preferred_elevation]: 0 = deepest seabed .. 1 = highest peak (e.g. from pitch); -1 = no preference.
-## Returns false (and emits placement_failed) if no candidate is valid.
-func plant(category: PlantType.Category, candidates: Array[Vector3], preferred_elevation: float = -1.0) -> bool:
+## Returns the planted direction, or Vector3.ZERO if no candidate is valid
+## (then [signal placement_failed] is emitted, unless [param emit_failed] is false).
+func plant(category: PlantType.Category, candidates: Array[Vector3], preferred_elevation: float = -1.0,
+		emit_failed: bool = true) -> Vector3:
 	if not _cache_planet_info():
-		placement_failed.emit(category)
-		return false
+		if emit_failed:
+			placement_failed.emit(category)
+		return Vector3.ZERO
 
 	var best_dir := Vector3.ZERO
 	var best_species := -1
@@ -109,18 +93,17 @@ func plant(category: PlantType.Category, candidates: Array[Vector3], preferred_e
 		if e.is_empty():
 			continue
 		if e["score"] >= randf(): # stochastic accept: good spots win often, poor spots sometimes
-			_place(e["species"], dir.normalized())
-			return true
+			return dir.normalized() if _place(e["species"], dir.normalized()) else Vector3.ZERO
 		if e["score"] > best_score:
 			best_score = e["score"]
 			best_species = e["species"]
 			best_dir = dir.normalized()
 
 	if best_species >= 0: # nobody won the roll: take the best valid spot
-		_place(best_species, best_dir)
-		return true
-	placement_failed.emit(category)
-	return false
+		return best_dir if _place(best_species, best_dir) else Vector3.ZERO
+	if emit_failed:
+		placement_failed.emit(category)
+	return Vector3.ZERO
 
 
 ## Removes all plants.
@@ -179,7 +162,7 @@ func _evaluate(dir: Vector3, category: PlantType.Category, preferred_elevation: 
 	var score := best_s
 	if preferred_elevation >= 0.0:
 		var elevation := inverse_lerp(_min_h, _max_h, h) # 0 deepest .. 1 highest
-		score *= 1.0 - absf(elevation - preferred_elevation)
+		score *= pow(1.0 - absf(elevation - preferred_elevation), elevation_preference_strength)
 	if score <= 0.0:
 		return {}
 	return {"species": best, "score": score}
@@ -199,10 +182,11 @@ func _too_close(dir: Vector3, category: PlantType.Category, spacing_deg: float) 
 
 #region Placing
 ## Adds one plant of species[index] at dir: on the surface, pointing outward, random turn and size.
-func _place(index: int, dir: Vector3) -> void:
+## False if the species is full (max_per_species).
+func _place(index: int, dir: Vector3) -> bool:
 	if _counts[index] >= max_per_species:
 		push_warning("PlantManager: max_per_species reached for %s" % species[index].display_name)
-		return
+		return false
 	var t := species[index]
 	var r := planetoid.get_base_radius()
 	var h := _height_map.sample(dir)
@@ -226,6 +210,7 @@ func _place(index: int, dir: Vector3) -> void:
 	_placed_dirs[t.category].append(dir)
 	_placed_spacing[t.category].append(deg_to_rad(t.spacing_deg))
 	plant_placed.emit(t, dir)
+	return true
 
 
 ## Exact point on the terrain mesh along dir, found by a raycast against the chunk collision.

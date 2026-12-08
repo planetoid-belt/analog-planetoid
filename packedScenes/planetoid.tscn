@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://da3dvt3wvudf0" path="res://src/Planetoids/biome_manager.gd" id="8_ghgkn"]
 [ext_resource type="Script" uid="uid://cfuvnj8ldasi8" path="res://src/Planetoids/plant_manager.gd" id="9_iuftq"]
 [ext_resource type="Script" uid="uid://cuoa0axe7fwv2" path="res://src/Planetoids/climate_controller.gd" id="9_odc02"]
+[ext_resource type="Script" uid="uid://cswo86dl0rg2y" path="res://src/Planetoids/plant_controller.gd" id="12_copbb"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_nla5k"]
 _surfaces = [{
@@ -202,3 +203,7 @@ terrain_manager = NodePath("../TerrainManager")
 [node name="ClimateController" type="Node3D" parent="." unique_id=128842605 node_paths=PackedStringArray("planetoid")]
 script = ExtResource("9_odc02")
 planetoid = NodePath("..")
+
+[node name="PlantController" type="Node3D" parent="." unique_id=1534953226 node_paths=PackedStringArray("plant_manager")]
+script = ExtResource("12_copbb")
+plant_manager = NodePath("../PlantManager")
