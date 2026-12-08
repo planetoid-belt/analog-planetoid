@@ -2,12 +2,14 @@
 
 [ext_resource type="PackedScene" uid="uid://drtps3umv0ben" path="res://playScenes/main_scene.tscn" id="1_aguc2"]
 [ext_resource type="Material" uid="uid://c2jos38ucjkla" path="res://assets/materials/postProc.tres" id="2_klokg"]
-[ext_resource type="PackedScene" uid="uid://cpmssvm30lpbw" path="res://packedScenes/stateManagement/create.tscn" id="3_n6u3m"]
+[ext_resource type="PackedScene" path="res://packedScenes/stateManagement/terrain_pass.tscn" id="3_n6u3m"]
 [ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state/state_screen.gd" id="4_flsql"]
 [ext_resource type="PackedScene" uid="uid://dhs3wdve1glgy" path="res://packedScenes/stateManagement/attract_screen.tscn" id="5_qr8yt"]
 [ext_resource type="PackedScene" uid="uid://d5o208r0b6rc" path="res://packedScenes/stateManagement/finished.tscn" id="6_xbnvg"]
 [ext_resource type="PackedScene" uid="uid://dqhjwxtgvhkup" path="res://packedScenes/stateManagement/galaxy.tscn" id="7_br25h"]
 [ext_resource type="PackedScene" uid="uid://byhvldnhjj6jc" path="res://packedScenes/stateManagement/prepare.tscn" id="8_1orob"]
+[ext_resource type="PackedScene" path="res://packedScenes/stateManagement/climate_pass.tscn" id="9_c0l1m"]
+[ext_resource type="PackedScene" path="res://packedScenes/stateManagement/shrubbery_pass.tscn" id="10_s4r0b"]
 
 [node name="Node" type="Node" unique_id=957807099]
 
@@ -53,10 +55,14 @@ grow_vertical = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
-[node name="Create" parent="CanvasLayer/UI" unique_id=2121993815 instance=ExtResource("3_n6u3m")]
+[node name="TerrainPass" parent="CanvasLayer/UI" unique_id=1984713265 instance=ExtResource("3_n6u3m")]
 layout_mode = 1
-script = ExtResource("4_flsql")
-show_in = 2
+
+[node name="ClimatePass" parent="CanvasLayer/UI" unique_id=1637548840 instance=ExtResource("9_c0l1m")]
+layout_mode = 1
+
+[node name="ShrubberyPass" parent="CanvasLayer/UI" unique_id=1991226157 instance=ExtResource("10_s4r0b")]
+layout_mode = 1
 
 [node name="AttractScreen" parent="CanvasLayer/UI" unique_id=582677173 instance=ExtResource("5_qr8yt")]
 layout_mode = 1
@@ -70,7 +76,7 @@ layout_mode = 1
 [node name="Galaxy" parent="CanvasLayer/UI" unique_id=1604133097 instance=ExtResource("7_br25h")]
 layout_mode = 1
 script = ExtResource("4_flsql")
-show_in = 4
+show_in = 6
 
 [node name="Prepare" parent="CanvasLayer/UI" unique_id=2040321202 instance=ExtResource("8_1orob")]
 layout_mode = 1

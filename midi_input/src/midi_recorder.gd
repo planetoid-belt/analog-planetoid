@@ -50,7 +50,7 @@ func _ready() -> void:
 	if not StateManager.change_state.is_connected(_on_state_changed):
 		StateManager.change_state.connect(_on_state_changed)
 
-	if StateManager.state == StateManager.curr_state.Create:
+	if StateManager.is_pass_state(StateManager.state):
 		start_recording()
 
 
@@ -86,7 +86,7 @@ func _new_recording_session_dir() -> String:
 
 
 func _on_state_changed(new_state: int) -> void:
-	if new_state == StateManager.curr_state.Create:
+	if StateManager.is_pass_state(new_state as StateManager.curr_state):
 		start_recording()
 
 
@@ -95,7 +95,7 @@ func _on_create_stage_ended() -> void:
 
 
 func start_recording() -> void:
-	if StateManager.state != StateManager.curr_state.Create:
+	if not StateManager.is_pass_state(StateManager.state):
 		return
 	if _controllers.is_empty() or _recording:
 		return

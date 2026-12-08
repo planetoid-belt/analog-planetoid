@@ -10,7 +10,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_thm4u")
-show_in = 3
+show_in = 5
 
 [node name="Label" type="Label" parent="." unique_id=400689629]
 layout_mode = 0
@@ -19,4 +19,4 @@ offset_bottom = 23.0
 text = "Finished"
 horizontal_alignment = 1
 script = ExtResource("1_thm4u")
-show_in = 3
+show_in = 5

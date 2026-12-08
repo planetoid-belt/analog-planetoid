@@ -6,7 +6,7 @@
 render_priority = 0
 shader = ExtResource("1_2ph4s")
 shader_parameter/atmosphere_color = Color(0.2, 0.6, 1, 1)
-shader_parameter/rim_color = Color(1.128849, 0.9455298, 0.9402921, 1)
+shader_parameter/rim_color = Color(1.128849, 0.7412599, 0.9402921, 1)
 shader_parameter/thickness = 0.16999999620016
 shader_parameter/falloff = 1.10000001639132
 shader_parameter/max_alpha = 1.0

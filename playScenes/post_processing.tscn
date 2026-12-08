@@ -83,7 +83,7 @@ script = ExtResource("7_bxy66")
 
 [node name="Galaxy" parent="CanvasLayer" unique_id=1212838746 instance=ExtResource("10_fk78h")]
 script = ExtResource("7_bxy66")
-show_in = 4
+show_in = 6
 
 [node name="Prepare" parent="CanvasLayer" unique_id=253531027 instance=ExtResource("11_7m3vx")]
 script = ExtResource("7_bxy66")
