@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" uid="uid://drtps3umv0ben" path="res://playScenes/main_scene.tscn" id="1_aguc2"]
 [ext_resource type="Material" uid="uid://c2jos38ucjkla" path="res://assets/materials/postProc.tres" id="2_klokg"]
-[ext_resource type="Script" path="res://src/runtime_disable.gd" id="2_n6u3m"]
 [ext_resource type="PackedScene" uid="uid://cpmssvm30lpbw" path="res://packedScenes/stateManagement/create.tscn" id="3_n6u3m"]
 [ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state/state_screen.gd" id="4_flsql"]
 [ext_resource type="PackedScene" uid="uid://dhs3wdve1glgy" path="res://packedScenes/stateManagement/attract_screen.tscn" id="5_qr8yt"]
@@ -29,20 +28,11 @@ render_target_update_mode = 4
 
 [node name="Main" parent="CanvasLayer/SubViewportContainer/SubViewport" unique_id=315966380 instance=ExtResource("1_aguc2")]
 
-[node name="DebugArrow" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/PassAnchor" parent_id_path=PackedInt32Array(315966380, 1527083041, 330787732) index="1" unique_id=922379602]
-script = ExtResource("2_n6u3m")
-
-[node name="DebugArrow" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/IdleAnchor" parent_id_path=PackedInt32Array(315966380, 1527083041, 1037804314) index="0" unique_id=562949550]
-script = ExtResource("2_n6u3m")
-
 [node name="Atmosphere" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid" parent_id_path=PackedInt32Array(315966380, 1527083041) index="3" unique_id=676510832]
 transform = Transform3D(0.99999976, 0, 0, 0, 1, 0, 0, 0, 0.99999976, 0, 0, 0)
 
 [node name="TerrainManager" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid" parent_id_path=PackedInt32Array(315966380, 1527083041) index="4" unique_id=1964606288]
 transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999998, 0, 0, 0)
-
-[node name="DebugCylinder" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/TerrainManager" index="0" unique_id=83496222]
-script = ExtResource("2_n6u3m")
 
 [node name="PostProccesingShader" type="ColorRect" parent="CanvasLayer" unique_id=599180499]
 material = ExtResource("2_klokg")
