@@ -33,7 +33,6 @@ var _biomes_dirty := false
 var _time_since_refresh := 0.0
 #endregion
 
-
 #region Lifecycle & Input
 func _process(delta: float) -> void:
 	_handle_held_keys(delta)
@@ -41,6 +40,33 @@ func _process(delta: float) -> void:
 	_time_since_refresh += delta
 	if auto_refresh and _biomes_dirty and _time_since_refresh >= biome_refresh_interval:
 		refresh_biomes_now()
+
+func _on_normalized_midi_note_water(pitch: float, velocity: int, note_down: bool, note_id: StringName) -> void:
+	if StateManager.state != StateManager.curr_state.ClimatePass:
+		return
+	if note_down:
+		set_water_fill(pitch)
+		pass
+	else:
+		pass
+
+func _on_normalized_midi_note_temperature(pitch: float, velocity: int, note_down: bool, note_id: StringName) -> void:
+	if StateManager.state != StateManager.curr_state.ClimatePass:
+		return
+	if note_down:
+		set_temperature(pitch)
+		pass
+	else:
+		pass
+
+func _on_normalized_midi_note_humidity(pitch: float, velocity: int, note_down: bool, note_id: StringName) -> void:
+	if StateManager.state != StateManager.curr_state.ClimatePass:
+		return
+	if note_down:
+		set_humidity(pitch)
+		pass
+	else:
+		pass
 
 
 ## One-shot actions (held keys are handled in _process).
@@ -121,5 +147,5 @@ func refresh_biomes_now() -> void:
 	_time_since_refresh = 0.0
 	if log_refresh_time:
 		print("biome refresh took ", Time.get_ticks_msec() - start, " ms")
-	
+
 #endregion

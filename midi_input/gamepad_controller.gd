@@ -19,6 +19,10 @@ var key_to_pitch: Dictionary = {
 	"guitar_orange": 60,
 } 
 
+var normalized_pitch_low := 12
+
+var normalized_pitch_high := 12
+
 ## Node path to the shared MidiPlayer that owns the SoundFont for this scene.
 @export_node_path("MidiPlayer") var midi_player_path: NodePath
 
@@ -129,3 +133,12 @@ func _forward_mapped_event(event: InputEventMIDI) -> void:
 
 	if play_sound and midi_player != null:
 		midi_player.receive_raw_midi_message(output_event)
+
+func _emit_normalized_note(mapped_event: InputEventMIDI, note_down: bool, event: InputEventMIDI) -> void:
+	var pitch_span := normalized_pitch_high - normalized_pitch_low
+	if pitch_span <= 0:
+		push_warning(
+			"normalized_pitch_high must be greater than normalized_pitch_low "
+			+ "on %s." % name
+		)
+		return

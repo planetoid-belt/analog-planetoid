@@ -318,7 +318,7 @@ midi_player = NodePath("../MidiPlayer")
 midi_recorder = NodePath("../MidiRecorder")
 
 [connection signal="normalized_note_event" from="MidiInputHub/AlesisMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
-[connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/SculptController" method="_on_launch_pad_midi_controller_normalized_note_event"]
 [connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/ClimateController" method="_on_normalized_midi_note_water"]
 
 [editable path="planetoid"]
