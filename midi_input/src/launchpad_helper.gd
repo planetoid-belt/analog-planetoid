@@ -57,11 +57,11 @@ func _on_raw_midi_event(event: InputEventMIDI) -> void:
 	var normalized_pitch := float(cell.y) / 7.0
 
 	match cell.x:
-		2:
+		0, 1:
 			temperature_pad_event.emit(normalized_pitch, event.velocity, pressed, note_id)
 		3, 4:
 			water_level_pad_event.emit(normalized_pitch, event.velocity, pressed, note_id)
-		5:
+		6, 7:
 			humidity_pad_event.emit(normalized_pitch, event.velocity, pressed, note_id)
 
 
@@ -78,15 +78,13 @@ func pad_cell_from_pitch(pitch: int) -> Vector2i:
 
 func region_for_cell(cell: Vector2i) -> StringName:
 	match cell.x:
-		0, 7:
-			return &"c4"
 		2, 5:
 			return &"c5"
-		1:
+		0, 1:
 			return &"temperature"
 		3, 4:
 			return &"water"
-		6:
+		6, 7:
 			return &"humidity"
 		_:
 			return &""
@@ -102,11 +100,9 @@ func water_velocity(row: int, water_level: float) -> int:
 
 func velocity_for_cell(cell: Vector2i, water_level_override: float = -1.0) -> int:
 	match cell.x:
-		0, 7:
-			return 48
 		2, 5:
-			return 60
-		1:
+			return 0
+		0, 1:
 			return TEMPERATURE_ROW_COLORS[cell.y]
 		3, 4:
 			var water_level := 0.5
@@ -115,7 +111,7 @@ func velocity_for_cell(cell: Vector2i, water_level_override: float = -1.0) -> in
 			if water_level_override >= 0.0:
 				water_level = water_level_override
 			return water_velocity(cell.y, water_level)
-		6:
+		6, 7:
 			return HUMIDITY_ROW_COLORS[cell.y]
 		_:
 			return 0
