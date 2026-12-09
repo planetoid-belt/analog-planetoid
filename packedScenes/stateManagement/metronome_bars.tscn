@@ -1,0 +1,123 @@
+[gd_scene format=3 uid="uid://cfdigpnsctug8"]
+
+[ext_resource type="Script" uid="uid://bkd8qdkl6qwka" path="res://src/state/metronome_bars.gd" id="1_mbscript"]
+[ext_resource type="Script" uid="uid://de0qmcp4jd8gc" path="res://src/state/metronome_instrument_bar.gd" id="2_instbar"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_metronome"]
+bg_color = Color(0.21960784, 0.21960784, 0.21960784, 0)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="MetronomeBars" type="Control" unique_id=1485153260]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_mbscript")
+beats_across_panel = 6.0
+bar_width = 2.0
+bar_vertical_extend = 16.0
+sound_bank = 0
+sound_preset = 89
+sound_accent_pitch = 65
+sound_velocity = 60
+sound_accent_velocity = 80
+sound_note_duration = 0.15000000000000002
+sound_volume_db = -10.0
+box_color = Color(0.30588236, 0.21176471, 0.4392157, 0.44705883)
+grow_extend = 0.0
+grow_extra_width = 32.0
+grow_attack_time = 0.08
+accent_color = Color(1, 1, 1, 0.9490196)
+accent_bar_width = 4.0
+accent_grow_multiplier = 1.0
+fade_out_start = 0.5
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1485153261]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 63.0
+offset_right = 360.0
+offset_bottom = 143.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_metronome")
+
+[node name="BarsContainer" type="Control" parent="PanelContainer" unique_id=1485153262]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ColorRect" type="ColorRect" parent="PanelContainer" unique_id=127422760]
+visible = false
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+offset_transform_enabled = true
+offset_transform_position = Vector2(165, 0)
+offset_transform_scale = Vector2(1, 1.378)
+color = Color(1, 1, 1, 0.64705884)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1029361024]
+custom_minimum_size = Vector2(164, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+offset_transform_enabled = true
+offset_transform_position = Vector2(165, 0)
+
+[node name="Alesis" type="ColorRect" parent="PanelContainer/VBoxContainer" unique_id=1775884843]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 3
+offset_transform_enabled = true
+color = Color(0.20392157, 0.3019608, 0.9490196, 0.78431374)
+script = ExtResource("2_instbar")
+grow_width = 48.0
+
+[node name="GoKeys" type="ColorRect" parent="PanelContainer/VBoxContainer" unique_id=2030145501]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 3
+offset_transform_enabled = true
+color = Color(1.001, 0, 0.141, 0.784)
+script = ExtResource("2_instbar")
+grow_width = 48.0
+
+[node name="LaunchPad" type="ColorRect" parent="PanelContainer/VBoxContainer" unique_id=87716927]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 3
+offset_transform_enabled = true
+color = Color(1.2431073, 0.4276436, 0, 0.8117647)
+script = ExtResource("2_instbar")
+grow_width = 48.0
+
+[node name="Sax" type="ColorRect" parent="PanelContainer/VBoxContainer" unique_id=1298881524]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 3
+offset_transform_enabled = true
+color = Color(0.5803922, 0.14509805, 0.8784314, 0.78431374)
+script = ExtResource("2_instbar")
+grow_width = 48.0
+
+[node name="Guitar" type="ColorRect" parent="PanelContainer/VBoxContainer" unique_id=164962037]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 3
+offset_transform_enabled = true
+color = Color(0.29, 1.013, 0.358, 0.784)
+script = ExtResource("2_instbar")
+grow_width = 48.0

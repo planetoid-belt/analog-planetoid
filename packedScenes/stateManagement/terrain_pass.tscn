@@ -1,8 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ieats081wocx"]
 
 [ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state/state_screen.gd" id="1_state"]
+[ext_resource type="PackedScene" uid="uid://cpmssvm30lpbw" path="res://packedScenes/stateManagement/create.tscn" id="2_cbrv6"]
 
-[node name="TerrainPass" type="Control"]
+[node name="TerrainPass" type="Control" unique_id=273885482]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,9 +13,5 @@ grow_vertical = 2
 script = ExtResource("1_state")
 show_in = 2
 
-[node name="Label" type="Label" parent="."]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
-text = "Terrain Pass"
-horizontal_alignment = 1
+[node name="Create" parent="." unique_id=2121993815 instance=ExtResource("2_cbrv6")]
+layout_mode = 1
