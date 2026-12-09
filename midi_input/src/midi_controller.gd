@@ -33,6 +33,7 @@ var _input_name_resolved := true
 @export_subgroup("Debug")
 ## Disable this in the mapper scene to prevent learned keys from playing.
 @export var play_sound := true
+@export var emit_raw := false
 @export var print_midi := false
 
 @export_category("Node connections")
@@ -233,7 +234,7 @@ func _on_midi_event(event: InputEventMIDI) -> void:
 	if _device_id != -1 and event.device != _device_id:
 		return
 
-	_process_controller_event(event, true)
+	_process_controller_event(event, emit_raw)
 
 
 func receive_replay_event(event: InputEventMIDI) -> void:

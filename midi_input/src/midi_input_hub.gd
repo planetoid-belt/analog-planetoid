@@ -6,8 +6,11 @@ extends Node
 ## Reads all MIDI input controllers and serializes them accordingly. Receives MIDI inputs and propagates them down to respective controller children
 class_name MidiInputHub
 
+
 signal midi_event(event: InputEventMIDI)
 signal release_active_notes
+
+@export var accept_midi_in_all_states := false
 
 var _was_in_pass := false
 
@@ -33,10 +36,16 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventMIDI:
 		return
 
+	if not accept_midi_in_all_states:
+		var state_accepts_midi: bool = (
+			StateManager.is_pass_state(StateManager.state)
+			or StateManager.state == StateManager.curr_state.Attract
+		)
+		if not state_accepts_midi:
+			return
+
 	var midi_input_event := event as InputEventMIDI
 	if midi_input_event.message == 248:
-		return
-	if not StateManager.is_pass_state(StateManager.state) and StateManager.state != StateManager.curr_state.Attract:
 		return
 
 	midi_event.emit(midi_input_event)

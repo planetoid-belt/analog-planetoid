@@ -71,10 +71,6 @@ transform = Transform3D(0.99999976, 0, 0, 0, 1, 0, 0, 0, 0.99999976, 0, 0, 0)
 [node name="TerrainManager" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid" parent_id_path=PackedInt32Array(315966380, 1527083041) index="4" unique_id=1964606288]
 transform = Transform3D(0.9999997, 0, 0, 0, 1, 0, 0, 0, 0.9999995, 0, 0, 0)
 
-[node name="LaunchpadLedBridge" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="6" unique_id=275844441]
-python_executable = "/usr/bin/python3"
-python_args = ["-3.14.4"]
-
 [node name="PostProccesingShader" type="ColorRect" parent="CanvasLayer" unique_id=599180499]
 material = ExtResource("2_klokg")
 anchors_preset = 15
