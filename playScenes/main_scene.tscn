@@ -289,6 +289,8 @@ climate_controller = NodePath("../../../planetoid/ClimateController")
 
 [node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=275844441]
 script = ExtResource("19_u5jxo")
+python_executable = "/usr/bin/python3"
+python_args = []
 midi_controller_path = NodePath("..")
 
 [node name="GOKEYSMidiController" parent="MidiInputHub" unique_id=91566219 instance=ExtResource("17_c64rd")]
