@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state/state_screen.gd" id="1_xfkx1"]
 [ext_resource type="FontFile" uid="uid://cojlv3t4louso" path="res://assets/Blue Screen Personal Use.ttf" id="2_cac38"]
+[ext_resource type="Script" uid="uid://cvoovowiihhd" path="res://src/utility/tween.gd" id="3_q1xp2"]
 [ext_resource type="Script" uid="uid://e3m6wjcb6ih" path="res://src/state/attract_ui_panel.gd" id="3_wm23n"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_m6kmv"]
@@ -43,6 +44,8 @@ text = "Waiting for players
 "
 label_settings = SubResource("LabelSettings_m6kmv")
 horizontal_alignment = 1
+script = ExtResource("3_q1xp2")
+delay = 1.0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1535231261]
 layout_mode = 1

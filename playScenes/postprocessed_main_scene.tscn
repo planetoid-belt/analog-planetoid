@@ -16,10 +16,10 @@ shader = ExtResource("2_flsql")
 shader_parameter/space_color = Color(0.001, 0.0005, 0.01, 1)
 shader_parameter/space_blue = Color(0.004, 0.002, 0.025, 1)
 shader_parameter/stars_per = 0.0
-shader_parameter/star_brightness = 50.0
-shader_parameter/twinkle_speed = 2.0
-shader_parameter/star_movement = 0.001
-shader_parameter/flare_scale = 0.01
+shader_parameter/star_brightness = 24.0
+shader_parameter/twinkle_speed = 3.0
+shader_parameter/star_movement = 0.0
+shader_parameter/flare_scale = 0.1
 
 [sub_resource type="Sky" id="Sky_qr8yt"]
 sky_material = SubResource("ShaderMaterial_kmyit")
@@ -60,7 +60,8 @@ render_target_update_mode = 4
 
 [node name="WorldEnvironment" parent="CanvasLayer/SubViewportContainer/SubViewport/Main" index="0" unique_id=2123685549]
 environment = SubResource("Environment_xbnvg")
-num_stars_press = 0.01
+num_stars_press = 0.005
+fade_out_duration = 60.0
 
 [node name="AnimationPlayer" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid" parent_id_path=PackedInt32Array(315966380, 1527083041) index="2" unique_id=575226558]
 speed_scale = 1.0
@@ -69,7 +70,7 @@ speed_scale = 1.0
 transform = Transform3D(0.99999976, 0, 0, 0, 1, 0, 0, 0, 0.99999976, 0, 0, 0)
 
 [node name="TerrainManager" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid" parent_id_path=PackedInt32Array(315966380, 1527083041) index="4" unique_id=1964606288]
-transform = Transform3D(0.9999998, 0, 0, 0, 1, 0, 0, 0, 0.99999964, 0, 0, 0)
+transform = Transform3D(0.9999997, 0, 0, 0, 1, 0, 0, 0, 0.9999995, 0, 0, 0)
 
 [node name="LaunchpadLedBridge" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="6" unique_id=275844441]
 python_executable = "/usr/bin/python3"
@@ -98,7 +99,6 @@ size_flags_vertical = 4
 layout_mode = 1
 
 [node name="Label" parent="CanvasLayer/UI/AttractScreen" index="0" unique_id=400689629]
-script = ExtResource("10_n6u3m")
 duration = 1.0
 delay = 2.0
 
