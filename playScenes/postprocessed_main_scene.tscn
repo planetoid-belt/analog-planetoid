@@ -72,10 +72,6 @@ transform = Transform3D(0.99999976, 0, 0, 0, 1, 0, 0, 0, 0.99999976, 0, 0, 0)
 [node name="TerrainManager" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid" parent_id_path=PackedInt32Array(315966380, 1527083041) index="4" unique_id=1964606288]
 transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999998, 0, 0, 0)
 
-[node name="LaunchpadLedBridge" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="6" unique_id=275844441]
-python_executable = "/usr/bin/python3"
-python_args = ["-3.14.4"]
-
 [node name="PostProccesingShader" type="ColorRect" parent="CanvasLayer" unique_id=599180499]
 material = ExtResource("2_klokg")
 anchors_preset = 15
@@ -123,13 +119,15 @@ layout_mode = 1
 script = ExtResource("4_flsql")
 show_in = 1
 
+[connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/AlesisMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/SculptController" method="_on_normalized_midi_note"]
 [connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/AlesisMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/ClimateController" method="_on_normalized_midi_note_temperature"]
 [connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/AlesisMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Alesis/ColorRect" method="_on_raw_midi_event"]
+[connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/LaunchPadMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/SculptController" method="_on_normalized_midi_note"]
+[connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/LaunchPadMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/ClimateController" method="_on_normalized_midi_note_water"]
 [connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/LaunchPadMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/LaunchPad/ColorRect" method="_on_raw_midi_event"]
 [connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GOKEYSMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/ClimateController" method="_on_normalized_midi_note_water"]
 [connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GOKEYSMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/PlantController" method="_on_normalized_midi_note"]
 [connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GOKEYSMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Keyboard/ColorRect" method="_on_raw_midi_event"]
-[connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/SaxophoneMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/ClimateController" method="_on_normalized_midi_note_humidity"]
 [connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/SaxophoneMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/PlantController" method="_on_normalized_midi_note"]
 [connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/SaxophoneMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Saxophone/ColorRect" method="_on_raw_midi_event"]
 [connection signal="mapped_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GamepadController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Guitar/ColorRect" method="_on_raw_midi_event"]
