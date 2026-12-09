@@ -1,12 +1,13 @@
 # Godot Launchpad MK2 LED Bridge
 
-Godot receives Launchpad input. The existing `LaunchpadLedBridge` node starts the Python helper, forwards raw pad press/release events over TCP on loopback, and supervises the helper process. Python owns MIDI output and changes the Launchpad LEDs.
+Godot receives Launchpad input. The existing `LaunchpadLedBridge` node starts a local TCP server, launches the Python helper pointed at that host and port, forwards pad LED events over TCP on loopback, and supervises the helper process. Python connects to Godot's port, owns MIDI output, and changes the Launchpad LEDs.
 
 ```mermaid
 flowchart LR
-    A[Godot starts] --> B[LaunchpadLedBridge starts Python helper]
+    A[Godot starts] --> D[LaunchpadLedBridge listens on 127.0.0.1:8765]
+    D --> B[LaunchpadLedBridge starts Python helper]
     B --> C[Python opens Launchpad MIDI output]
-    A --> D[Godot connects to 127.0.0.1:8765]
+    B --> L[Python connects to Godot on 127.0.0.1:8765]
     E[Pad press or release] --> F[Godot MIDI input]
     F --> G[raw_midi_event before pitch mapping]
     G --> H[JSON line over loopback TCP]
@@ -16,13 +17,13 @@ flowchart LR
     B --> K[Godot monitors helper and restarts it if it exits]
 ```
 
-The helper listens on `127.0.0.1:8765`. Each event is a newline-delimited JSON object containing the physical MIDI pitch, channel, and pressed state. Python uses the pitch and pressed state; its configured output channel and velocity control the LED message. The connection stays on the same machine.
+Godot listens on `127.0.0.1:8765` (configurable via `host` and `port`, with `port = 0` allowing an OS-assigned port) and passes `--host` and `--tcp-port` to the Python helper so it connects to the same port. Each event is a newline-delimited JSON object containing the physical MIDI pitch and LED velocity (or legacy pressed state). Python uses the pitch and velocity (or its configured output channel and velocity) to send the LED message. The connection stays on the same machine.
 
 ## Godot integration
 
 The main runtime scene already contains a `LaunchpadLedBridge` child under `MidiInputHub`, wired to `LaunchPadMidiController`. The bridge script is [midi_input/src/launchpad_led_bridge.gd](../midi_input/src/launchpad_led_bridge.gd). It listens to `raw_midi_event`, so it forwards the physical pad pitch before any controller pitch mapping.
 
-At startup the node launches `tools/launchpad_led_bridge.py`, connects to the helper, and retries if the connection is not ready yet. It monitors the helper process and starts it again if it exits unexpectedly. On normal scene shutdown, Godot sends a shutdown message; Python clears any lit pads and exits. If Godot is force-closed, Python sees the client disconnect, clears the pads, and exits rather than staying orphaned. Godot's `OS.create_process()` call is non-blocking, so Python startup does not freeze the game.
+At startup the node opens a `TCPServer` on `host:port`, launches `tools/launchpad_led_bridge.py` with `--host` and `--tcp-port` set to the active listening port, and accepts the helper's incoming connection. It monitors the helper process and starts it again if it exits unexpectedly. On normal scene shutdown, Godot sends a shutdown message; Python clears any lit pads and exits. If Godot is force-closed, Python sees the server connection close, clears the pads, and exits rather than staying orphaned. Godot's `OS.create_process()` call is non-blocking, so Python startup does not freeze the game.
 
 Default settings are:
 
@@ -51,10 +52,10 @@ The standalone hardware check lights a pad briefly and turns it off:
 py.exe -3.10 "$(wslpath -w "$PWD/tools/test_launchpad_led.py")" --port "Launchpad MK2"
 ```
 
-When running the project from the Windows editor, the bridge starts `py.exe -3.10` automatically. There is no need to run the server in a separate terminal. To diagnose the helper directly from WSL, run:
+When running the project from the Windows editor, the bridge starts `py.exe -3.10` automatically. There is no need to run the server in a separate terminal. To diagnose the helper directly from WSL while Godot is running and listening on `127.0.0.1:8765`, run:
 
 ```bash
-py.exe -3.10 "$(wslpath -w "$PWD/tools/launchpad_led_bridge.py")" --port "Launchpad MK2" --channel 1 --on-velocity 21
+py.exe -3.10 "$(wslpath -w "$PWD/tools/launchpad_led_bridge.py")" --port "Launchpad MK2" --channel 1 --on-velocity 21 --host 127.0.0.1 --tcp-port 8765
 ```
 
 ## Linux exhibition deployment
@@ -86,7 +87,7 @@ The helper uses `python-rtmidi` with the Linux MIDI backend. Depending on the ta
 ## Troubleshooting
 
 - If Godot reports that it cannot start the helper, check that `bridge/.venv/bin/python` is executable and that `bridge/launchpad_led_bridge.py` exists beside the exported game. The node's interpreter and helper-path override fields can point to another install location.
-- If the helper starts but Godot does not connect, confirm both sides use TCP port `8765` and that no other process is listening there.
+- If the helper starts but cannot connect, confirm Godot's `LaunchpadLedBridge` started its TCP server on the expected `host` and `port` and that no other process is already occupying that port.
 - If the bridge connects but no LED changes, check the selected output name, Launchpad Session layout, MIDI channel 1, and the incoming note pitch.
 - The Python package exposes `rtmidi.RtMidiError`; the helper catches that exception type.
 - If the helper starts but cannot see the hardware, check MIDI access and backend/device availability for the Linux account running the game.
