@@ -1,10 +1,7 @@
 [gd_scene format=3 uid="uid://d5o208r0b6rc"]
 
 [ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state/state_screen.gd" id="1_thm4u"]
-[ext_resource type="Script" uid="uid://cvoovowiihhd" path="res://src/utility/tween.gd" id="2_u5ygj"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_n6u3m"]
-font_size = 64
+[ext_resource type="PackedScene" uid="uid://dwa8reewfqf3r" path="res://packedScenes/stateManagement/headliner.tscn" id="2_u5ygj"]
 
 [node name="Finished" type="Control" unique_id=2121993815]
 layout_mode = 3
@@ -16,19 +13,14 @@ grow_vertical = 2
 script = ExtResource("1_thm4u")
 show_in = 5
 
-[node name="Label" type="Label" parent="." unique_id=400689629]
+[node name="Headliner" parent="." unique_id=1295462492 instance=ExtResource("2_u5ygj")]
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -129.5
-offset_right = 129.5
-offset_bottom = 88.0
-grow_horizontal = 2
-pivot_offset = Vector2(131.5, 47)
-text = "Done"
-label_settings = SubResource("LabelSettings_n6u3m")
-horizontal_alignment = 1
-script = ExtResource("2_u5ygj")
-duration = 0.5
-delay = 1.5
+offset_left = -26.0
+offset_top = 220.0
+offset_right = 14.0
+offset_bottom = 260.0
+
+[node name="Label" parent="Headliner" index="4" unique_id=270268250]
+text = "TERRAFORMING COMPLETE"
+
+[editable path="Headliner"]

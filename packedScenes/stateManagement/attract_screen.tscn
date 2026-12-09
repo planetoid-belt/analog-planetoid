@@ -2,15 +2,11 @@
 
 [ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state/state_screen.gd" id="1_xfkx1"]
 [ext_resource type="FontFile" uid="uid://cojlv3t4louso" path="res://assets/Blue Screen Personal Use.ttf" id="2_cac38"]
-[ext_resource type="Script" uid="uid://cvoovowiihhd" path="res://src/utility/tween.gd" id="3_q1xp2"]
 [ext_resource type="Script" uid="uid://e3m6wjcb6ih" path="res://src/state/attract_ui_panel.gd" id="3_wm23n"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_m6kmv"]
-font = ExtResource("2_cac38")
-font_size = 32
+[ext_resource type="PackedScene" uid="uid://dwa8reewfqf3r" path="res://packedScenes/stateManagement/headliner.tscn" id="4_wm23n"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m6kmv"]
-bg_color = Color(0.21960784, 0.21960784, 0.21960784, 0.49019608)
+bg_color = Color(0.30588236, 0.21176471, 0.4392157, 0.29411766)
 corner_radius_top_left = 64
 corner_radius_top_right = 64
 
@@ -26,26 +22,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_xfkx1")
-
-[node name="Label" type="Label" parent="." unique_id=400689629]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -141.0
-offset_top = 23.0
-offset_right = 159.0
-offset_bottom = 116.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "Waiting for players
-"
-label_settings = SubResource("LabelSettings_m6kmv")
-horizontal_alignment = 1
-script = ExtResource("3_q1xp2")
-delay = 1.0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1535231261]
 layout_mode = 1
@@ -178,3 +154,8 @@ text = "Guitar
 "
 label_settings = SubResource("LabelSettings_c7idj")
 horizontal_alignment = 1
+
+[node name="Headliner" parent="." unique_id=1295462492 instance=ExtResource("4_wm23n")]
+layout_mode = 1
+offset_top = 109.0
+offset_bottom = 149.0
