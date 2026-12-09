@@ -13,5 +13,5 @@ grow_vertical = 2
 script = ExtResource("1_state")
 show_in = 2
 
-[node name="AttractScreen" parent="." unique_id=2121993815 instance=ExtResource("2_cbrv6")]
+[node name="Create" parent="." unique_id=2121993815 instance=ExtResource("2_cbrv6")]
 layout_mode = 1

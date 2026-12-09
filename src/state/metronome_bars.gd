@@ -28,12 +28,20 @@ signal beat(beat_index: int)
 		if is_node_ready():
 			_rebuild_bars()
 
+## Pixels added to each bar above and below the PanelContainer height (positive = taller than boxes, negative = shorter).
+@export_range(-64.0, 128.0, 1.0) var bar_vertical_extend: float = 0.0:
+	set(value):
+		bar_vertical_extend = value
+		if is_node_ready():
+			_update_clip_rect()
+			_update_bars()
+
 ## Whether the metronome bars and audio are currently active.
 @export var playing: bool = true:
 	set(value):
 		playing = value
 		if not playing and is_node_ready():
-			_release_active_metronome_note()
+			_stop_sound_channel_notes(_resolve_midi_player())
 
 ## Optional explicit reference to the PanelContainer. Defaults to child $PanelContainer.
 @export var panel_container: PanelContainer
@@ -44,7 +52,7 @@ signal beat(beat_index: int)
 	set(value):
 		sound_enabled = value
 		if not sound_enabled and is_node_ready():
-			_release_active_metronome_note()
+			_stop_sound_channel_notes(_resolve_midi_player())
 
 ## Optional explicit MidiPlayer reference. Auto-discovered in the scene tree if unset.
 @export var midi_player: MidiPlayer
@@ -53,7 +61,7 @@ signal beat(beat_index: int)
 @export_range(0, 15, 1) var sound_channel: int = 6:
 	set(value):
 		if is_node_ready():
-			_release_active_metronome_note()
+			_stop_sound_channel_notes(_resolve_midi_player())
 		sound_channel = clampi(value, 0, 15)
 		if is_node_ready():
 			_configure_sound_channel(_resolve_midi_player())
@@ -152,6 +160,14 @@ signal beat(beat_index: int)
 			_update_box_styles()
 
 @export_group("Beat Grow")
+## Enable reactive beat pulses when bars reach beat_position.
+@export var pulses_enabled: bool = true:
+	set(value):
+		pulses_enabled = value
+		if is_node_ready():
+			_update_clip_rect()
+			_rebuild_bars()
+
 ## How many pixels each bar extends above and below the PanelContainer at peak grow.
 @export_range(0.0, 64.0, 1.0) var grow_extend: float = 12.0:
 	set(value):
@@ -203,6 +219,14 @@ signal beat(beat_index: int)
 		accent_bar_width = maxf(value, 1.0)
 		if is_node_ready():
 			_rebuild_bars()
+
+## Extra pixels added above and below bar_vertical_extend for every accented bar.
+@export_range(-64.0, 128.0, 1.0) var accent_vertical_extend: float = 0.0:
+	set(value):
+		accent_vertical_extend = value
+		if is_node_ready():
+			_update_clip_rect()
+			_update_bars()
 
 ## Multiplier applied to grow_extend and grow_extra_width for accented bars.
 @export_range(1.0, 4.0, 0.05) var accent_grow_multiplier: float = 1.6:
@@ -315,7 +339,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	_release_active_metronome_note()
+	_stop_sound_channel_notes(_resolve_midi_player())
 
 
 func _setup_box_clip_panel() -> void:
@@ -349,7 +373,7 @@ func set_bpm(value: float) -> void:
 
 
 func reset() -> void:
-	_release_active_metronome_note()
+	_stop_sound_channel_notes(_resolve_midi_player())
 	_total_beats = 0.0
 	_beat_index = 0
 	_update_bars()
@@ -378,6 +402,7 @@ func _process(delta: float) -> void:
 	for _k in crossed:
 		_beat_index += 1
 		beat.emit(_beat_index)
+	if crossed > 0:
 		_play_beat_sound(_beat_index)
 
 	if _total_beats > 10000.0:
@@ -397,7 +422,7 @@ func _on_visibility_changed() -> void:
 	if is_visible_in_tree():
 		reset()
 	else:
-		_release_active_metronome_note()
+		_stop_sound_channel_notes(_resolve_midi_player())
 
 
 func _resolve_midi_player() -> MidiPlayer:
@@ -421,7 +446,27 @@ func _configure_sound_channel(player: MidiPlayer) -> void:
 	channel_status.program = sound_preset
 	channel_status.bank = sound_bank
 	channel_status.volume = clampf(db_to_linear(sound_volume_db), 0.0, 1.0)
+	channel_status.expression = 1.0
+	channel_status.pitch_bend = 0.0
+	channel_status.modulation = 0.0
+	channel_status.reverb = 0.0
+	channel_status.chorus = 0.0
+	channel_status.pan = 0.5
+	channel_status.hold = false
 	player.update_channel_status(channel_status)
+
+
+func _stop_sound_channel_notes(player: MidiPlayer) -> void:
+	_active_sound_pitch = -1
+	_note_off_timer = 0.0
+	if player == null or not is_instance_valid(player):
+		return
+	for asp in player.audio_stream_players:
+		if asp.channel_number == sound_channel and asp.playing:
+			asp.hold = false
+			asp.note_stop()
+	if sound_channel >= 0 and sound_channel < player.channel_status.size():
+		player.channel_status[sound_channel].note_on.clear()
 
 
 func _play_beat_sound(beat_n: int) -> void:
@@ -432,7 +477,7 @@ func _play_beat_sound(beat_n: int) -> void:
 		return
 
 	_configure_sound_channel(player)
-	_release_active_metronome_note()
+	_stop_sound_channel_notes(player)
 
 	var is_accent := accent_interval > 0 and posmod(beat_n, accent_interval) == 0
 	var pitch := sound_accent_pitch if is_accent else sound_pitch
@@ -471,8 +516,13 @@ func _release_active_metronome_note() -> void:
 
 
 func _get_max_overhang() -> float:
-	var max_mult := maxf(1.0, accent_grow_multiplier) if accent_interval > 0 else 1.0
-	return maxf(grow_extend, 0.0) * max_mult
+	var pulse_base := maxf(grow_extend, 0.0) if pulses_enabled else 0.0
+	var standard_max := maxf(bar_vertical_extend, 0.0) + pulse_base
+	if accent_interval <= 0:
+		return standard_max
+	var max_mult := maxf(1.0, accent_grow_multiplier)
+	var accent_max := maxf(bar_vertical_extend + accent_vertical_extend, 0.0) + pulse_base * max_mult
+	return maxf(standard_max, accent_max)
 
 
 func _update_clip_rect() -> void:
@@ -544,7 +594,8 @@ func _rebuild_bars() -> void:
 
 	var beat_step := 1.0 / maxf(beats_across_panel, 0.5)
 	var max_mult := maxf(1.0, accent_grow_multiplier) if accent_interval > 0 else 1.0
-	var max_width := maxf(bar_width, accent_bar_width) + grow_extra_width * max_mult
+	var extra_w := grow_extra_width * max_mult if pulses_enabled else 0.0
+	var max_width := maxf(bar_width, accent_bar_width) + extra_w
 	var edge_margin := (max_width * 0.5) / width
 	var needed_bars := maxi(1, ceili((1.0 + 2.0 * edge_margin) / beat_step) + 1)
 
@@ -608,7 +659,8 @@ func _update_bars() -> void:
 	var beats_per_sec := bpm / 60.0
 	var max_mult := maxf(1.0, accent_grow_multiplier) if accent_interval > 0 else 1.0
 	var max_overhang := _get_max_overhang()
-	var max_width := maxf(bar_width, accent_bar_width) + grow_extra_width * max_mult
+	var extra_w := grow_extra_width * max_mult if pulses_enabled else 0.0
+	var max_width := maxf(bar_width, accent_bar_width) + extra_w
 	var edge_margin := (max_width * 0.5) / width
 	var min_progress := -edge_margin
 	var newest_beat := floori(_total_beats + (beat_position - min_progress) / beat_step)
@@ -619,16 +671,20 @@ func _update_bars() -> void:
 		var progress := beat_position + (_total_beats - float(beat_n)) * beat_step
 		var center_x := width * (1.0 - progress)
 
-		var seconds_past := (progress - beat_position) / (beat_step * beats_per_sec)
-		var grow_t := _compute_grow_amount(seconds_past)
+		var grow_t := 0.0
+		if pulses_enabled:
+			var seconds_past := (progress - beat_position) / (beat_step * beats_per_sec)
+			grow_t = _compute_grow_amount(seconds_past)
 
 		var is_accent := accent_interval > 0 and posmod(beat_n, accent_interval) == 0
 		var base_w := accent_bar_width if is_accent else bar_width
+		var base_extend := bar_vertical_extend + (accent_vertical_extend if is_accent else 0.0)
 		var mult := accent_grow_multiplier if is_accent else 1.0
-		var current_extend := grow_extend * mult * grow_t
-		var w := base_w + grow_extra_width * mult * grow_t
-		var y := max_overhang - current_extend
-		var h := height + current_extend * 2.0
+		var pulse_extend := grow_extend * mult * grow_t if pulses_enabled else 0.0
+		var total_extend := base_extend + pulse_extend
+		var w := base_w + (grow_extra_width * mult * grow_t if pulses_enabled else 0.0)
+		var h := maxf(height + total_extend * 2.0, 0.0)
+		var y := max_overhang + (height - h) * 0.5
 
 		bar.position = Vector2(center_x - w * 0.5, y)
 		bar.size = Vector2(w, h)

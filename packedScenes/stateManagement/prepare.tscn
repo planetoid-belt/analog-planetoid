@@ -1,6 +1,10 @@
 [gd_scene format=3 uid="uid://byhvldnhjj6jc"]
 
 [ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state/state_screen.gd" id="1_uoue0"]
+[ext_resource type="PackedScene" uid="uid://cfdigpnsctug8" path="res://packedScenes/stateManagement/metronome_bars.tscn" id="2_wjnhj"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_tq44f"]
+font_size = 32
 
 [node name="AttractScreen" type="Control" unique_id=2121993815]
 layout_mode = 3
@@ -11,11 +15,29 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Label" type="Label" parent="." unique_id=400689629]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
-text = "Prepare
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5902778
+anchor_right = 0.5
+anchor_bottom = 0.5902778
+offset_left = -242.0
+offset_top = -70.5
+offset_right = 242.0
+offset_bottom = 70.5
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(246, 67.5)
+text = ":ear:
+Match your playing to the beat!
 "
+label_settings = SubResource("LabelSettings_tq44f")
 horizontal_alignment = 1
 script = ExtResource("1_uoue0")
 show_in = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="MetronomeBars" parent="." unique_id=1485153260 instance=ExtResource("2_wjnhj")]
+layout_mode = 1
+pulses_enabled = false
+metadata/_edit_lock_ = true

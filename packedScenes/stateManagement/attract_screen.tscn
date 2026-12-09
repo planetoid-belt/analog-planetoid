@@ -85,18 +85,18 @@ layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_right = 16
 
-[node name="Big Keyboard" type="PanelContainer" parent="VBoxContainer/HBoxContainer" unique_id=68735123]
+[node name="GoKeys" type="PanelContainer" parent="VBoxContainer/HBoxContainer" unique_id=68735123]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_m6kmv")
 script = ExtResource("3_wm23n")
-interact_color = Color(1.0009935, 0.4130571, 0.3902817, 0.784)
+interact_color = Color(1.001, 0, 0.141, 0.784)
 fade_time = 4.0
 slide_distance = 60.0
 slide_up_time = 0.2
 slide_down_time = 1.0
 
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/Big Keyboard" unique_id=988381633]
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/GoKeys" unique_id=988381633]
 layout_mode = 2
 text = "Big Keyboard
 
@@ -114,7 +114,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_m6kmv")
 script = ExtResource("3_wm23n")
-interact_color = Color(1.0128752, 0.43730822, 0.068151474, 0.78431374)
+interact_color = Color(1.243, 0.428, 0, 0.812)
 fade_time = 4.0
 slide_distance = 60.0
 slide_up_time = 0.2
@@ -162,7 +162,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_m6kmv")
 script = ExtResource("3_wm23n")
-interact_color = Color(0.29043943, 1.0128752, 0.35791966, 0.78431374)
+interact_color = Color(0.29, 1.013, 0.358, 0.784)
 fade_time = 4.0
 slide_distance = 60.0
 slide_up_time = 0.2
