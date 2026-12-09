@@ -29,6 +29,14 @@ speed_scale = 1.0
 [node name="Atmosphere" parent="planetoid" index="3" unique_id=676510832]
 visible = false
 
+[node name="TerrainManager" parent="planetoid" index="4" unique_id=1964606288]
+fill_test_terrain_on_start = true
+
+[node name="Mantle" parent="planetoid/TerrainManager" index="1" unique_id=1667434302 node_paths=PackedStringArray("terrain_manager", "planetoid")]
+terrain_manager = NodePath("..")
+planetoid = NodePath("../..")
+shore_margin = 0.0
+
 [node name="BiomeManager" parent="planetoid" index="6" unique_id=352113833]
 seabed_color = Color(0.15, 0.25, 0.35, 1)
 grassland_color = Color(0.222, 0.562, 0.09, 1)

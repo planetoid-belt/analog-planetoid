@@ -8,6 +8,7 @@
 [ext_resource type="Material" uid="uid://db6m8yshxeeed" path="res://assets/materials/atmosphere.tres" id="5_8ikds"]
 [ext_resource type="Script" uid="uid://dcuwkxg3tpdoa" path="res://src/Planetoids/sculpt_controller.gd" id="7_fxqu7"]
 [ext_resource type="Script" uid="uid://ccqhvbddu3ojr" path="res://src/Planetoids/water_manager.gd" id="7_ghgkn"]
+[ext_resource type="Script" uid="uid://bctrg2n414tu0" path="res://src/mantle.gd" id="7_uuhnm"]
 [ext_resource type="Script" uid="uid://da3dvt3wvudf0" path="res://src/Planetoids/biome_manager.gd" id="8_ghgkn"]
 [ext_resource type="Script" uid="uid://cfuvnj8ldasi8" path="res://src/Planetoids/plant_manager.gd" id="9_iuftq"]
 [ext_resource type="Script" uid="uid://cuoa0axe7fwv2" path="res://src/Planetoids/climate_controller.gd" id="9_odc02"]
@@ -185,6 +186,9 @@ test_terrain_octaves = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.3385615)
 mesh = SubResource("CylinderMesh_sif7b")
 script = ExtResource("4_fxqu7")
+
+[node name="Mantle" type="Node3D" parent="TerrainManager" unique_id=1667434302]
+script = ExtResource("7_uuhnm")
 
 [node name="WaterManager" type="Node3D" parent="." unique_id=1641417385]
 script = ExtResource("7_ghgkn")
