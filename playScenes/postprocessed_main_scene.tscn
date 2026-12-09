@@ -70,7 +70,7 @@ speed_scale = 1.0
 transform = Transform3D(0.99999976, 0, 0, 0, 1, 0, 0, 0, 0.99999976, 0, 0, 0)
 
 [node name="TerrainManager" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid" parent_id_path=PackedInt32Array(315966380, 1527083041) index="4" unique_id=1964606288]
-transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.9999998, 0, 0, 0)
+transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 0.99999976, 0, 0, 0)
 
 [node name="LaunchpadLedBridge" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="6" unique_id=275844441]
 python_executable = "/usr/bin/python3"
@@ -95,6 +95,9 @@ grow_vertical = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
+[node name="AttractScreen" parent="CanvasLayer/UI" unique_id=2121993815 instance=ExtResource("5_qr8yt")]
+layout_mode = 1
+
 [node name="TerrainPass" parent="CanvasLayer/UI" unique_id=1984713265 instance=ExtResource("3_n6u3m")]
 layout_mode = 1
 
@@ -103,12 +106,6 @@ layout_mode = 1
 
 [node name="ShrubberyPass" parent="CanvasLayer/UI" unique_id=1991226157 instance=ExtResource("10_s4r0b")]
 layout_mode = 1
-
-[node name="AttractScreen" parent="CanvasLayer/UI" unique_id=582677173 instance=ExtResource("5_qr8yt")]
-layout_mode = 1
-
-[node name="ColorRect" parent="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Alesis" parent_id_path=PackedInt32Array(582677173, 1014808086) index="0" unique_id=551348955]
-interact_color = Color(0.5960546, 1.2044839, 0.75169927, 1)
 
 [node name="Finished" parent="CanvasLayer/UI" unique_id=1929778604 instance=ExtResource("6_xbnvg")]
 layout_mode = 1
@@ -124,15 +121,11 @@ script = ExtResource("4_flsql")
 show_in = 1
 
 [connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/AlesisMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/ClimateController" method="_on_normalized_midi_note_temperature"]
-[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/AlesisMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Alesis/ColorRect" method="_on_raw_midi_event"]
-[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/LaunchPadMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/LaunchPad/ColorRect" method="_on_raw_midi_event"]
+[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/AlesisMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Alesis" method="_on_raw_midi_event"]
 [connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GOKEYSMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/ClimateController" method="_on_normalized_midi_note_water"]
 [connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GOKEYSMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/PlantController" method="_on_normalized_midi_note"]
-[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GOKEYSMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Keyboard/ColorRect" method="_on_raw_midi_event"]
 [connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/SaxophoneMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/ClimateController" method="_on_normalized_midi_note_humidity"]
 [connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/SaxophoneMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/PlantController" method="_on_normalized_midi_note"]
-[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/SaxophoneMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Saxophone/ColorRect" method="_on_raw_midi_event"]
-[connection signal="mapped_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GamepadController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Guitar/ColorRect" method="_on_raw_midi_event"]
 
 [editable path="CanvasLayer/SubViewportContainer/SubViewport/Main"]
 [editable path="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid"]

@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://cfdigpnsctug8"]
+
+[ext_resource type="Script" uid="uid://bkd8qdkl6qwka" path="res://src/state/metronome_bars.gd" id="1_mbscript"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_metronome"]
+bg_color = Color(0.21960784, 0.21960784, 0.21960784, 0.49019608)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="MetronomeBars" type="Control" unique_id=1485153260]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_mbscript")
+bar_width = 2.0
+sound_bank = 0
+sound_preset = 89
+sound_accent_pitch = 65
+sound_velocity = 120
+sound_note_duration = 0.09999999999999999
+grow_extend = 0.0
+grow_extra_width = 32.0
+grow_attack_time = 0.08
+accent_color = Color(1, 1, 1, 0.9490196)
+accent_grow_multiplier = 1.0
+fade_out_start = 0.5
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1485153261]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 63.0
+offset_right = 360.0
+offset_bottom = 143.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_metronome")
+
+[node name="BarsContainer" type="Control" parent="PanelContainer" unique_id=1485153262]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ColorRect" type="ColorRect" parent="PanelContainer" unique_id=127422760]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+offset_transform_enabled = true
+offset_transform_position = Vector2(165, 0)
+offset_transform_scale = Vector2(1, 1.378)
+color = Color(1, 1, 1, 0.64705884)

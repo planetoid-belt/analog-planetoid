@@ -1,12 +1,17 @@
 [gd_scene format=3 uid="uid://dhs3wdve1glgy"]
 
 [ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state/state_screen.gd" id="1_xfkx1"]
-[ext_resource type="Script" uid="uid://cdf3j02hi4pvu" path="res://src/state/attract_ui.gd" id="2_c7idj"]
 [ext_resource type="FontFile" uid="uid://cojlv3t4louso" path="res://assets/Blue Screen Personal Use.ttf" id="2_cac38"]
+[ext_resource type="Script" uid="uid://e3m6wjcb6ih" path="res://src/state/attract_ui_panel.gd" id="3_wm23n"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_m6kmv"]
 font = ExtResource("2_cac38")
 font_size = 32
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m6kmv"]
+bg_color = Color(0.21960784, 0.21960784, 0.21960784, 0.49019608)
+corner_radius_top_left = 64
+corner_radius_top_right = 64
 
 [sub_resource type="LabelSettings" id="LabelSettings_c7idj"]
 font = ExtResource("2_cac38")
@@ -21,222 +26,152 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_xfkx1")
 
+[node name="Label" type="Label" parent="." unique_id=400689629]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -141.0
+offset_top = 23.0
+offset_right = 159.0
+offset_bottom = 116.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Waiting for players
+"
+label_settings = SubResource("LabelSettings_m6kmv")
+horizontal_alignment = 1
+
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1535231261]
 layout_mode = 1
 anchors_preset = 14
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_top = -40.0
-offset_bottom = 258.0
+offset_left = 3.0
+offset_top = 202.0
+offset_bottom = 465.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="Label" type="Label" parent="VBoxContainer" unique_id=400689629]
-layout_mode = 2
-text = "Waiting for players
-"
-label_settings = SubResource("LabelSettings_m6kmv")
-horizontal_alignment = 1
 
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1678960474]
 layout_mode = 2
 size_flags_vertical = 3
+size_flags_stretch_ratio = 1.1
 
-[node name="Alesis" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=1014808086]
+[node name="Alesis" type="PanelContainer" parent="VBoxContainer/HBoxContainer" unique_id=1211667211]
 layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
-
-[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/Alesis" unique_id=551348955]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -80.5
-offset_top = -100.5
-offset_right = 80.5
-offset_bottom = 100.5
-grow_horizontal = 2
-grow_vertical = 2
 size_flags_horizontal = 3
-color = Color(0.27058825, 0.26666668, 0.23529412, 0.32941177)
-script = ExtResource("2_c7idj")
+theme_override_styles/panel = SubResource("StyleBoxFlat_m6kmv")
+script = ExtResource("3_wm23n")
+interact_color = Color(0.20345563, 0.30117413, 0.9507033, 0.78431374)
+fade_time = 4.0
+slide_distance = 60.0
+slide_up_time = 0.2
+slide_down_time = 1.0
 
 [node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/Alesis" unique_id=643064436]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -44.0
-offset_top = -11.5
-offset_right = 44.0
-offset_bottom = 11.5
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
 text = "Mini keyboard
+
 "
 label_settings = SubResource("LabelSettings_c7idj")
 horizontal_alignment = 1
 
-[node name="Keyboard" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=870637331]
+[node name="MARGIN" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=2042088749]
 layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
 
-[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/Keyboard" unique_id=1114094547]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -80.5
-offset_top = -100.5
-offset_right = 80.5
-offset_bottom = 100.5
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Big Keyboard" type="PanelContainer" parent="VBoxContainer/HBoxContainer" unique_id=68735123]
+layout_mode = 2
 size_flags_horizontal = 3
-color = Color(0.27058825, 0.26666668, 0.23529412, 0.32941177)
-script = ExtResource("2_c7idj")
+theme_override_styles/panel = SubResource("StyleBoxFlat_m6kmv")
+script = ExtResource("3_wm23n")
+interact_color = Color(1.0009935, 0.4130571, 0.3902817, 0.784)
+fade_time = 4.0
+slide_distance = 60.0
+slide_up_time = 0.2
+slide_down_time = 1.0
 
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/Keyboard" unique_id=1767274222]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -44.0
-offset_top = -11.5
-offset_right = 44.0
-offset_bottom = 11.5
-grow_horizontal = 2
-grow_vertical = 2
-text = "Big keyboard
-(for pros >.< )"
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/Big Keyboard" unique_id=988381633]
+layout_mode = 2
+text = "Big Keyboard
+
+"
 label_settings = SubResource("LabelSettings_c7idj")
 horizontal_alignment = 1
 
-[node name="Saxophone" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=313848552]
+[node name="MARGIN2" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=101933530]
 layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
 
-[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/Saxophone" unique_id=1591923066]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -80.5
-offset_top = -100.5
-offset_right = 80.5
-offset_bottom = 100.5
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Launchpad" type="PanelContainer" parent="VBoxContainer/HBoxContainer" unique_id=1296697969]
+layout_mode = 2
 size_flags_horizontal = 3
-color = Color(0.27058825, 0.26666668, 0.23529412, 0.32941177)
-script = ExtResource("2_c7idj")
+theme_override_styles/panel = SubResource("StyleBoxFlat_m6kmv")
+script = ExtResource("3_wm23n")
+interact_color = Color(1.0128752, 0.43730822, 0.068151474, 0.78431374)
+fade_time = 4.0
+slide_distance = 60.0
+slide_up_time = 0.2
+slide_down_time = 1.0
 
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/Saxophone" unique_id=1760851176]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -44.0
-offset_top = -11.5
-offset_right = 44.0
-offset_bottom = 11.5
-grow_horizontal = 2
-grow_vertical = 2
-text = "Saxophone"
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/Launchpad" unique_id=1980901263]
+layout_mode = 2
+text = "Launchpad
+
+"
 label_settings = SubResource("LabelSettings_c7idj")
 horizontal_alignment = 1
 
-[node name="LaunchPad" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=974153749]
+[node name="MARGIN3" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=1142617105]
 layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
 
-[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/LaunchPad" unique_id=700618292]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -80.5
-offset_top = -100.5
-offset_right = 80.5
-offset_bottom = 100.5
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Saxophone" type="PanelContainer" parent="VBoxContainer/HBoxContainer" unique_id=1121456081]
+layout_mode = 2
 size_flags_horizontal = 3
-color = Color(0.27058825, 0.26666668, 0.23529412, 0.32941177)
-script = ExtResource("2_c7idj")
+theme_override_styles/panel = SubResource("StyleBoxFlat_m6kmv")
+script = ExtResource("3_wm23n")
+interact_color = Color(0.5803922, 0.14509805, 0.8784314, 0.78431374)
+fade_time = 4.0
+slide_distance = 60.0
+slide_up_time = 0.2
+slide_down_time = 1.0
 
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/LaunchPad" unique_id=1368123404]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -44.0
-offset_top = -11.5
-offset_right = 44.0
-offset_bottom = 11.5
-grow_horizontal = 2
-grow_vertical = 2
-text = "Launchpad"
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/Saxophone" unique_id=2072770606]
+layout_mode = 2
+text = "Saxophone
+
+"
 label_settings = SubResource("LabelSettings_c7idj")
 horizontal_alignment = 1
 
-[node name="Guitar" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=691460589]
+[node name="MARGIN4" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=1861866676]
 layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
 
-[node name="ColorRect" type="ColorRect" parent="VBoxContainer/HBoxContainer/Guitar" unique_id=848287241]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -80.5
-offset_top = -100.5
-offset_right = 80.5
-offset_bottom = 100.5
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Guitar" type="PanelContainer" parent="VBoxContainer/HBoxContainer" unique_id=776178942]
+layout_mode = 2
 size_flags_horizontal = 3
-color = Color(0.27058825, 0.26666668, 0.23529412, 0.32941177)
-script = ExtResource("2_c7idj")
+theme_override_styles/panel = SubResource("StyleBoxFlat_m6kmv")
+script = ExtResource("3_wm23n")
+interact_color = Color(0.29043943, 1.0128752, 0.35791966, 0.78431374)
+fade_time = 4.0
+slide_distance = 60.0
+slide_up_time = 0.2
+slide_down_time = 1.0
 
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/Guitar" unique_id=1344415191]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -44.0
-offset_top = -11.5
-offset_right = 44.0
-offset_bottom = 11.5
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/Guitar" unique_id=1531589044]
+layout_mode = 2
 text = "Guitar
-(beginner)"
+
+"
 label_settings = SubResource("LabelSettings_c7idj")
 horizontal_alignment = 1
