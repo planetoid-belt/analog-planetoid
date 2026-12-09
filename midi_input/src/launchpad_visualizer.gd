@@ -144,8 +144,8 @@ func _pad_label(row: int, column: int, region: StringName) -> String:
 
 func _refresh_grid() -> void:
 	for pitch in _buttons:
-		var row := floori(float(pitch) / 10.0) - 1
-		var column := pitch % 10 - 1
+		var row: int = floori(float(pitch) / 10.0) - 1
+		var column: int = int(pitch) % 10 - 1
 		var cell := Vector2i(column, row)
 		var velocity := _helper.velocity_for_cell(cell, _water_level)
 		var color: Color = LAUNCHPAD_PALETTE.get(velocity, Color.MAGENTA)

@@ -80,13 +80,13 @@ func region_for_cell(cell: Vector2i) -> StringName:
 	match cell.x:
 		0, 7:
 			return &"c4"
-		1, 6:
+		2, 5:
 			return &"c5"
-		2:
+		1:
 			return &"temperature"
 		3, 4:
 			return &"water"
-		5:
+		6:
 			return &"humidity"
 		_:
 			return &""
@@ -104,9 +104,9 @@ func velocity_for_cell(cell: Vector2i, water_level_override: float = -1.0) -> in
 	match cell.x:
 		0, 7:
 			return 48
-		1, 6:
+		2, 5:
 			return 60
-		2:
+		1:
 			return TEMPERATURE_ROW_COLORS[cell.y]
 		3, 4:
 			var water_level := 0.5
@@ -115,7 +115,7 @@ func velocity_for_cell(cell: Vector2i, water_level_override: float = -1.0) -> in
 			if water_level_override >= 0.0:
 				water_level = water_level_override
 			return water_velocity(cell.y, water_level)
-		5:
+		6:
 			return HUMIDITY_ROW_COLORS[cell.y]
 		_:
 			return 0

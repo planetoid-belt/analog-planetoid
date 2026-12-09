@@ -276,6 +276,7 @@ mapping_path = "res://midi_input/mappings/launchpad - vertical.json"
 normalized_pitch_low = 60
 normalized_pitch_high = 84
 emit_raw = true
+print_midi = true
 input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 output_channel = 1
