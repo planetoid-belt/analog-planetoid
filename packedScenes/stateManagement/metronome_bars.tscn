@@ -102,7 +102,7 @@ color = Color(1.2431073, 0.4276436, 0, 0.8117647)
 script = ExtResource("2_instbar")
 grow_width = 48.0
 
-[node name="ColorRect5" type="ColorRect" parent="PanelContainer/VBoxContainer" unique_id=1298881524]
+[node name="Sax" type="ColorRect" parent="PanelContainer/VBoxContainer" unique_id=1298881524]
 custom_minimum_size = Vector2(8, 0)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -112,7 +112,7 @@ color = Color(0.5803922, 0.14509805, 0.8784314, 0.78431374)
 script = ExtResource("2_instbar")
 grow_width = 48.0
 
-[node name="ColorRect6" type="ColorRect" parent="PanelContainer/VBoxContainer" unique_id=164962037]
+[node name="Guitar" type="ColorRect" parent="PanelContainer/VBoxContainer" unique_id=164962037]
 custom_minimum_size = Vector2(8, 0)
 layout_mode = 2
 size_flags_horizontal = 0

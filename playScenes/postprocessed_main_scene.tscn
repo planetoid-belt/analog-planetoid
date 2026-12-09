@@ -9,7 +9,6 @@
 [ext_resource type="PackedScene" uid="uid://d5o208r0b6rc" path="res://packedScenes/stateManagement/finished.tscn" id="6_xbnvg"]
 [ext_resource type="PackedScene" uid="uid://dqhjwxtgvhkup" path="res://packedScenes/stateManagement/galaxy.tscn" id="7_br25h"]
 [ext_resource type="PackedScene" uid="uid://byhvldnhjj6jc" path="res://packedScenes/stateManagement/prepare.tscn" id="8_1orob"]
-[ext_resource type="Script" uid="uid://cvoovowiihhd" path="res://src/utility/tween.gd" id="10_n6u3m"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kmyit"]
 shader = ExtResource("2_flsql")
@@ -98,17 +97,13 @@ size_flags_vertical = 4
 [node name="AttractScreen" parent="CanvasLayer/UI" unique_id=2121993815 instance=ExtResource("5_qr8yt")]
 layout_mode = 1
 
-[node name="Label" parent="CanvasLayer/UI/AttractScreen" index="0" unique_id=400689629]
-duration = 1.0
-delay = 2.0
-
 [node name="TerrainPass" parent="CanvasLayer/UI" unique_id=1984713265 instance=ExtResource("3_n6u3m")]
 layout_mode = 1
 
 [node name="MetronomeBars" parent="CanvasLayer/UI/TerrainPass/Create" parent_id_path=PackedInt32Array(1984713265, 2121993815) index="1" unique_id=1485153260]
 sound_enabled = false
 sound_channel = 8
-sound_note_duration = 0.060000000000000005
+sound_note_duration = 0.06
 sound_volume_db = 0.0
 
 [node name="Finished" parent="CanvasLayer/UI" unique_id=1929778604 instance=ExtResource("6_xbnvg")]
@@ -124,17 +119,10 @@ layout_mode = 1
 script = ExtResource("4_flsql")
 show_in = 1
 
-[node name="Label" parent="CanvasLayer/UI/Prepare" index="0" unique_id=400689629]
-offset_transform_enabled = true
-script = ExtResource("10_n6u3m")
-duration = 1.0
-delay = 0.0
-ease_type = 1
-
-[node name="MetronomeBars" parent="CanvasLayer/UI/Prepare" index="1" unique_id=1485153260]
+[node name="MetronomeBars" parent="CanvasLayer/UI/Prepare" index="0" unique_id=1485153260]
 sound_enabled = false
 sound_channel = 8
-sound_note_duration = 0.060000000000000005
+sound_note_duration = 0.06
 sound_volume_db = 0.0
 
 [node name="VBoxContainer" parent="CanvasLayer/UI/Prepare/MetronomeBars/PanelContainer" parent_id_path=PackedInt32Array(2040321202, 1485153260, 1485153261) index="2" unique_id=1029361024]
@@ -144,14 +132,22 @@ visible = false
 [connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/AlesisMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/WorldEnvironment" method="_on_midi_event"]
 [connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/AlesisMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Alesis" method="_on_raw_midi_event"]
 [connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/AlesisMidiController" to="CanvasLayer/UI/TerrainPass/Create/MetronomeBars/PanelContainer/VBoxContainer/Alesis" method="_on_raw_midi_event"]
+[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/LaunchPadMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/WorldEnvironment" method="_on_midi_event"]
+[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/LaunchPadMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Launchpad" method="_on_raw_midi_event"]
 [connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/LaunchPadMidiController" to="CanvasLayer/UI/TerrainPass/Create/MetronomeBars/PanelContainer/VBoxContainer/LaunchPad" method="_on_raw_midi_event"]
 [connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GOKEYSMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/ClimateController" method="_on_normalized_midi_note_water"]
 [connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GOKEYSMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/PlantController" method="_on_normalized_midi_note"]
+[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GOKEYSMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/WorldEnvironment" method="_on_midi_event"]
+[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GOKEYSMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/GoKeys" method="_on_raw_midi_event"]
 [connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GOKEYSMidiController" to="CanvasLayer/UI/TerrainPass/Create/MetronomeBars/PanelContainer/VBoxContainer/GoKeys" method="_on_gokeys_midi_controller_raw_midi_event"]
 [connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/SaxophoneMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/ClimateController" method="_on_normalized_midi_note_humidity"]
 [connection signal="normalized_note_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/SaxophoneMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid/PlantController" method="_on_normalized_midi_note"]
-[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/SaxophoneMidiController" to="CanvasLayer/UI/TerrainPass/Create/MetronomeBars/PanelContainer/VBoxContainer/ColorRect5" method="_on_saxophone_midi_controller_raw_midi_event"]
-[connection signal="mapped_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GamepadController" to="CanvasLayer/UI/TerrainPass/Create/MetronomeBars/PanelContainer/VBoxContainer/ColorRect6" method="_on_gamepad_controller_mapped_midi_event"]
+[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/SaxophoneMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/WorldEnvironment" method="_on_midi_event"]
+[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/SaxophoneMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Saxophone" method="_on_raw_midi_event"]
+[connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/SaxophoneMidiController" to="CanvasLayer/UI/TerrainPass/Create/MetronomeBars/PanelContainer/VBoxContainer/Sax" method="_on_raw_midi_event"]
+[connection signal="mapped_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GamepadController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/WorldEnvironment" method="_on_midi_event"]
+[connection signal="mapped_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GamepadController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Guitar" method="_on_raw_midi_event"]
+[connection signal="mapped_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/GamepadController" to="CanvasLayer/UI/TerrainPass/Create/MetronomeBars/PanelContainer/VBoxContainer/Guitar" method="_on_raw_midi_event"]
 
 [editable path="CanvasLayer/SubViewportContainer/SubViewport/Main"]
 [editable path="CanvasLayer/SubViewportContainer/SubViewport/Main/planetoid"]
@@ -161,3 +157,4 @@ visible = false
 [editable path="CanvasLayer/UI/TerrainPass/Create/MetronomeBars"]
 [editable path="CanvasLayer/UI/Prepare"]
 [editable path="CanvasLayer/UI/Prepare/MetronomeBars"]
+[editable path="CanvasLayer/UI/Prepare/Headliner"]

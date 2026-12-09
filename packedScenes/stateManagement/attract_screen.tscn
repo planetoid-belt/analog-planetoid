@@ -59,7 +59,7 @@ text = "Mini keyboard
 label_settings = SubResource("LabelSettings_c7idj")
 horizontal_alignment = 1
 
-[node name="MARGIN" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=2042088749]
+[node name="----" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=2042088749]
 layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_right = 16
@@ -83,7 +83,7 @@ text = "Big Keyboard
 label_settings = SubResource("LabelSettings_c7idj")
 horizontal_alignment = 1
 
-[node name="MARGIN2" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=101933530]
+[node name="-----" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=101933530]
 layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_right = 16
@@ -107,7 +107,7 @@ text = "Launchpad
 label_settings = SubResource("LabelSettings_c7idj")
 horizontal_alignment = 1
 
-[node name="MARGIN3" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=1142617105]
+[node name="------" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=1142617105]
 layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_right = 16
@@ -131,7 +131,7 @@ text = "Saxophone
 label_settings = SubResource("LabelSettings_c7idj")
 horizontal_alignment = 1
 
-[node name="MARGIN4" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=1861866676]
+[node name="-------" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=1861866676]
 layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_right = 16
