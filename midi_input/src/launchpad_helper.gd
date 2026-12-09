@@ -11,8 +11,18 @@ signal pad_event(
 )
 
 var _controller: MidiController
+@export var climate_controller: ClimateController
+
+const TEMPERATURE_ROW_COLORS: PackedInt32Array = [69, 45, 90, 73, 13, 9, 106, 72]
+const WATER_ROW_COLORS: PackedInt32Array = [49, 69, 67, 45, 79, 41, 40, 3]
+const HUMIDITY_ROW_COLORS: PackedInt32Array = [9, 126, 109, 8, 73, 86, 88, 87]
+
+signal water_level_pad_event(pitch: float, velocity: int, note_down: bool, note_id: StringName)
+signal humidity_pad_event(pitch: float, velocity: int, note_down: bool, note_id: StringName)
+signal temperature_pad_event(pitch: float, velocity: int, note_down: bool, note_id: StringName)
 
 func _ready() -> void:
+	# This guy MUST be under a midi controller
 	_controller = get_parent() as MidiController
 
 	if _controller == null:
@@ -44,6 +54,16 @@ func _on_raw_midi_event(event: InputEventMIDI) -> void:
 
 	pad_event.emit(region, event.pitch, cell.x, pressed, event.velocity, note_id)
 
+	var normalized_pitch := float(cell.y) / 7.0
+
+	match cell.x:
+		2:
+			temperature_pad_event.emit(normalized_pitch, event.velocity, pressed, note_id)
+		3, 4:
+			water_level_pad_event.emit(normalized_pitch, event.velocity, pressed, note_id)
+		5:
+			humidity_pad_event.emit(normalized_pitch, event.velocity, pressed, note_id)
+
 
 func pad_cell_from_pitch(pitch: int) -> Vector2i:
 	var row_from_bottom := floori(float(pitch) / 10.0) - 1
@@ -57,22 +77,48 @@ func pad_cell_from_pitch(pitch: int) -> Vector2i:
 
 
 func region_for_cell(cell: Vector2i) -> StringName:
-	if cell.y <= 1:
-		return &"melody"
-
 	match cell.x:
-		0, 1:
-			return &"water"
-		2, 3:
-			return &"humidity"
-		4, 5:
+		0, 7:
+			return &"c4"
+		1, 6:
+			return &"c5"
+		2:
 			return &"temperature"
-		6, 7:
-			return &"reserved"
+		3, 4:
+			return &"water"
+		5:
+			return &"humidity"
 		_:
 			return &""
 
+func water_velocity(row: int, water_level: float) -> int:
+	var lit_count := roundi(clampf(water_level, 0.0, 1.0) * 8.0)
+	if row >= lit_count:
+		return 0
 
+	var color_index := row + WATER_ROW_COLORS.size() - lit_count
+	return WATER_ROW_COLORS[color_index]
+
+
+func velocity_for_cell(cell: Vector2i, water_level_override: float = -1.0) -> int:
+	match cell.x:
+		0, 7:
+			return 48
+		1, 6:
+			return 60
+		2:
+			return TEMPERATURE_ROW_COLORS[cell.y]
+		3, 4:
+			var water_level := 0.5
+			if is_instance_valid(climate_controller):
+				water_level = climate_controller.water_level
+			if water_level_override >= 0.0:
+				water_level = water_level_override
+			return water_velocity(cell.y, water_level)
+		5:
+			return HUMIDITY_ROW_COLORS[cell.y]
+		_:
+			return 0
 func _exit_tree() -> void:
 	if (
 		is_instance_valid(_controller)

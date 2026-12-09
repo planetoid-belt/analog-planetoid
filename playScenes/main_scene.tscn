@@ -272,7 +272,7 @@ preset_number = 98
 [node name="LaunchPadMidiController" parent="MidiInputHub" unique_id=328820422 instance=ExtResource("17_c64rd")]
 editor_description = "MIDI controller controls sound mapping for a singular physical controller"
 midi_input_name = "Launchpad MK2 4"
-mapping_path = "res://midi_input/mappings/launchpad-bottom-cmajor.json"
+mapping_path = "res://midi_input/mappings/launchpad - vertical.json"
 normalized_pitch_low = 60
 normalized_pitch_high = 84
 emit_raw = true
@@ -282,12 +282,13 @@ output_channel = 1
 preset_number = 96
 bank_number = 8
 
+[node name="LaunchpadHelper" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=1194819606 node_paths=PackedStringArray("climate_controller")]
+script = ExtResource("14_rpfhv")
+climate_controller = NodePath("../../../planetoid/ClimateController")
+
 [node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=275844441]
 script = ExtResource("19_u5jxo")
 midi_controller_path = NodePath("..")
-
-[node name="LaunchpadHelper" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=1194819606]
-script = ExtResource("14_rpfhv")
 
 [node name="GOKEYSMidiController" parent="MidiInputHub" unique_id=91566219 instance=ExtResource("17_c64rd")]
 midi_input_name = "GO:KEYS"
@@ -323,6 +324,8 @@ midi_recorder = NodePath("../MidiRecorder")
 
 [connection signal="normalized_note_event" from="MidiInputHub/AlesisMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
 [connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
-[connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/ClimateController" method="_on_normalized_midi_note_water"]
+[connection signal="humidity_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="planetoid/ClimateController" method="_on_normalized_midi_note_humidity"]
+[connection signal="temperature_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="planetoid/ClimateController" method="_on_normalized_midi_note_temperature"]
+[connection signal="water_level_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="planetoid/ClimateController" method="_on_normalized_midi_note_water"]
 
 [editable path="planetoid"]

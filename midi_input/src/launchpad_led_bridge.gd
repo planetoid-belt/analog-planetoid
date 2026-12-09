@@ -29,22 +29,18 @@ var _retry_in := 0.0
 var _pending_lines: Array[PackedByteArray] = []
 var _was_connected := false
 
-const REGION_LED_VELOCITY := {
-	&"melody": {"idle": 21, "pressed": 13},
-	&"water": {"idle": 45, "pressed": 13},
-	&"humidity": {"idle": 53, "pressed": 13},
-	&"temperature": {"idle": 5, "pressed": 13},
-	&"reserved": {"idle": 0, "pressed": 13},
-}
+const PRESSED_WHITE_VELOCITY := 3
 
-# W W H H T T S S
-# W W H H T T S S
-# W W H H T T S S
-# W W H H T T S S
-# W W H H T T S S
-# W W H H T T S S
-# 1 2 3 4 5 6 7 8
-# 1 2 3 4 5 6 7 8
+var _pressed_pitches: Dictionary = {}
+var _last_water_lit_count := -1
+
+# C4 major [0] - bottom lowest color 48
+# C5 major [1] - 60
+# Temperature column [2] : Coldest blue 69, 38 to warmest red 72
+# Waterlevel column (spans two columns) [3:4]: Column "mirrors" the water level (e.g. water level of 0.5 bottom 4 pads are blue top 4 are off), lit pads have gradient of bottom deepest blue 45 to light shallowest blue 36
+# Humidity column [5] : Dryest yellow / brown / orange 126, to most humid green 25
+# C5 major [6] - 60
+# C4 major [7] - bottom lowest color 48
 
 var _helper: LaunchpadHelper
 
@@ -100,6 +96,7 @@ func _process(delta: float) -> void:
 			_was_connected = true
 			_queue_initial_layout()
 
+		_refresh_water_layout_if_needed()
 		_flush_pending_lines()
 
 func _start_python_bridge() -> void:
@@ -130,11 +127,16 @@ func _on_raw_midi_event(event: InputEventMIDI) -> void:
 	if not pressed and not released:
 		return
 
-	var velocity := _led_velocity_for_pitch(event.pitch, pressed)
-	if velocity == 0:
+	var cell := _helper.pad_cell_from_pitch(event.pitch)
+	if cell.x < 0:
 		return
 
-	# Keep the pad's base role color on both press and release for now.
+	if pressed:
+		_pressed_pitches[event.pitch] = true
+	else:
+		_pressed_pitches.erase(event.pitch)
+
+	var velocity := PRESSED_WHITE_VELOCITY if pressed else _helper.velocity_for_cell(cell)
 	_queue_json_line({
 		"pitch": event.pitch,
 		"velocity": velocity,
@@ -146,11 +148,41 @@ func _queue_initial_layout() -> void:
 		for column in range(1, 9):
 			var pitch := row * 10 + column
 			var velocity := _led_velocity_for_pitch(pitch)
-			if velocity > 0:
-				_queue_json_line({
-					"pitch": pitch,
-					"velocity": velocity,
-				})
+			_queue_json_line({
+				"pitch": pitch,
+				"velocity": velocity,
+			})
+	_last_water_lit_count = _current_water_lit_count()
+
+func _refresh_water_layout_if_needed() -> void:
+	var water_level := 0.5
+	if is_instance_valid(_helper.climate_controller):
+		water_level = _helper.climate_controller.water_level
+
+	var lit_count := roundi(clampf(water_level, 0.0, 1.0) * 8.0)
+	if lit_count == _last_water_lit_count:
+		return
+
+	_last_water_lit_count = lit_count
+
+	for row in range(8):
+		for column in range(3, 5):
+			var pitch := (row + 1) * 10 + column + 1
+			if _pressed_pitches.has(pitch):
+				continue
+
+			var cell := Vector2i(column, row)
+			_queue_json_line({
+				"pitch": pitch,
+				"velocity": _helper.velocity_for_cell(cell, water_level),
+			})
+
+
+func _current_water_lit_count() -> int:
+	var water_level := 0.5
+	if is_instance_valid(_helper.climate_controller):
+		water_level = _helper.climate_controller.water_level
+	return roundi(clampf(water_level, 0.0, 1.0) * 8.0)
 
 
 func _led_velocity_for_pitch(pitch: int, pressed: bool = false) -> int:
@@ -158,10 +190,7 @@ func _led_velocity_for_pitch(pitch: int, pressed: bool = false) -> int:
 	if cell.x < 0:
 		return 0
 
-	var region := _helper.region_for_cell(cell)
-	var colors: Dictionary = REGION_LED_VELOCITY.get(region, {})
-	var state := "pressed" if pressed else "idle"
-	return int(colors.get(state, 0))
+	return _helper.velocity_for_cell(cell)
 
 
 func _queue_json_line(message: Dictionary) -> void:

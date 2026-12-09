@@ -97,6 +97,7 @@ accept_midi_in_all_states = true
 soundfont = "res://assets/audio/Instruments_5.sf2"
 
 [node name="MidiController" parent="MidiInputHub" unique_id=148925327 instance=ExtResource("2_aant8")]
+emit_raw = true
 print_midi = true
 input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")

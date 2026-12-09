@@ -20,6 +20,7 @@ accept_midi_in_all_states = true
 soundfont = "res://assets/audio/Instruments_5.sf2"
 
 [node name="MidiController" parent="MidiInputHub" unique_id=212663071 instance=ExtResource("2_ge67c")]
+mapping_path = "res://midi_input/mappings/launchpad - vertical.json"
 emit_raw = true
 input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
