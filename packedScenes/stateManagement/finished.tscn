@@ -11,7 +11,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_thm4u")
-show_in = 5
+show_in = 3
 
 [node name="Headliner" parent="." unique_id=1295462492 instance=ExtResource("2_u5ygj")]
 layout_mode = 1

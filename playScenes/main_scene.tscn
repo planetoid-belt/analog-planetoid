@@ -93,13 +93,15 @@ environment = SubResource("Environment_5r5mg")
 script = ExtResource("2_5r5mg")
 num_stars_press = 3.0
 
-[node name="PlanetoidManager" type="Node3D" parent="." unique_id=199502825 node_paths=PackedStringArray("sun")]
+[node name="PlanetoidManager" type="Node3D" parent="." unique_id=199502825 node_paths=PackedStringArray("sun", "midi_recorder")]
 script = ExtResource("3_h8cbh")
 sun = NodePath("../Sun")
+midi_recorder = NodePath("../MidiInputHub/MidiRecorder")
 
-[node name="PlanetInput" type="Node3D" parent="PlanetoidManager" unique_id=478069707 node_paths=PackedStringArray("planetoid_manager")]
+[node name="PlanetInput" type="Node3D" parent="PlanetoidManager" unique_id=478069707 node_paths=PackedStringArray("planetoid_manager", "launchpad_helper")]
 script = ExtResource("4_xgc65")
 planetoid_manager = NodePath("..")
+launchpad_helper = NodePath("../../MidiInputHub/LaunchPadMidiController/LaunchpadHelper")
 
 [node name="Player" parent="." unique_id=1791074937 instance=ExtResource("1_jeyiy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114.37985, 1.9073486e-06, -55.79355)
@@ -145,6 +147,7 @@ editor_description = "MIDI controller controls sound mapping for a singular phys
 midi_input_name = "Launchpad MK2 4"
 normalized_pitch_low = 60
 normalized_pitch_high = 84
+emit_raw = true
 input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 output_channel = 1
@@ -157,6 +160,7 @@ script = ExtResource("14_rpfhv")
 [node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=275844441]
 script = ExtResource("19_u5jxo")
 python_executable = "/usr/bin/python3"
+python_args = []
 midi_controller_path = NodePath("..")
 
 [node name="GOKEYSMidiController" parent="MidiInputHub" unique_id=91566219 instance=ExtResource("17_c64rd")]
@@ -187,10 +191,15 @@ preset_number = 29
 script = ExtResource("20_rk7uc")
 midi_input_hub = NodePath("..")
 
-[node name="MidiFileInput" type="Node" parent="MidiInputHub" unique_id=1293962942 node_paths=PackedStringArray("midi_player", "midi_recorder")]
+[node name="MidiFileInput" type="Node" parent="MidiInputHub" unique_id=1293962942 node_paths=PackedStringArray("midi_player", "midi_recorder", "planetoid_manager")]
 script = ExtResource("21_7vp42")
 midi_player = NodePath("../MidiPlayer")
 midi_recorder = NodePath("../MidiRecorder")
+planetoid_manager = NodePath("../../PlanetoidManager")
 
 [connection signal="normalized_note_event" from="MidiInputHub/AlesisMidiController" to="PlanetoidManager/PlanetInput" method="sculpt_note"]
-[connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="PlanetoidManager/PlanetInput" method="water_note"]
+[connection signal="humidity_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="humidity_note"]
+[connection signal="temperature_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="temperature_note"]
+[connection signal="water_level_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="water_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/GOKEYSMidiController" to="PlanetoidManager/PlanetInput" method="plant_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/SaxophoneMidiController" to="PlanetoidManager/PlanetInput" method="plant_note"]

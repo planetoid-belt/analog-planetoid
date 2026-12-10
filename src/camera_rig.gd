@@ -50,6 +50,19 @@ func _ready() -> void:
 
 func _initialize_anchors() -> void:
 	refresh_planetoids()
+	var manager := get_parent().get_node_or_null(^"PlanetoidManager") as PlanetoidManager if get_parent() != null else null
+	if manager != null and manager.is_initial_loading:
+		if not manager.initial_load_finished.is_connected(_on_planetoid_manager_loaded):
+			manager.initial_load_finished.connect(_on_planetoid_manager_loaded)
+		if sync_state_on_ready and StateManager.state == StateManager.curr_state.Galaxy and is_instance_valid(galaxy_anchor):
+			transition_to_anchor(galaxy_anchor, true)
+		return
+	if sync_state_on_ready:
+		_apply_state(StateManager.state, true)
+
+
+func _on_planetoid_manager_loaded() -> void:
+	refresh_planetoids()
 	if sync_state_on_ready:
 		_apply_state(StateManager.state, true)
 
@@ -69,7 +82,7 @@ func _apply_state(target_state: StateManager.curr_state, instant: bool) -> void:
 			_transition_to_focus(&"IdleAnchor", instant, true)
 		StateManager.curr_state.Finished:
 			_transition_to_focus(&"IdleAnchor", instant)
-		StateManager.curr_state.TerrainPass, StateManager.curr_state.ClimatePass, StateManager.curr_state.ShrubberyPass:
+		StateManager.curr_state.Terraforming:
 			_transition_to_focus(&"PassAnchor", instant)
 
 ## Flies to the planet PlanetoidManager wants shown (next planet in Prepare), else the old index.

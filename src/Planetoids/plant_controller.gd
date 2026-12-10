@@ -53,6 +53,10 @@ var _tick_timer := 0.0
 #region Lifecycle & Input
 ## Grows every held grove, once per spread_interval.
 func _process(delta: float) -> void:
+	if StateManager.state != StateManager.curr_state.Terraforming:
+		_groves.clear()
+		_tick_timer = 0.0
+		return
 	if _groves.is_empty():
 		_tick_timer = 0.0
 		return
@@ -146,7 +150,9 @@ func _slot_to_pitch(slot: int) -> float:
 
 ## MIDI hook
 func _on_normalized_midi_note(pitch: float, velocity: int, note_down: bool, note_id: StringName) -> void:
-	if note_down:
-		start_grove(String(note_id), pitch, float(velocity) / 127.0)
-	else:
+	if not note_down:
 		end_grove(String(note_id))
+		return
+	if StateManager.state != StateManager.curr_state.Terraforming:
+		return
+	start_grove(String(note_id), pitch, float(velocity) / 127.0)

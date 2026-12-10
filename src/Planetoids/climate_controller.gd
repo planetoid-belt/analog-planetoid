@@ -87,7 +87,7 @@ func _handle_midi_note(notes: Dictionary, pitch: float, velocity: int, note_down
 	if not note_down:
 		notes.erase(note_id)
 		return
-	if StateManager.state != StateManager.curr_state.ClimatePass:
+	if StateManager.state != StateManager.curr_state.Terraforming:
 		return
 
 	# Re-insert so the most recently pressed note sits at the end of the dictionary.
@@ -99,7 +99,7 @@ func _handle_midi_note(notes: Dictionary, pitch: float, velocity: int, note_down
 
 
 func _process_midi_notes(delta: float) -> void:
-	if StateManager.state != StateManager.curr_state.ClimatePass:
+	if StateManager.state != StateManager.curr_state.Terraforming:
 		_clear_active_notes()
 		_tick_timer = 0.0
 		return
