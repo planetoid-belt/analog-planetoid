@@ -13,9 +13,9 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kmyit"]
 shader = ExtResource("2_flsql")
-shader_parameter/space_color = Color(0.001, 0.0005, 0.01, 1)
-shader_parameter/space_blue = Color(0.004, 0.002, 0.025, 1)
-shader_parameter/stars_per = 0.0
+shader_parameter/space_color = Color(1.2874976e-06, 0.013059918, 0.19651785, 1)
+shader_parameter/space_blue = Color(0.023279682, 0.023287185, 0.10492138, 1)
+shader_parameter/stars_per = 0.0310000014725
 shader_parameter/star_brightness = 24.0
 shader_parameter/twinkle_speed = 3.0
 shader_parameter/star_movement = 0.0

@@ -131,10 +131,12 @@ bottom_radius = 0.29003906
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_copbb"]
 diffuse_mode = 3
 specular_mode = 2
-albedo_color = Color(0.19680895, 0.6283413, 0.8244924, 1)
-metallic = 0.19
-metallic_specular = 0.68
-roughness = 0.71
+albedo_color = Color(0.13333818, 0.54534507, 0.66241604, 1)
+metallic_specular = 0.26
+roughness = 0.56
+emission_enabled = true
+emission = Color(0.3137255, 0.2784314, 1, 1)
+emission_energy_multiplier = 1.17
 
 [node name="planetoid" type="Node3D" unique_id=1527083041 node_paths=PackedStringArray("anchor_node", "terrain_manager", "animation_player", "water_manager", "biome_manager")]
 editor_description = "The Planet holds a ChunkManager which manages chunks of meshes, which are based on the hexasphere. You can interact with each chunk on some base level via the editor. "
@@ -186,6 +188,7 @@ script = ExtResource("3_iqx3a")
 quadsphere = SubResource("ArrayMesh_nla5k")
 heightmap_resolution = 128
 chunking_factor = 2
+biome_material = ExtResource("2_errtf")
 test_terrain_frequency = 4.0
 test_terrain_contrast = 2.0
 test_terrain_octaves = 5
@@ -204,11 +207,11 @@ water_material = SubResource("StandardMaterial3D_copbb")
 script = ExtResource("8_ghgkn")
 biome_resolution = 48
 seabed_color = Color(0.6028208, 0.41589117, 0.5327288, 1)
-beach_color = Color(0.85882354, 0.8, 0.37254903, 1)
-grassland_color = Color(0.734, 1.69, 0.357, 1)
-forest_color = Color(0.18039216, 0.44705883, 0.26666668, 1)
-desert_color = Color(0.87058824, 0.654902, 0, 1)
-rock_color = Color(0.49803922, 0.3372549, 0.21960784, 1)
+beach_color = Color(0.777709, 0.721409, 0.2959534, 1)
+grassland_color = Color(0.7334338, 0.8100076, 0.377327, 1)
+forest_color = Color(0.46951938, 0.7143691, 0.24473593, 1)
+desert_color = Color(0.83550274, 0.68760014, 0.2598273, 1)
+rock_color = Color(0.6056952, 0.4783792, 0.4864009, 1)
 snow_color = Color(0.6862745, 0.7921569, 0.8039216, 1)
 
 [node name="PlantManager" type="Node3D" parent="." unique_id=787465511 node_paths=PackedStringArray("planetoid")]
