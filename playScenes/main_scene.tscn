@@ -269,7 +269,6 @@ midi_input_name = "VMini"
 mapping_path = "res://midi_input/mappings/alesis-full-octave-up.json"
 normalized_pitch_low = 60
 normalized_pitch_high = 84
-print_midi = true
 input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 preset_number = 10
@@ -279,7 +278,6 @@ editor_description = "MIDI controller controls sound mapping for a singular phys
 midi_input_name = "Launchpad MK2 4"
 normalized_pitch_low = 60
 normalized_pitch_high = 84
-emit_raw = true
 input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 output_channel = 1
@@ -293,7 +291,6 @@ climate_controller = NodePath("../../../PlanetoidManager/planetoid/ClimateContro
 [node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=275844441]
 script = ExtResource("19_u5jxo")
 python_executable = "/usr/bin/python3"
-python_args = []
 midi_controller_path = NodePath("..")
 
 [node name="GOKEYSMidiController" parent="MidiInputHub" unique_id=91566219 instance=ExtResource("17_c64rd")]
