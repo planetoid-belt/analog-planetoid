@@ -7,10 +7,10 @@ extends Node3D
 ## than the outermost existing planet.
 ##
 ## Flow (driven by StateManager):[br]
-## - entering a pass/Create state: the prepared planet becomes [member active_planetoid]
+## - entering Terraforming: the prepared planet becomes [member active_planetoid]
 ##   (the only editable one) and the next planet is prepared[br]
-## - leaving Create to Finished/Galaxy: the active planet is finished, [member active_planetoid] = null[br]
-## - cancel (Create -> Attract): the active planet is reset and becomes the next prepared one
+## - leaving Terraforming to Finished/Galaxy: the active planet is finished, [member active_planetoid] = null[br]
+## - cancel (Terraforming -> Attract): the active planet is reset and becomes the next prepared one
 
 signal planetoid_spawned(planetoid: Planetoid) ## A new planetoid was created and placed on its orbit.
 signal active_planetoid_changed(planetoid: Planetoid) ## The editable planet changed (null = none).
@@ -34,7 +34,7 @@ const ORBIT_SCRIPT := preload("res://src/orbit.gd")
 
 
 #region State
-## The only planet that may be edited right now (null outside Create).
+## The only planet that may be edited right now (null outside Terraforming).
 var active_planetoid: Planetoid = null
 ## Planets spawned and waiting for a player (first = next one to be used).
 var _prepared: Array[Planetoid] = []
@@ -57,12 +57,9 @@ func _spawn_prepared() -> void:
 
 
 func _on_state_changed(new_state: StateManager.curr_state) -> void:
-	# While the passes exist, all 3 count as one Create.
-	# After the StateManager refactor, replace with:
-	#   var creating := new_state == StateManager.curr_state.Create
-	var creating := StateManager.is_pass_state(new_state) # the 3 passes count as one Create
+	var creating := StateManager.is_pass_state(new_state)
 	if creating == _in_create:
-		return # e.g. TerrainPass -> ClimatePass: same planet, nothing to do
+		return
 	_in_create = creating
 	if creating:
 		_start_create()

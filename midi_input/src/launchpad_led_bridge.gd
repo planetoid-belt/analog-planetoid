@@ -178,7 +178,14 @@ func _start_python_bridge() -> void:
 
 	var listen_port := _server.get_local_port()
 	var launch_executable := python_executable
-	var args: PackedStringArray = python_args.duplicate()
+	var exe_name := launch_executable.get_file().to_lower()
+	var is_py_launcher := (exe_name == "py" or exe_name == "py.exe")
+	var args := PackedStringArray()
+	for arg in python_args:
+		# -3.x is a Windows py.exe launcher flag and causes python3 to exit with error 2.
+		if not is_py_launcher and arg.begins_with("-3."):
+			continue
+		args.append(arg)
 	args.append(script_path)
 	args.append_array([
 		"--port", midi_output_port_name,

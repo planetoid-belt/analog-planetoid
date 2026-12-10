@@ -62,6 +62,15 @@ environment = SubResource("Environment_xbnvg")
 num_stars_press = 0.005
 fade_out_duration = 60.0
 
+[node name="AlesisMidiController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="1" unique_id=212663071]
+emit_raw = true
+
+[node name="GOKEYSMidiController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="3" unique_id=91566219]
+emit_raw = true
+
+[node name="SaxophoneMidiController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="4" unique_id=1994296875]
+emit_raw = true
+
 [node name="PostProccesingShader" type="ColorRect" parent="CanvasLayer" unique_id=599180499]
 material = ExtResource("2_klokg")
 anchors_preset = 15
@@ -99,7 +108,7 @@ layout_mode = 1
 [node name="Galaxy" parent="CanvasLayer/UI" unique_id=1604133097 instance=ExtResource("7_br25h")]
 layout_mode = 1
 script = ExtResource("4_flsql")
-show_in = 6
+show_in = 4
 
 [node name="Prepare" parent="CanvasLayer/UI" unique_id=2040321202 instance=ExtResource("8_1orob")]
 layout_mode = 1

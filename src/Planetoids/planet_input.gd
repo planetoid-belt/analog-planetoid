@@ -36,6 +36,8 @@ const NUM_SLOTS := 6 ## keys per keyboard instrument (sculpt_1..6, plant_1..6)
 func _ready() -> void:
 	if planetoid_manager != null:
 		planetoid_manager.active_planetoid_changed.connect(_on_active_planetoid_changed)
+	if not StateManager.change_state.is_connected(_on_state_changed):
+		StateManager.change_state.connect(_on_state_changed)
 
 
 var _previous: Planetoid = null
@@ -46,9 +48,15 @@ func _on_active_planetoid_changed(planet: Planetoid) -> void:
 		_previous.stop_input()
 	_previous = planet
 
-	var climate := _climate()
-	if launchpad_helper != null and climate != null:
-		launchpad_helper.climate_controller = climate
+	if launchpad_helper != null:
+		launchpad_helper.climate_controller = _climate()
+
+
+func _on_state_changed(new_state: int) -> void:
+	if not StateManager.is_pass_state(new_state as StateManager.curr_state):
+		var active := get_active_planetoid()
+		if active != null:
+			active.stop_input()
 #endregion
 
 
@@ -58,6 +66,8 @@ func sculpt_note(pitch: float, velocity: int, note_down: bool, note_id: StringNa
 	if sculpt == null:
 		return
 	if note_down:
+		if StateManager.state != StateManager.curr_state.Terraforming:
+			return
 		sculpt.start_stroke(String(note_id), pitch, float(velocity) / 127.0)
 	else:
 		sculpt.end_stroke(String(note_id))
@@ -86,6 +96,8 @@ func plant_note(pitch: float, velocity: int, note_down: bool, note_id: StringNam
 	if plants == null:
 		return
 	if note_down:
+		if StateManager.state != StateManager.curr_state.Terraforming:
+			return
 		plants.start_grove(String(note_id), pitch, float(velocity) / 127.0)
 	else:
 		plants.end_grove(String(note_id))
@@ -118,6 +130,8 @@ func _key_to_note(event: InputEvent, action: String, id: String, pitch: float, n
 
 ## Held keys change water, humidity and temperature smoothly.
 func _process(delta: float) -> void:
+	if StateManager.state != StateManager.curr_state.Terraforming:
+		return
 	var climate := _climate()
 	if climate == null:
 		return
