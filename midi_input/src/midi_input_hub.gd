@@ -48,6 +48,7 @@ func _input(event: InputEvent) -> void:
 	if midi_input_event.message == 248:
 		return
 
+	print(midi_input_event)
 	midi_event.emit(midi_input_event)
 
 
