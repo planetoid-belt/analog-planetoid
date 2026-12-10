@@ -1,15 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://db6m8yshxeeed"]
 
 [ext_resource type="Shader" uid="uid://dsm0dovkk1tw" path="res://assets/shaders/atmosphere.gdshader" id="1_2ph4s"]
+[ext_resource type="Texture2D" uid="uid://bx5ho1hh7q873" path="res://assets/2d/temperature.png" id="2_fub2v"]
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_2ph4s")
-shader_parameter/atmosphere_color = Color(0.2, 0.6, 1, 1)
-shader_parameter/rim_color = Color(1.3538734, 0.46821943, 0.7119229, 1)
-shader_parameter/thickness = 0.1999999955296
-shader_parameter/falloff = 1.10000001639132
-shader_parameter/max_alpha = 1.0
-shader_parameter/rim_intensity = 0.01999999955296
-shader_parameter/rim_falloff = 2.80000003427276
+shader_parameter/density_falloff = 1.0
+shader_parameter/atmosphere_color = Color(0, 0.5, 1, 1)
+shader_parameter/use_temperature = true
+shader_parameter/temperature = 0.499999988824
+shader_parameter/temperature_texture = ExtResource("2_fub2v")
+shader_parameter/base_radius = 4.0
+shader_parameter/planetoid_radius = 2.165
 shader_parameter/shell_offset = 0.0
+shader_parameter/sun_position = Vector3(100, 0, -90)
+shader_parameter/num_scatter_points = 10
+shader_parameter/num_optical_depth_points = 10

@@ -120,8 +120,8 @@ _data = {
 
 [sub_resource type="SphereMesh" id="SphereMesh_m6kmv"]
 material = ExtResource("5_8ikds")
-radius = 3.0
-height = 6.0
+radius = 4.0
+height = 8.0
 rings = 24
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_sif7b"]
