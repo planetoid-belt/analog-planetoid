@@ -95,7 +95,7 @@ func _cancel_create() -> void:
 	var planet := active_planetoid
 	_set_active(null)
 	if planet != null:
-		# TODO: planet.reset()
+		planet.reset()
 		_prepared.push_front(planet)
 		print("PlanetoidManager: cancelled, ", planet.name, " will be reused")
 

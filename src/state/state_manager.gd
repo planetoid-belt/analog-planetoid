@@ -41,14 +41,14 @@ func go(next:curr_state) -> void:
 		push_warning("Not an allowed transition")
 		return
 	# DELETE LATER: snapshot initial planetoid defaults before leaving Galaxy for rehearsal reset.
-	if state == curr_state.Galaxy:
-		_cache_planetoids_initial_state()
+	#if state == curr_state.Galaxy:
+		#_cache_planetoids_initial_state()
 	print("State: ", curr_state.keys()[state], " -> ", curr_state.keys()[next])
 	state = next
 	change_state.emit(next) # signal
 	# DELETE LATER: temporary dress-rehearsal reset when returning to Galaxy view.
-	if next == curr_state.Galaxy:
-		_reset_planetoids_for_galaxy()
+	#if next == curr_state.Galaxy:
+		#_reset_planetoids_for_galaxy()
 
 
 # Listen to keyboard and call go()

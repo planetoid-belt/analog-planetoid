@@ -65,9 +65,9 @@ func _apply_state(target_state: StateManager.curr_state, instant: bool) -> void:
 			if not is_instance_valid(galaxy_anchor):
 				refresh_planetoids()
 			transition_to_anchor(galaxy_anchor, instant)
-		StateManager.curr_state.Prepare:
+		StateManager.curr_state.Prepare, StateManager.curr_state.Attract:
 			_transition_to_focus(&"IdleAnchor", instant, true)
-		StateManager.curr_state.Attract, StateManager.curr_state.Finished:
+		StateManager.curr_state.Finished:
 			_transition_to_focus(&"IdleAnchor", instant)
 		StateManager.curr_state.TerrainPass, StateManager.curr_state.ClimatePass, StateManager.curr_state.ShrubberyPass:
 			_transition_to_focus(&"PassAnchor", instant)
