@@ -151,9 +151,8 @@ output_channel = 1
 preset_number = 116
 bank_number = 8
 
-[node name="LaunchpadHelper" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=1194819606 node_paths=PackedStringArray("climate_controller")]
+[node name="LaunchpadHelper" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=1194819606]
 script = ExtResource("14_rpfhv")
-climate_controller = NodePath("")
 
 [node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=275844441]
 script = ExtResource("19_u5jxo")
@@ -194,4 +193,10 @@ midi_player = NodePath("../MidiPlayer")
 midi_recorder = NodePath("../MidiRecorder")
 
 [connection signal="normalized_note_event" from="MidiInputHub/AlesisMidiController" to="PlanetoidManager/PlanetInput" method="sculpt_note"]
-[connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="PlanetoidManager/PlanetInput" method="water_note"]
+[connection signal="humidity_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="humidity_note"]
+[connection signal="temperature_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="temperature_note"]
+[connection signal="water_level_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="water_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/GOKEYSMidiController" to="PlanetoidManager/PlanetInput" method="water_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/GOKEYSMidiController" to="PlanetoidManager/PlanetInput" method="plant_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/SaxophoneMidiController" to="PlanetoidManager/PlanetInput" method="humidity_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/SaxophoneMidiController" to="PlanetoidManager/PlanetInput" method="plant_note"]

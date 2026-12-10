@@ -25,6 +25,10 @@ const NUM_SLOTS := 6 ## keys per keyboard instrument (sculpt_1..6, plant_1..6)
 @export var key_change_speed := 0.3
 ## debug_refresh_biomes also saves the biome map to user://biomes.png.
 @export var save_debug_png := true
+
+@export_group("Launchpad")
+## LaunchpadHelper whose LEDs show the water level; kept pointing at the active planet's ClimateController.
+@export var launchpad_helper: LaunchpadHelper
 #endregion
 
 
@@ -41,6 +45,10 @@ func _on_active_planetoid_changed(planet: Planetoid) -> void:
 	if _previous != null and is_instance_valid(_previous):
 		_previous.stop_input()
 	_previous = planet
+
+	var climate := _climate()
+	if launchpad_helper != null and climate != null:
+		launchpad_helper.climate_controller = climate
 #endregion
 
 
