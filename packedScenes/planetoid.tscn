@@ -142,6 +142,7 @@ height = 0.1
 rings = 3
 
 [sub_resource type="MultiMesh" id="MultiMesh_uuhnm"]
+resource_local_to_scene = true
 transform_format = 1
 use_colors = true
 instance_count = 200
