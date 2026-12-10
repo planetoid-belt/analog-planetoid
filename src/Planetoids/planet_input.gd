@@ -146,7 +146,3 @@ func _plants() -> PlantController:
 	var p := get_active_planetoid()
 	return p.get_node_or_null("PlantController") as PlantController if p != null else null
 #endregion
-
-
-func _on_launch_pad_midi_controller_normalized_note_event(pitch: float, velocity: int, note_down: bool, note_id: StringName) -> void:
-	pass # Replace with function body.
