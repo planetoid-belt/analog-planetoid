@@ -1,12 +1,12 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://c2jos38ucjkla"]
 
-[ext_resource type="Texture2D" uid="uid://q1vp3rpewkg" path="res://assets/2d/colorPalettes/multicolor_palette_b.png" id="1_e16dc"]
 [ext_resource type="Shader" uid="uid://dv4molb33632w" path="res://assets/shaders/postProc.gdshader" id="1_r6plr"]
+[ext_resource type="Texture2D" uid="uid://d1r70ybd16r6l" path="res://assets/2d/colorPalettes/ultra_funk_expanded.png" id="2_r6plr"]
 
 [resource]
 shader = ExtResource("1_r6plr")
-shader_parameter/pixelSize = 2
+shader_parameter/pixelSize = 1
 shader_parameter/usePalette = true
-shader_parameter/palette = ExtResource("1_e16dc")
-shader_parameter/paletteWidth = 9
-shader_parameter/paletteHeight = 8
+shader_parameter/palette = ExtResource("2_r6plr")
+shader_parameter/paletteWidth = 18
+shader_parameter/paletteHeight = 13
