@@ -159,12 +159,7 @@ func _cache_initial_values() -> void:
 
 ## Clears everything players did: terrain, water, climate, biomes, plants and held notes.
 func reset() -> void:
-	var sculpt := get_node_or_null("SculptController") as SculptController
-	if sculpt != null:
-		sculpt._strokes.clear()
-	var plant_controller := get_node_or_null("PlantController") as PlantController
-	if plant_controller != null:
-		plant_controller._groves.clear()
+	stop_input()
 	var plant_manager := get_node_or_null("PlantManager") as PlantManager
 	if plant_manager != null:
 		plant_manager.clear()
@@ -178,7 +173,6 @@ func reset() -> void:
 
 	var climate := get_node_or_null("ClimateController") as ClimateController
 	if climate != null:
-		climate._clear_active_notes()
 		climate._biomes_dirty = false
 		climate.sync_from_planetoid()
 
@@ -189,6 +183,19 @@ func reset() -> void:
 		terrain_manager.rebuild_chunks() # new chunks = flat planet, no biome colours
 	maps.clear()
 	_register_child_maps()
+
+
+## Stops all held notes (strokes, groves, climate notes) without changing the planet.
+func stop_input() -> void:
+	var sculpt := get_node_or_null("SculptController") as SculptController
+	if sculpt != null:
+		sculpt._strokes.clear()
+	var plant_controller := get_node_or_null("PlantController") as PlantController
+	if plant_controller != null:
+		plant_controller._groves.clear()
+	var climate := get_node_or_null("ClimateController") as ClimateController
+	if climate != null:
+		climate._clear_active_notes()
 #endregion
 
 

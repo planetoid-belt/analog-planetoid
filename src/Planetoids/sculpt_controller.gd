@@ -46,16 +46,6 @@ var _tick_timer := 0.0
 
 
 #region Lifecycle & Input
-## Keyboard adapter: Q W E R T Y (actions sculpt_1..6) act as a 6-note instrument.
-## Q = biggest dig ... Y = biggest raise.
-func _unhandled_input(event: InputEvent) -> void:
-	for i in range(1, NUM_SLOTS + 1):
-		var action := "sculpt_%d" % i
-		if event.is_action_pressed(action):
-			start_stroke("keys_%d" % i, _slot_to_pitch(i))
-		elif event.is_action_released(action):
-			end_stroke("keys_%d" % i)
-
 ## Grows every held stroke a little, once per growth_interval.
 func _process(delta: float) -> void:
 	if _strokes.is_empty():
