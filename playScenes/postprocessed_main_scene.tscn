@@ -72,6 +72,25 @@ emit_raw = true
 [node name="SaxophoneMidiController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="4" unique_id=1994296875]
 emit_raw = true
 
+[node name="AlesisMidiController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="1" unique_id=212663071]
+emit_raw = true
+print_midi = false
+
+[node name="LaunchPadMidiController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="2" unique_id=328820422]
+preset_number = 1
+bank_number = 0
+
+[node name="GOKEYSMidiController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="3" unique_id=91566219]
+emit_raw = true
+print_midi = true
+
+[node name="SaxophoneMidiController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="4" unique_id=1994296875]
+emit_raw = true
+print_midi = false
+
+[node name="GamepadController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="5" unique_id=1401552702]
+print_midi = true
+
 [node name="PostProccesingShader" type="ColorRect" parent="CanvasLayer" unique_id=599180499]
 material = ExtResource("2_klokg")
 anchors_preset = 15
