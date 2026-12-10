@@ -1,5 +1,6 @@
-# For UI screen, with configurable slide/fade transition on state changes.
+class_name StateScreen
 extends Control
+# For UI screen, with configurable slide/fade transition on state changes.
 
 signal screen_shown
 signal screen_hidden
