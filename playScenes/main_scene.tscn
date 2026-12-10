@@ -151,9 +151,8 @@ output_channel = 1
 preset_number = 116
 bank_number = 8
 
-[node name="LaunchpadHelper" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=1194819606 node_paths=PackedStringArray("climate_controller")]
+[node name="LaunchpadHelper" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=1194819606]
 script = ExtResource("14_rpfhv")
-climate_controller = NodePath("")
 
 [node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=275844441]
 script = ExtResource("19_u5jxo")
