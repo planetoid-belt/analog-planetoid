@@ -93,9 +93,10 @@ environment = SubResource("Environment_5r5mg")
 script = ExtResource("2_5r5mg")
 num_stars_press = 3.0
 
-[node name="PlanetoidManager" type="Node3D" parent="." unique_id=199502825 node_paths=PackedStringArray("sun")]
+[node name="PlanetoidManager" type="Node3D" parent="." unique_id=199502825 node_paths=PackedStringArray("sun", "midi_recorder")]
 script = ExtResource("3_h8cbh")
 sun = NodePath("../Sun")
+midi_recorder = NodePath("../MidiInputHub/MidiRecorder")
 
 [node name="PlanetInput" type="Node3D" parent="PlanetoidManager" unique_id=478069707 node_paths=PackedStringArray("planetoid_manager", "launchpad_helper")]
 script = ExtResource("4_xgc65")
@@ -190,10 +191,11 @@ preset_number = 29
 script = ExtResource("20_rk7uc")
 midi_input_hub = NodePath("..")
 
-[node name="MidiFileInput" type="Node" parent="MidiInputHub" unique_id=1293962942 node_paths=PackedStringArray("midi_player", "midi_recorder")]
+[node name="MidiFileInput" type="Node" parent="MidiInputHub" unique_id=1293962942 node_paths=PackedStringArray("midi_player", "midi_recorder", "planetoid_manager")]
 script = ExtResource("21_7vp42")
 midi_player = NodePath("../MidiPlayer")
 midi_recorder = NodePath("../MidiRecorder")
+planetoid_manager = NodePath("../../PlanetoidManager")
 
 [connection signal="normalized_note_event" from="MidiInputHub/AlesisMidiController" to="PlanetoidManager/PlanetInput" method="sculpt_note"]
 [connection signal="humidity_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="humidity_note"]

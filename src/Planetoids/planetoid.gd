@@ -37,6 +37,10 @@ extends Node3D
 ## Children own their maps; Planetoid collects them here so any system can look them up.
 var maps: Dictionary = {}
 
+## Persistence metadata populated when saved to or loaded from [PlanetStorage].
+var save_id := ""
+var saved_midi_paths: PackedStringArray = PackedStringArray()
+
 var _initial_water_fill := 0.35
 var _initial_temperature := 0.5
 var _initial_humidity := 0.5
@@ -160,6 +164,8 @@ func _cache_initial_values() -> void:
 ## Clears everything players did: terrain, water, climate, biomes, plants and held notes.
 func reset() -> void:
 	stop_input()
+	save_id = ""
+	saved_midi_paths = PackedStringArray()
 	var plant_manager := get_node_or_null("PlantManager") as PlantManager
 	if plant_manager != null:
 		plant_manager.clear()

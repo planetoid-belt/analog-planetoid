@@ -119,6 +119,108 @@ func clear() -> void:
 ## Number of placed plants of a category.
 func get_count(category: PlantType.Category) -> int:
 	return _placed_dirs[category].size()
+
+
+## Serializes all placed MultiMesh transforms and spacing metadata for saving.
+func export_saved_data() -> Dictionary:
+	var species_out: Dictionary = {}
+	for i in range(mini(species.size(), _instances.size())):
+		var count := _counts[i] if i < _counts.size() else 0
+		if count <= 0:
+			continue
+		var mm := _instances[i].multimesh
+		var transforms_out: Array = []
+		for j in range(count):
+			var xf := mm.get_instance_transform(j)
+			var b := xf.basis
+			var o := xf.origin
+			transforms_out.append([
+				b.x.x, b.x.y, b.x.z,
+				b.y.x, b.y.y, b.y.z,
+				b.z.x, b.z.y, b.z.z,
+				o.x, o.y, o.z,
+			])
+		species_out[species[i].display_name] = transforms_out
+
+	var categories_out: Array = []
+	for c in range(mini(PlantType.Category.size(), _placed_dirs.size())):
+		var dirs_out: Array = []
+		for dir_var in _placed_dirs[c]:
+			var d := dir_var as Vector3
+			dirs_out.append([d.x, d.y, d.z])
+		var spacings_out: Array = []
+		if c < _placed_spacing.size():
+			for sp in _placed_spacing[c]:
+				spacings_out.append(float(sp))
+		categories_out.append({
+			"dirs": dirs_out,
+			"spacings": spacings_out,
+		})
+
+	return {
+		"species": species_out,
+		"categories": categories_out,
+	}
+
+
+## Restores saved MultiMesh transforms and spacing metadata.
+func import_saved_data(data: Dictionary) -> void:
+	clear()
+	if data.is_empty():
+		return
+
+	var species_by_name: Dictionary = {}
+	for i in range(species.size()):
+		var name_key := species[i].display_name
+		if not species_by_name.has(name_key):
+			species_by_name[name_key] = i
+
+	var species_data: Variant = data.get("species", {})
+	if species_data is Dictionary:
+		for name_var in species_data.keys():
+			var name_key := String(name_var)
+			if not species_by_name.has(name_key):
+				push_warning("PlantManager: saved species '%s' not found, skipping." % name_key)
+				continue
+			var idx := int(species_by_name[name_key])
+			if idx < 0 or idx >= _instances.size():
+				continue
+			var raw_transforms: Variant = species_data[name_var]
+			if not (raw_transforms is Array):
+				continue
+			var mm := _instances[idx].multimesh
+			var count := 0
+			for item in raw_transforms:
+				if count >= max_per_species:
+					break
+				if not (item is Array) or item.size() < 12:
+					continue
+				var bx := Vector3(float(item[0]), float(item[1]), float(item[2]))
+				var by := Vector3(float(item[3]), float(item[4]), float(item[5]))
+				var bz := Vector3(float(item[6]), float(item[7]), float(item[8]))
+				var origin := Vector3(float(item[9]), float(item[10]), float(item[11]))
+				mm.set_instance_transform(count, Transform3D(Basis(bx, by, bz), origin))
+				count += 1
+			_counts[idx] = count
+			mm.visible_instance_count = count
+
+	var categories_data: Variant = data.get("categories", [])
+	if categories_data is Array:
+		var cat_limit := mini(categories_data.size(), mini(PlantType.Category.size(), _placed_dirs.size()))
+		for c in range(cat_limit):
+			var cat_entry: Variant = categories_data[c]
+			if not (cat_entry is Dictionary):
+				continue
+			var dirs: Variant = cat_entry.get("dirs", [])
+			var spacings: Variant = cat_entry.get("spacings", [])
+			if not (dirs is Array) or not (spacings is Array):
+				continue
+			var pair_count := mini(dirs.size(), spacings.size())
+			for k in range(pair_count):
+				var d_arr: Variant = dirs[k]
+				if d_arr is Array and d_arr.size() >= 3:
+					_placed_dirs[c].append(Vector3(float(d_arr[0]), float(d_arr[1]), float(d_arr[2])))
+					_placed_spacing[c].append(float(spacings[k]))
 #endregion
 
 

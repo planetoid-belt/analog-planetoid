@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://d5o208r0b6rc" path="res://packedScenes/stateManagement/finished.tscn" id="6_xbnvg"]
 [ext_resource type="PackedScene" uid="uid://dqhjwxtgvhkup" path="res://packedScenes/stateManagement/galaxy.tscn" id="7_br25h"]
 [ext_resource type="PackedScene" uid="uid://byhvldnhjj6jc" path="res://packedScenes/stateManagement/prepare.tscn" id="8_1orob"]
+[ext_resource type="PackedScene" path="res://packedScenes/stateManagement/loading_screen.tscn" id="9_loading"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kmyit"]
 shader = ExtResource("2_flsql")
@@ -123,6 +124,10 @@ sound_volume_db = 0.0
 
 [node name="VBoxContainer" parent="CanvasLayer/UI/Prepare/MetronomeBars/PanelContainer" parent_id_path=PackedInt32Array(2040321202, 1485153260, 1485153261) index="2" unique_id=1029361024]
 visible = false
+
+[node name="LoadingScreen" parent="CanvasLayer/UI" node_paths=PackedStringArray("planetoid_manager") instance=ExtResource("9_loading")]
+layout_mode = 1
+planetoid_manager = NodePath("../../SubViewportContainer/SubViewport/Main/PlanetoidManager")
 
 [connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/AlesisMidiController" to="CanvasLayer/SubViewportContainer/SubViewport/Main/WorldEnvironment" method="_on_midi_event"]
 [connection signal="raw_midi_event" from="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub/AlesisMidiController" to="CanvasLayer/UI/AttractScreen/VBoxContainer/HBoxContainer/Alesis" method="_on_raw_midi_event"]
