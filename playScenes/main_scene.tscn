@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://b4miw8ad6vnet" path="res://packedScenes/camera_rig.tscn" id="1_jeyiy"]
 [ext_resource type="Script" uid="uid://ct14aet3uhatx" path="res://src/star_gen.gd" id="2_5r5mg"]
+[ext_resource type="Script" uid="uid://dvvqf3esu8duu" path="res://src/Planetoids/planetoid_manager.gd" id="3_h8cbh"]
 [ext_resource type="PackedScene" uid="uid://cj6y8yx3di16d" path="res://packedScenes/planetoid.tscn" id="3_r3dwc"]
 [ext_resource type="Texture2D" uid="uid://dpg4ijiaes7lc" path="res://assets/2d/godot-prototype-texture/PNG/checker_512x512/checker_lime_512x512.png" id="4_s2qsk"]
 [ext_resource type="Texture2D" uid="uid://mdqxkhgrekgf" path="res://assets/2d/godot-prototype-texture/PNG/grid_512x512/grid_orange_512x512.png" id="5_gslpy"]
@@ -194,40 +195,44 @@ environment = SubResource("Environment_5r5mg")
 script = ExtResource("2_5r5mg")
 num_stars_press = 3.0
 
-[node name="planetoid" parent="." unique_id=1527083041 instance=ExtResource("3_r3dwc")]
+[node name="PlanetoidManager" type="Node3D" parent="." unique_id=199502825 node_paths=PackedStringArray("sun")]
+script = ExtResource("3_h8cbh")
+sun = NodePath("../Sun")
+
+[node name="planetoid" parent="PlanetoidManager" unique_id=1527083041 instance=ExtResource("3_r3dwc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, -99.234)
 quadsphere = SubResource("ArrayMesh_yy5hw")
 
-[node name="TerrainManager" parent="planetoid" index="4" unique_id=1964606288]
+[node name="TerrainManager" parent="PlanetoidManager/planetoid" index="4" unique_id=1964606288]
 quadsphere = SubResource("ArrayMesh_yy5hw")
 
-[node name="Orbit" type="Node" parent="planetoid" unique_id=1396600955 node_paths=PackedStringArray("center")]
+[node name="Orbit" type="Node" parent="PlanetoidManager/planetoid" unique_id=1396600955 node_paths=PackedStringArray("center")]
 script = ExtResource("6_vhtbi")
-center = NodePath("../../Sun")
+center = NodePath("../../../Sun")
 
-[node name="planetoid2" parent="." unique_id=1114550776 instance=ExtResource("3_r3dwc")]
+[node name="planetoid2" parent="PlanetoidManager" unique_id=1114550776 instance=ExtResource("3_r3dwc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150.084, 0, -125.114)
 quadsphere = SubResource("ArrayMesh_vhtbi")
 
-[node name="Orbit" type="Node" parent="planetoid2" unique_id=838265393 node_paths=PackedStringArray("center")]
+[node name="Orbit" type="Node" parent="PlanetoidManager/planetoid2" unique_id=838265393 node_paths=PackedStringArray("center")]
 script = ExtResource("6_vhtbi")
-center = NodePath("../../Sun")
+center = NodePath("../../../Sun")
 
-[node name="planetoid3" parent="." unique_id=1989721323 instance=ExtResource("3_r3dwc")]
+[node name="planetoid3" parent="PlanetoidManager" unique_id=1989721323 instance=ExtResource("3_r3dwc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180, 0, -72.41)
 quadsphere = SubResource("ArrayMesh_s2qsk")
 
-[node name="Orbit" type="Node" parent="planetoid3" unique_id=298267814 node_paths=PackedStringArray("center")]
+[node name="Orbit" type="Node" parent="PlanetoidManager/planetoid3" unique_id=298267814 node_paths=PackedStringArray("center")]
 script = ExtResource("6_vhtbi")
-center = NodePath("../../Sun")
+center = NodePath("../../../Sun")
 
-[node name="planetoid4" parent="." unique_id=1099334974 instance=ExtResource("3_r3dwc")]
+[node name="planetoid4" parent="PlanetoidManager" unique_id=1099334974 instance=ExtResource("3_r3dwc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110.811, 0, -120.071)
 quadsphere = SubResource("ArrayMesh_j0xxr")
 
-[node name="Orbit" type="Node" parent="planetoid4" unique_id=718547447 node_paths=PackedStringArray("center")]
+[node name="Orbit" type="Node" parent="PlanetoidManager/planetoid4" unique_id=718547447 node_paths=PackedStringArray("center")]
 script = ExtResource("6_vhtbi")
-center = NodePath("../../Sun")
+center = NodePath("../../../Sun")
 
 [node name="Player" parent="." unique_id=1791074937 instance=ExtResource("1_jeyiy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114.37985, 1.9073486e-06, -55.79355)
@@ -283,7 +288,7 @@ bank_number = 8
 
 [node name="LaunchpadHelper" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=1194819606 node_paths=PackedStringArray("climate_controller")]
 script = ExtResource("14_rpfhv")
-climate_controller = NodePath("../../../planetoid/ClimateController")
+climate_controller = NodePath("../../../PlanetoidManager/planetoid/ClimateController")
 
 [node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=275844441]
 script = ExtResource("19_u5jxo")
@@ -324,10 +329,10 @@ script = ExtResource("21_7vp42")
 midi_player = NodePath("../MidiPlayer")
 midi_recorder = NodePath("../MidiRecorder")
 
-[connection signal="normalized_note_event" from="MidiInputHub/AlesisMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
-[connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="planetoid/SculptController" method="_on_normalized_midi_note"]
-[connection signal="humidity_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="planetoid/ClimateController" method="_on_normalized_midi_note_humidity"]
-[connection signal="temperature_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="planetoid/ClimateController" method="_on_normalized_midi_note_temperature"]
-[connection signal="water_level_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="planetoid/ClimateController" method="_on_normalized_midi_note_water"]
+[connection signal="normalized_note_event" from="MidiInputHub/AlesisMidiController" to="PlanetoidManager/planetoid/SculptController" method="_on_normalized_midi_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/LaunchPadMidiController" to="PlanetoidManager/planetoid/SculptController" method="_on_normalized_midi_note"]
+[connection signal="humidity_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/planetoid/ClimateController" method="_on_normalized_midi_note_humidity"]
+[connection signal="temperature_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/planetoid/ClimateController" method="_on_normalized_midi_note_temperature"]
+[connection signal="water_level_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/planetoid/ClimateController" method="_on_normalized_midi_note_water"]
 
-[editable path="planetoid"]
+[editable path="PlanetoidManager/planetoid"]
