@@ -5,7 +5,7 @@ signal screen_shown
 signal screen_hidden
 
 # Dropdown in the inspector, order must match StateManager.curr_state
-@export_enum("Attract", "Prepare", "TerrainPass", "ClimatePass", "ShrubberyPass", "Finished", "Galaxy") var show_in: int = 0
+@export_enum("Attract", "Prepare", "Terraforming", "Finished", "Galaxy") var show_in: int = 0
 
 @export_group("Transition")
 ## Starting offset_transform_position relative to rest when entering this state.

@@ -111,7 +111,7 @@ func pick_target_dir() -> Vector3:
 
 
 func _on_normalized_midi_note(pitch: float, velocity: int, note_down: bool, note_id: StringName) -> void:
-	if StateManager.state != StateManager.curr_state.TerrainPass:
+	StateManager.curr_state.Terraforming:
 		return
 	if note_down:
 		var strength := float(velocity) / 127.0

@@ -69,7 +69,7 @@ func _apply_state(target_state: StateManager.curr_state, instant: bool) -> void:
 			_transition_to_focus(&"IdleAnchor", instant, true)
 		StateManager.curr_state.Finished:
 			_transition_to_focus(&"IdleAnchor", instant)
-		StateManager.curr_state.TerrainPass, StateManager.curr_state.ClimatePass, StateManager.curr_state.ShrubberyPass:
+		StateManager.curr_state.Terraforming:
 			_transition_to_focus(&"PassAnchor", instant)
 
 ## Flies to the planet PlanetoidManager wants shown (next planet in Prepare), else the old index.
