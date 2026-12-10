@@ -17,19 +17,20 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kmyit"]
 shader = ExtResource("12_gslpy")
-shader_parameter/space_color = Color(0.001, 0.0005, 0.01, 1)
-shader_parameter/space_blue = Color(0.004, 0.002, 0.025, 1)
+shader_parameter/space_color = Color(0.101960786, 0.039215688, 0.34117648, 1)
+shader_parameter/space_blue = Color(0.13290855, 0.13319468, 0.34018847, 1)
 shader_parameter/stars_per = 0.5600000266
 shader_parameter/star_brightness = 1.0
-shader_parameter/twinkle_speed = 1.0
+shader_parameter/twinkle_speed = 0.2
 shader_parameter/star_movement = 0.001
-shader_parameter/flare_scale = 0.602
+shader_parameter/flare_scale = 1.0
 
 [sub_resource type="Sky" id="Sky_fv8rn"]
 sky_material = SubResource("ShaderMaterial_kmyit")
 
 [sub_resource type="Environment" id="Environment_5r5mg"]
 background_mode = 2
+background_energy_multiplier = 1.87
 sky = SubResource("Sky_fv8rn")
 sky_custom_fov = 124.4
 ambient_light_source = 3
@@ -45,8 +46,8 @@ glow_levels/5 = 0.1
 
 [sub_resource type="SphereMesh" id="SphereMesh_m6kmv"]
 material = ExtResource("9_jp7kj")
-radius = 30.0
-height = 60.0
+radius = 10.0
+height = 20.0
 
 [sub_resource type="Animation" id="Animation_gslpy"]
 resource_name = "360-rotation"
@@ -86,12 +87,16 @@ _data = {
 &"RESET": SubResource("Animation_5r5mg")
 }
 
+[sub_resource type="PlaneMesh" id="PlaneMesh_8l4f2"]
+size = Vector2(4096, 4096)
+
 [node name="Main" type="Node3D" unique_id=315966380]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2123685549]
 environment = SubResource("Environment_5r5mg")
 script = ExtResource("2_5r5mg")
 num_stars_press = 3.0
+fade_out_duration = 10.0
 
 [node name="PlanetoidManager" type="Node3D" parent="." unique_id=199502825 node_paths=PackedStringArray("sun", "midi_recorder")]
 script = ExtResource("3_h8cbh")
@@ -107,13 +112,17 @@ launchpad_helper = NodePath("../../MidiInputHub/LaunchPadMidiController/Launchpa
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114.37985, 1.9073486e-06, -55.79355)
 
 [node name="GalaxyAnchor" type="Node3D" parent="." unique_id=1015228815]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 100, 120, -90)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 100, 160, -90)
 
 [node name="Sun" type="Node3D" parent="." unique_id=2114431480]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -90)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Sun" unique_id=2122767490]
 transform = Transform3D(1, 0, 0, 0, 0.8055976, 0.5924631, 0, -0.5924631, 0.8055976, 0, 0, 8.266745)
+light_energy = 0.884
+light_indirect_energy = 1.122
+light_volumetric_fog_energy = 2.057
+light_specular = 2.212
 
 [node name="Sphere" type="MeshInstance3D" parent="Sun" unique_id=859793565]
 transform = Transform3D(0.284123, 0, 0.09630224, 0, 0.3, 0, -0.09630224, 0, 0.284123, 0, 0, 0)
@@ -196,6 +205,10 @@ script = ExtResource("21_7vp42")
 midi_player = NodePath("../MidiPlayer")
 midi_recorder = NodePath("../MidiRecorder")
 planetoid_manager = NodePath("../../PlanetoidManager")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=543391994]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -141.42145, 0)
+mesh = SubResource("PlaneMesh_8l4f2")
 
 [connection signal="normalized_note_event" from="MidiInputHub/AlesisMidiController" to="PlanetoidManager/PlanetInput" method="sculpt_note"]
 [connection signal="humidity_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="humidity_note"]
