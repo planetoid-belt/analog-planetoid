@@ -8,15 +8,17 @@ enum MotionMode { IDLE, FLOCK, DANCE, WIGGLE }
 const MAX_POPULATION := 300
 const LAND_SAMPLE_COUNT := 512
 const MAX_SPAWN_ATTEMPTS := 100
-const NEIGHBOR_ANGLE := 0.35
 const DEATH_FADE_DURATION := 0.4
 
 @export var shore_margin := 0.0
 @export var surface_clearance := 0.02
 @export_range(0.01, 0.5) var water_probe_angle := 0.18
 @export var water_avoidance_weight := 2.0
+@export var visible_attraction_weight := 3.0
 @export var idle_speed := 0.5
 @export var active_speed := 1
+@export var jump_height := 0.18
+@export_range(0.1, 2.0) var jump_duration := 0.45
 
 @export_group("Life conditions")
 @export var humidity_optimum := 0.5
@@ -26,18 +28,24 @@ const DEATH_FADE_DURATION := 0.4
 @export var max_lifespan := 20.0
 
 @export_group("Flocking")
-@export var separation_weight := 0.8
-@export var alignment_weight := 0.5
-@export var cohesion_weight := 0.25
+@export_range(0.05, 1.5) var neighbor_angle := 0.65
+@export_range(0.01, 0.5) var separation_angle := 0.16
+@export var separation_weight := 1.6
+@export var alignment_weight := 2.0
+@export var cohesion_weight := 1.2
+@export var flock_acceleration := 5.0
 
 var _directions := PackedVector3Array()
 var _velocities := PackedVector3Array()
+var _jump_elapsed := PackedFloat32Array()
+var _jump_strength := PackedFloat32Array()
 var _phases := PackedFloat32Array()
 var _ages := PackedFloat32Array()
 var _lifespans := PackedFloat32Array()
 var _death_elapsed := PackedFloat32Array()
 var _dying := PackedByteArray()
 var _held_notes: Dictionary = {}
+var _debug_held_modes: Dictionary = {}
 var _multimesh: MultiMesh
 var _capacity := 0
 var _capacity_timer := 0.0
@@ -75,9 +83,15 @@ func _process(delta: float) -> void:
 		_recompute_capacity()
 
 	_update_lifetimes(delta)
+	for i in _jump_elapsed.size():
+		var jump_elapsed := _jump_elapsed[i]
+		if not is_finite(jump_elapsed):
+			jump_elapsed = jump_duration
+		_jump_elapsed[i] = minf(jump_elapsed + delta, jump_duration)
 	var control := _current_motion()
 	_step_agents(delta, control["mode"], control["intensity"])
 	_update_render_positions()
+
 
 
 func _on_source_mesh_changed() -> void:
@@ -98,12 +112,27 @@ func _on_final_chunks_rebuilt(chunk_count: int) -> void:
 func _step_agents(delta: float, mode: int, intensity: float) -> void:
 	var next_directions := _directions.duplicate()
 	var next_velocities := _velocities.duplicate()
+	var visible_target := Vector3.ZERO
+	var attract_to_visible := false
+	if not _held_notes.is_empty():
+		var camera := get_viewport().get_camera_3d()
+		if camera != null:
+			visible_target = terrain_manager.to_local(camera.global_position).normalized()
+			attract_to_visible = visible_target.is_finite() and visible_target.length_squared() > 0.000001
 
 	for i in _directions.size():
 		if _dying[i] != 0:
 			continue
 		var direction := _directions[i]
-		var velocity := _velocities[i].slide(direction)
+		if not direction.is_finite() or direction.length_squared() < 0.000001:
+			direction = Vector3.UP
+		else:
+			direction = direction.normalized()
+		next_directions[i] = direction
+		var velocity := _velocities[i]
+		if not velocity.is_finite():
+			velocity = Vector3.ZERO
+		velocity = velocity.slide(direction)
 		var separation := Vector3.ZERO
 		var alignment := Vector3.ZERO
 		var cohesion := Vector3.ZERO
@@ -114,31 +143,42 @@ func _step_agents(delta: float, mode: int, intensity: float) -> void:
 				continue
 
 			var other_direction := _directions[j]
+			if not other_direction.is_finite() or other_direction.length_squared() < 0.000001:
+				continue
+			other_direction = other_direction.normalized()
 			var angle := direction.angle_to(other_direction)
-			if angle > NEIGHBOR_ANGLE:
+			if angle > neighbor_angle:
 				continue
 
 			var toward_neighbor := other_direction - direction * direction.dot(other_direction)
 			if toward_neighbor.length_squared() < 0.000001:
 				continue
 
-			if angle < 0.08:
-				separation -= toward_neighbor / maxf(angle, 0.01)
+			if angle < separation_angle:
+				separation -= toward_neighbor.normalized() * (1.0 - angle / separation_angle)
 
-			alignment += _velocities[j].slide(direction)
+			var other_velocity := _velocities[j]
+			if other_velocity.is_finite():
+				alignment += other_velocity.slide(direction)
 			cohesion += toward_neighbor
 			neighbor_count += 1
 
 		var steering := Vector3.ZERO
 		if neighbor_count > 0:
 			var inverse_count := 1.0 / float(neighbor_count)
-			var alignment_force := alignment * inverse_count - velocity
-			var cohesion_force := cohesion * inverse_count
+			var target_speed := idle_speed
+			if mode != MotionMode.IDLE:
+				target_speed = lerpf(idle_speed, active_speed, intensity)
+			var average_alignment := (alignment * inverse_count).normalized() * target_speed
+			var alignment_force := average_alignment - velocity
+			var cohesion_direction := cohesion * inverse_count
+			var cohesion_force := cohesion_direction.normalized() * target_speed - velocity
 			var flock_strength := 1.0 if mode == MotionMode.IDLE else 1.5
 
 			steering += separation * separation_weight
 			steering += alignment_force * alignment_weight * flock_strength
 			steering += cohesion_force * cohesion_weight * flock_strength
+			steering *= flock_acceleration
 
 		var helper := Vector3.UP if absf(direction.y) < 0.99 else Vector3.RIGHT
 		var tangent_a := direction.cross(helper).normalized()
@@ -151,9 +191,20 @@ func _step_agents(delta: float, mode: int, intensity: float) -> void:
 			var wiggle_phase := phase * 4.0
 			steering += (tangent_a * sin(wiggle_phase) + tangent_b * cos(wiggle_phase)) * intensity
 
+		if attract_to_visible:
+			var toward_visible := visible_target - direction * direction.dot(visible_target)
+			if toward_visible.length_squared() < 0.000001 and direction.dot(visible_target) < 0.0:
+				toward_visible = tangent_a
+			if toward_visible.length_squared() > 0.000001:
+				steering += toward_visible.normalized() * visible_attraction_weight
+
 		steering += _water_avoidance_force(direction) * water_avoidance_weight
 		steering = steering.slide(direction)
+		if not steering.is_finite():
+			steering = Vector3.ZERO
 		velocity += steering * delta
+		if not velocity.is_finite():
+			velocity = Vector3.ZERO
 
 		var speed_limit := idle_speed
 		if mode != MotionMode.IDLE:
@@ -161,26 +212,56 @@ func _step_agents(delta: float, mode: int, intensity: float) -> void:
 		velocity = velocity.limit_length(speed_limit)
 
 		var height: float = terrain_manager.heightmap.sample(direction)
+		if not is_finite(height):
+			next_velocities[i] = Vector3.ZERO
+			continue
 		var radius := maxf(planetoid.get_base_radius() + height, 0.001)
 		var candidate := (direction + velocity * delta / radius).normalized()
+		if not candidate.is_finite() or candidate.length_squared() < 0.000001:
+			next_directions[i] = direction
+			next_velocities[i] = Vector3.ZERO
+			continue
 
 		if _is_land(candidate):
 			next_directions[i] = candidate
 			next_velocities[i] = velocity.slide(candidate)
 		else:
-			var away_from_water := _water_avoidance_force(direction)
-			if away_from_water.length_squared() > 0.000001:
-				away_from_water = away_from_water.normalized()
-				var along_shore := velocity.slide(away_from_water)
-				velocity = along_shore + away_from_water * idle_speed
+			var shore_direction := _last_land_direction(direction, candidate)
+			var toward_water := (candidate - direction * direction.dot(candidate)).normalized()
+			if toward_water.length_squared() > 0.000001:
+				var along_shore := velocity.slide(toward_water).slide(direction)
+				if along_shore.length_squared() < 0.000001:
+					along_shore = direction.cross(toward_water).normalized() * idle_speed
+				velocity = along_shore
 			else:
 				velocity = velocity.slide(direction)
 
-			next_directions[i] = direction
-			next_velocities[i] = velocity
+			next_directions[i] = shore_direction
+			next_velocities[i] = velocity.slide(shore_direction)
 
 	_directions = next_directions
 	_velocities = next_velocities
+
+
+func _last_land_direction(start: Vector3, end: Vector3) -> Vector3:
+	if not start.is_finite() or start.length_squared() < 0.000001:
+		return Vector3.UP
+	if not end.is_finite() or end.length_squared() < 0.000001:
+		return start.normalized()
+	start = start.normalized()
+	end = end.normalized()
+	var last_land := start
+	var low := 0.0
+	var high := 1.0
+	for _iteration in 8:
+		var midpoint := (low + high) * 0.5
+		var probe := start.slerp(end, midpoint).normalized()
+		if _is_land(probe):
+			last_land = probe
+			low = midpoint
+		else:
+			high = midpoint
+	return last_land
 
 
 func _water_avoidance_force(direction: Vector3) -> Vector3:
@@ -227,6 +308,8 @@ func _begin_death(index: int) -> void:
 func _remove_pebble(index: int) -> void:
 	_directions.remove_at(index)
 	_velocities.remove_at(index)
+	_jump_elapsed.remove_at(index)
+	_jump_strength.remove_at(index)
 	_phases.remove_at(index)
 	_ages.remove_at(index)
 	_lifespans.remove_at(index)
@@ -235,6 +318,10 @@ func _remove_pebble(index: int) -> void:
 
 
 func _current_motion() -> Dictionary:
+	if not _debug_held_modes.is_empty():
+		var latest_debug_mode: Variant = _debug_held_modes.keys()[-1]
+		return {"mode": int(latest_debug_mode), "intensity": 1.0}
+
 	if _held_notes.is_empty():
 		return {"mode": MotionMode.IDLE, "intensity": 0.0}
 
@@ -268,6 +355,59 @@ func _on_normalized_note_event(pitch: float, velocity: int, note_down: bool, not
 
 	if _directions.size() < _capacity:
 		_spawn_one()
+		_spawn_one()
+		_spawn_one()
+		_spawn_one()
+		_spawn_one()
+	_trigger_jump(velocity)
+
+
+func _trigger_jump(velocity: int) -> void:
+	var strength := clampf(float(velocity) / 127.0, 0.0, 1.0)
+	for i in _jump_elapsed.size():
+		_jump_elapsed[i] = 0.0
+		_jump_strength[i] = strength
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var debug_mode := _debug_mode_for_key(event)
+		if debug_mode >= 0:
+			if event.pressed and not event.echo:
+				_debug_held_modes[debug_mode] = true
+			else:
+				_debug_held_modes.erase(debug_mode)
+
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+		_trigger_jump(127)
+	if event.is_action("pebbles"):
+		_spawn_one()
+		_spawn_one()
+		_spawn_one()
+		_spawn_one()
+
+
+func _debug_mode_for_key(event: InputEventKey) -> int:
+	if event.physical_keycode == KEY_QUOTELEFT:
+		return MotionMode.DANCE
+	if event.physical_keycode == KEY_APOSTROPHE:
+		return MotionMode.IDLE
+	if event.physical_keycode == KEY_BRACKETRIGHT:
+		return MotionMode.WIGGLE
+	if event.physical_keycode == KEY_F:
+		return MotionMode.FLOCK
+
+	var key_codes := [event.keycode, event.key_label, event.unicode]
+	if KEY_P in key_codes or 112 in key_codes:
+		return MotionMode.FLOCK
+	if 246 in key_codes or 214 in key_codes:
+		return MotionMode.DANCE
+	if 229 in key_codes or 197 in key_codes:
+		return MotionMode.WIGGLE
+	if 228 in key_codes or 196 in key_codes:
+		return MotionMode.IDLE
+	return -1
+
 
 #endregion
 
@@ -279,13 +419,26 @@ func _update_render_positions() -> void:
 		return
 
 	for i in _directions.size():
-		var direction := _directions[i].normalized()
+		var direction := _directions[i]
+		if not direction.is_finite() or direction.length_squared() < 0.000001:
+			direction = Vector3.UP
+		else:
+			direction = direction.normalized()
+		_directions[i] = direction
 		var height: float = terrain_manager.heightmap.sample(direction)
+		if not is_finite(height):
+			height = 0.0
 		var surface_position := direction * (
 			planetoid.get_base_radius() + height + surface_clearance
 		)
+		var jump_progress := clampf(_jump_elapsed[i] / jump_duration, 0.0, 1.0)
+		if not is_finite(jump_progress):
+			jump_progress = 1.0
+		surface_position += direction * sin(PI * jump_progress) * jump_height * _jump_strength[i]
 		var world_position := terrain_manager.to_global(surface_position)
 		var renderer_position := pebble_renderer.to_local(world_position)
+		if not renderer_position.is_finite():
+			renderer_position = Vector3.ZERO
 
 		var fade := 0.0
 		if _dying[i] != 0:
@@ -364,8 +517,10 @@ func _random_direction() -> Vector3:
 	return Vector3(ring_radius * cos(angle), y, ring_radius * sin(angle))
 
 func _is_land(direction: Vector3) -> bool:
+	if not direction.is_finite() or direction.length_squared() < 0.000001:
+		return false
 	var height: float = terrain_manager.heightmap.sample(direction)
-	return height >= planetoid.get_water_level() + shore_margin
+	return is_finite(height) and height >= planetoid.get_water_level() + shore_margin
 
 func _spawn_one() -> bool:
 	if _directions.size() >= _capacity:
@@ -382,6 +537,8 @@ func _spawn_one() -> bool:
 		_dying.append(0)
 		_directions.append(direction)
 		_velocities.append(_random_tangent(direction) * idle_speed)
+		_jump_elapsed.append(jump_duration)
+		_jump_strength.append(0.0)
 		_phases.append(randf() * TAU)
 		_update_render_positions()
 		print("Guys: %d of %d" % [_directions.size(), _capacity])
