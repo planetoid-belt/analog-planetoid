@@ -101,7 +101,7 @@ tracks/0/keys = {
 }
 tracks/1/type = "value"
 tracks/1/imported = false
-tracks/1/enabled = false
+tracks/1/enabled = true
 tracks/1/path = NodePath("Atmosphere:rotation")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
@@ -120,8 +120,8 @@ _data = {
 
 [sub_resource type="SphereMesh" id="SphereMesh_m6kmv"]
 material = ExtResource("5_8ikds")
-radius = 3.0
-height = 6.0
+radius = 4.0
+height = 8.0
 rings = 24
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_sif7b"]
