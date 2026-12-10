@@ -12,13 +12,13 @@ signal release_active_notes
 
 @export var accept_midi_in_all_states := false
 
-var _was_in_pass := false
+var _previous_state: StateManager.curr_state = StateManager.curr_state.Galaxy
 
 var _midi_inputs_open := false
 var _connected_midi_inputs := []
 
 func _ready() -> void:
-	_was_in_pass = StateManager.is_pass_state(StateManager.state)
+	_previous_state = StateManager.state
 	StateManager.change_state.connect(_on_state_changed)
 
 
@@ -48,15 +48,23 @@ func _input(event: InputEvent) -> void:
 	if midi_input_event.message == 248:
 		return
 
+	print(midi_input_event)
 	midi_event.emit(midi_input_event)
 
 
 func _on_state_changed(new_state: int) -> void:
-	# what does this do?
-	var entering_pass := StateManager.is_pass_state(new_state as StateManager.curr_state)
-	if _was_in_pass and not entering_pass:
+	var next_state := new_state as StateManager.curr_state
+	var leaving_attract := (
+		_previous_state == StateManager.curr_state.Attract
+		and next_state != StateManager.curr_state.Attract
+	)
+	var leaving_pass := (
+		StateManager.is_pass_state(_previous_state)
+		and not StateManager.is_pass_state(next_state)
+	)
+	if leaving_attract or leaving_pass:
 		release_active_notes.emit()
-	_was_in_pass = entering_pass
+	_previous_state = next_state
 
 func _exit_tree() -> void:
 	if _midi_inputs_open:

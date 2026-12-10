@@ -3,25 +3,22 @@
 extends Node
 
 # Possible/allowed states
-enum curr_state { Attract, Prepare, TerrainPass, ClimatePass, ShrubberyPass, Finished, Galaxy }
+enum curr_state { Attract, Prepare, Terraforming, Finished, Galaxy }
 
 const PASS_STATES: Array[curr_state] = [
-	curr_state.TerrainPass,
-	curr_state.ClimatePass,
-	curr_state.ShrubberyPass,
+	curr_state.Terraforming,
 ]
 
 signal change_state(new_state: curr_state)
 
 # Which states we can move to from the current state:
 const allowed_states := {
-curr_state.Attract : [curr_state.Prepare, curr_state.Galaxy],
-curr_state.Prepare: [curr_state.Attract, curr_state.TerrainPass],
-curr_state.TerrainPass: [curr_state.Prepare, curr_state.ClimatePass, curr_state.Attract],
-curr_state.ClimatePass: [curr_state.TerrainPass, curr_state.ShrubberyPass, curr_state.Attract],
-curr_state.ShrubberyPass: [curr_state.ClimatePass, curr_state.Finished, curr_state.Attract],
-curr_state.Finished: [curr_state.ShrubberyPass, curr_state.Galaxy, curr_state.Attract],
-curr_state.Galaxy: [curr_state.Finished, curr_state.Attract]}
+	curr_state.Attract: [curr_state.Prepare, curr_state.Galaxy],
+	curr_state.Prepare: [curr_state.Attract, curr_state.Terraforming],
+	curr_state.Terraforming: [curr_state.Prepare, curr_state.Finished, curr_state.Attract],
+	curr_state.Finished: [curr_state.Terraforming, curr_state.Galaxy, curr_state.Attract],
+	curr_state.Galaxy: [curr_state.Finished, curr_state.Attract],
+}
 
 ## a list of planetoids. This should be updated using signals somehow...
 ## Unsure how this will connect.
@@ -41,14 +38,14 @@ func go(next:curr_state) -> void:
 		push_warning("Not an allowed transition")
 		return
 	# DELETE LATER: snapshot initial planetoid defaults before leaving Galaxy for rehearsal reset.
-	if state == curr_state.Galaxy:
-		_cache_planetoids_initial_state()
+	#if state == curr_state.Galaxy:
+		#_cache_planetoids_initial_state()
 	print("State: ", curr_state.keys()[state], " -> ", curr_state.keys()[next])
 	state = next
 	change_state.emit(next) # signal
 	# DELETE LATER: temporary dress-rehearsal reset when returning to Galaxy view.
-	if next == curr_state.Galaxy:
-		_reset_planetoids_for_galaxy()
+	#if next == curr_state.Galaxy:
+		#_reset_planetoids_for_galaxy()
 
 
 # Listen to keyboard and call go()
@@ -56,12 +53,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("host_next"):
 		# step forward through the flow to test screens
 		match state:
-			curr_state.Attract:       go(curr_state.Prepare)
-			curr_state.Prepare:       go(curr_state.TerrainPass)
-			curr_state.TerrainPass:   go(curr_state.ClimatePass)
-			curr_state.ClimatePass:   go(curr_state.ShrubberyPass)
-			curr_state.ShrubberyPass: go(curr_state.Finished)
-			curr_state.Finished:      go(curr_state.Galaxy)
+			curr_state.Attract:      go(curr_state.Prepare)
+			curr_state.Prepare:      go(curr_state.Terraforming)
+			curr_state.Terraforming: go(curr_state.Finished)
+			curr_state.Finished:     go(curr_state.Galaxy)
 	elif event.is_action_pressed("host_cancel"):
 		go(curr_state.Attract)
 	elif event.is_action_pressed("host_galaxy"):

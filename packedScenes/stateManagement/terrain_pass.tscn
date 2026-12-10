@@ -1,17 +1,111 @@
 [gd_scene format=3 uid="uid://ieats081wocx"]
 
-[ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state/state_screen.gd" id="1_state"]
+[ext_resource type="Script" path="res://src/state/terraforming_screen.gd" id="1_terra"]
 [ext_resource type="PackedScene" uid="uid://cpmssvm30lpbw" path="res://packedScenes/stateManagement/create.tscn" id="2_cbrv6"]
 
-[node name="TerrainPass" type="Control" unique_id=273885482]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.11764706, 0.08235294, 0.19607843, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.32, 0.75, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
+bg_color = Color(0.58, 0.38, 0.98, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="TerrainPass" type="Control" unique_id=273885482 node_paths=PackedStringArray("progress_bar")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_state")
+script = ExtResource("1_terra")
 show_in = 2
+duration_seconds = 60.0
+progress_bar = NodePath("TerraformingProgress")
 
 [node name="Create" parent="." unique_id=2121993815 instance=ExtResource("2_cbrv6")]
 layout_mode = 1
+
+[node name="TerraformingProgress" type="ProgressBar" parent="." unique_id=1882401901]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -52.0
+offset_right = 360.0
+offset_bottom = -38.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+max_value = 1.0
+show_percentage = false
+
+[node name="RevolutionTicks" type="Control" parent="TerraformingProgress" unique_id=1882401902]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Tick15s" type="ColorRect" parent="TerraformingProgress/RevolutionTicks" unique_id=1882401903]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.25
+anchor_right = 0.25
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_top = 2.0
+offset_right = 1.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0.25)
+
+[node name="Tick30s" type="ColorRect" parent="TerraformingProgress/RevolutionTicks" unique_id=1882401904]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_top = 2.0
+offset_right = 1.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0.25)
+
+[node name="Tick45s" type="ColorRect" parent="TerraformingProgress/RevolutionTicks" unique_id=1882401905]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.75
+anchor_right = 0.75
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_top = 2.0
+offset_right = 1.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0.25)

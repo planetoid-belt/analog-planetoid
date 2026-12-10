@@ -46,18 +46,12 @@ var _tick_timer := 0.0
 
 
 #region Lifecycle & Input
-## Keyboard adapter: Q W E R T Y (actions sculpt_1..6) act as a 6-note instrument.
-## Q = biggest dig ... Y = biggest raise.
-func _unhandled_input(event: InputEvent) -> void:
-	for i in range(1, NUM_SLOTS + 1):
-		var action := "sculpt_%d" % i
-		if event.is_action_pressed(action):
-			start_stroke("keys_%d" % i, _slot_to_pitch(i))
-		elif event.is_action_released(action):
-			end_stroke("keys_%d" % i)
-
 ## Grows every held stroke a little, once per growth_interval.
 func _process(delta: float) -> void:
+	if StateManager.state != StateManager.curr_state.Terraforming:
+		_strokes.clear()
+		_tick_timer = 0.0
+		return
 	if _strokes.is_empty():
 		_tick_timer = 0.0
 		return
@@ -121,13 +115,13 @@ func pick_target_dir() -> Vector3:
 
 
 func _on_normalized_midi_note(pitch: float, velocity: int, note_down: bool, note_id: StringName) -> void:
-	if StateManager.state != StateManager.curr_state.TerrainPass:
-		return
-	if note_down:
-		var strength := float(velocity) / 127.0
-		start_stroke(String(note_id), pitch, strength)
-	else:
+	if not note_down:
 		end_stroke(String(note_id))
+		return
+	if StateManager.state != StateManager.curr_state.Terraforming:
+		return
+	var strength := float(velocity) / 127.0
+	start_stroke(String(note_id), pitch, strength)
 	
 	
 func _print_midi_info(midi_event):

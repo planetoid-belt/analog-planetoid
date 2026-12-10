@@ -13,6 +13,8 @@ signal playback_failed(path: String)
 @export var midi_player: MidiPlayer
 ## MidiRecorder node to receive direct playback from
 @export var midi_recorder: MidiRecorder
+## Optional PlanetoidManager used to play saved MIDI files for loaded/focused planetoids
+@export var planetoid_manager: PlanetoidManager
 
 var _pending_chunks: Array[SMF.SMFData] = []
 
@@ -26,26 +28,34 @@ func _ready() -> void:
 	if midi_recorder == null:
 		push_error("MidiFileInput needs a MidiRecorder reference.")
 		return
+	if planetoid_manager == null:
+		planetoid_manager = get_node_or_null("../../PlanetoidManager") as PlanetoidManager
 
 	midi_player.finished.connect(_on_player_finished)
 	midi_recorder.chunk_completed.connect(_on_recording_chunk_completed)
 	StateManager.change_state.connect(_on_state_changed)
 
-	# Handle a scene that starts in Finished with a recording already available.
-	if (
-		StateManager.state == StateManager.curr_state.Finished
-		and not midi_recorder.completed_chunks.is_empty()
-	):
-		play_recording(midi_recorder.completed_chunks)
+	# Handle a scene that starts in Finished with a recording or saved planet already available.
+	if StateManager.state == StateManager.curr_state.Finished:
+		if not midi_recorder.completed_chunks.is_empty():
+			play_recording(midi_recorder.completed_chunks)
+		else:
+			_play_finished_if_idle.call_deferred()
 
 
 func _on_state_changed(new_state: int) -> void:
+	if not play_midi or midi_player == null:
+		return
 	if new_state != StateManager.curr_state.Finished:
 		_pending_chunks.clear()
 		midi_player.stop()
+	else:
+		_play_finished_if_idle.call_deferred()
 
 
 func play_file(path: String) -> bool:
+	if midi_player == null:
+		return false
 	if path.is_empty():
 		playback_failed.emit(path)
 		push_error("No MIDI file path was configured.")
@@ -58,6 +68,7 @@ func play_file(path: String) -> bool:
 		return false
 	probe.close()
 
+	_pending_chunks.clear()
 	midi_player.stop()
 	midi_player.file = path
 	midi_player.smf_data = null
@@ -69,6 +80,43 @@ func play_file(path: String) -> bool:
 
 	playback_started.emit(path)
 	return true
+
+
+func play_files(paths: PackedStringArray) -> bool:
+	if midi_player == null or paths.is_empty():
+		return false
+
+	var chunks: Array[SMF.SMFData] = []
+	var reader := SMF.new()
+	for path in paths:
+		if path.is_empty():
+			continue
+		var probe := FileAccess.open(path, FileAccess.READ)
+		if probe == null:
+			push_warning("MidiFileInput: saved MIDI file missing or unreadable: %s" % path)
+			continue
+		probe.close()
+		var parsed := reader.read_file(path)
+		if parsed.error != OK or parsed.data == null:
+			push_warning("MidiFileInput: could not parse MIDI file '%s' (err=%d)." % [path, parsed.error])
+			continue
+		chunks.append(parsed.data)
+
+	if chunks.is_empty():
+		playback_failed.emit(paths[0])
+		return false
+
+	if not play_recording(chunks):
+		return false
+
+	playback_started.emit(paths[0])
+	return true
+
+
+func play_planetoid(planetoid: Planetoid) -> bool:
+	if planetoid == null or planetoid.saved_midi_paths.is_empty():
+		return false
+	return play_files(planetoid.saved_midi_paths)
 
 
 func _on_player_finished() -> void:
@@ -106,6 +154,7 @@ func _to_input_event(channel: int, smf_event: SMF.MIDIEvent) -> InputEventMIDI:
 
 	return event
 
+
 func _on_recording_chunk_completed(
 	_chunk_index: int,
 	_chunk: SMF.SMFData
@@ -114,6 +163,22 @@ func _on_recording_chunk_completed(
 		return
 
 	play_recording(midi_recorder.completed_chunks)
+
+
+func _play_finished_if_idle() -> void:
+	if not play_midi or midi_player == null:
+		return
+	if StateManager.state != StateManager.curr_state.Finished:
+		return
+	if midi_player.playing:
+		return
+
+	if midi_recorder != null and not midi_recorder.completed_chunks.is_empty():
+		play_recording(midi_recorder.completed_chunks)
+	elif planetoid_manager != null:
+		var focus := planetoid_manager.get_focus_planetoid()
+		if focus != null and not focus.saved_midi_paths.is_empty():
+			play_files(focus.saved_midi_paths)
 
 
 func play_recording(chunks: Array[SMF.SMFData]) -> bool:
@@ -130,6 +195,7 @@ func _play_next_chunk() -> bool:
 
 	var chunk: SMF.SMFData = _pending_chunks.pop_front()
 	midi_player.stop()
+	midi_player.file = ""
 	midi_player.smf_data = chunk
 	midi_player.play()
 

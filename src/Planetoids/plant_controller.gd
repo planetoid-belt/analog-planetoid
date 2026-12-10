@@ -51,18 +51,12 @@ var _tick_timer := 0.0
 
 
 #region Lifecycle & Input
-## Keyboard adapter: actions plant_1..6 act as a 6-note instrument (plant_1 = lowest).
-func _unhandled_input(event: InputEvent) -> void:
-	for i in range(1, NUM_SLOTS + 1):
-		var action := "plant_%d" % i
-		if event.is_action_pressed(action):
-			start_grove("keys_%d" % i, _slot_to_pitch(i))
-		elif event.is_action_released(action):
-			end_grove("keys_%d" % i)
-
-
 ## Grows every held grove, once per spread_interval.
 func _process(delta: float) -> void:
+	if StateManager.state != StateManager.curr_state.Terraforming:
+		_groves.clear()
+		_tick_timer = 0.0
+		return
 	if _groves.is_empty():
 		_tick_timer = 0.0
 		return
@@ -156,7 +150,9 @@ func _slot_to_pitch(slot: int) -> float:
 
 ## MIDI hook
 func _on_normalized_midi_note(pitch: float, velocity: int, note_down: bool, note_id: StringName) -> void:
-	if note_down:
-		start_grove(String(note_id), pitch, float(velocity) / 127.0)
-	else:
+	if not note_down:
 		end_grove(String(note_id))
+		return
+	if StateManager.state != StateManager.curr_state.Terraforming:
+		return
+	start_grove(String(note_id), pitch, float(velocity) / 127.0)

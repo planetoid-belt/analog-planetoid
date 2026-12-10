@@ -29,12 +29,6 @@ extends Node
 @export_range(0.0, 1.0) var min_velocity_scale := 0.25
 ## Seconds between MIDI iteration steps while notes are held. 0 = update smoothly every frame.
 @export_range(0.0, 0.5, 0.01) var midi_step_interval := 0.0
-
-@export_group("Keyboard")
-## How fast a held key changes a value, per second.
-@export var key_change_speed := 0.3
-## debug_refresh_biomes also saves the biome map to user://biomes.png.
-@export var save_debug_png := true
 #endregion
 
 
@@ -56,10 +50,14 @@ var _time_since_refresh := 0.0
 #region Lifecycle & Input
 func _ready() -> void:
 	sync_from_planetoid()
+	if planetoid != null and planetoid.terrain_manager != null:
+		planetoid.terrain_manager.terrain_changed.connect(_on_terrain_changed)
 
+## Sculpting changed the terrain: rebuild biomes soon (throttled by biome_refresh_interval).
+func _on_terrain_changed(_chunk: TerrainChunk) -> void:
+	_biomes_dirty = true
 
 func _process(delta: float) -> void:
-	_handle_held_keys(delta)
 	_process_midi_notes(delta)
 
 	_time_since_refresh += delta
@@ -85,34 +83,11 @@ func _on_normalized_midi_note_humidity(pitch: float, velocity: int, note_down: b
 	_handle_midi_note(_humidity_notes, pitch, velocity, note_down, note_id)
 
 
-## One-shot actions (held keys are handled in _process).
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("debug_refresh_biomes"):
-		refresh_biomes_now()
-		var map := planetoid.get_map("biome")
-		if save_debug_png and map != null:
-			map.save_debug_png("user://biomes.png", 0.0, 6.0)
-
-
-## Held keys change values smoothly, scaled by time.
-func _handle_held_keys(delta: float) -> void:
-	var step := key_change_speed * delta
-	var water := Input.get_axis("water_down", "water_up")
-	var humid := Input.get_axis("humidity_down", "humidity_up")
-	var temp := Input.get_axis("temperature_down", "temperature_up")
-	if water != 0.0:
-		change_water_fill(water * step)
-	if humid != 0.0:
-		change_humidity(humid * step)
-	if temp != 0.0:
-		change_temperature(temp * step)
-
-
 func _handle_midi_note(notes: Dictionary, pitch: float, velocity: int, note_down: bool, note_id: StringName) -> void:
 	if not note_down:
 		notes.erase(note_id)
 		return
-	if StateManager.state != StateManager.curr_state.ClimatePass:
+	if StateManager.state != StateManager.curr_state.Terraforming:
 		return
 
 	# Re-insert so the most recently pressed note sits at the end of the dictionary.
@@ -124,7 +99,7 @@ func _handle_midi_note(notes: Dictionary, pitch: float, velocity: int, note_down
 
 
 func _process_midi_notes(delta: float) -> void:
-	if StateManager.state != StateManager.curr_state.ClimatePass:
+	if StateManager.state != StateManager.curr_state.Terraforming:
 		_clear_active_notes()
 		_tick_timer = 0.0
 		return
