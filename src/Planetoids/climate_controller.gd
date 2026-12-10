@@ -50,7 +50,12 @@ var _time_since_refresh := 0.0
 #region Lifecycle & Input
 func _ready() -> void:
 	sync_from_planetoid()
+	if planetoid != null and planetoid.terrain_manager != null:
+		planetoid.terrain_manager.terrain_changed.connect(_on_terrain_changed)
 
+## Sculpting changed the terrain: rebuild biomes soon (throttled by biome_refresh_interval).
+func _on_terrain_changed(_chunk: TerrainChunk) -> void:
+	_biomes_dirty = true
 
 func _process(delta: float) -> void:
 	_process_midi_notes(delta)
