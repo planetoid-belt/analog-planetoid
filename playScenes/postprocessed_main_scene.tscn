@@ -63,6 +63,10 @@ environment = SubResource("Environment_xbnvg")
 num_stars_press = 0.005
 fade_out_duration = 60.0
 
+[node name="PlanetoidManager" parent="CanvasLayer/SubViewportContainer/SubViewport/Main" index="1" unique_id=199502825]
+load_saved_on_start = true
+auto_save_on_finish = true
+
 [node name="DirectionalLight3D" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/Sun" parent_id_path=PackedInt32Array(315966380, 2114431480) index="0" unique_id=2122767490]
 transform = Transform3D(0.50151074, -0.5561086, 0.6627444, 0, 0.76604444, 0.6427876, -0.8651514, -0.32236487, 0.3841795, 0, 0, 8.266745)
 light_energy = 0.3
@@ -72,8 +76,12 @@ directional_shadow_fade_start = 0.452
 omni_range = 4096.0
 omni_attenuation = 0.525
 
+[node name="MidiPlayer" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="0" unique_id=1408421814]
+volume_db = -10.0
+
 [node name="AlesisMidiController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="1" unique_id=212663071]
 emit_raw = true
+preset_number = 0
 
 [node name="LaunchPadMidiController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="2" unique_id=328820422]
 preset_number = 1
@@ -81,13 +89,12 @@ bank_number = 0
 
 [node name="GOKEYSMidiController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="3" unique_id=91566219]
 emit_raw = true
-print_midi = true
 
 [node name="SaxophoneMidiController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="4" unique_id=1994296875]
 emit_raw = true
 
 [node name="GamepadController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="5" unique_id=1401552702]
-print_midi = true
+output_channel = 4
 
 [node name="PostProccesingShader" type="ColorRect" parent="CanvasLayer" unique_id=599180499]
 material = ExtResource("2_klokg")
@@ -113,6 +120,9 @@ layout_mode = 1
 
 [node name="TerrainPass" parent="CanvasLayer/UI" unique_id=1984713265 instance=ExtResource("3_n6u3m")]
 layout_mode = 1
+
+[node name="Label" parent="CanvasLayer/UI/TerrainPass/Create" parent_id_path=PackedInt32Array(1984713265, 2121993815) index="0" unique_id=400689629]
+visible = false
 
 [node name="MetronomeBars" parent="CanvasLayer/UI/TerrainPass/Create" parent_id_path=PackedInt32Array(1984713265, 2121993815) index="1" unique_id=1485153260]
 sound_enabled = false

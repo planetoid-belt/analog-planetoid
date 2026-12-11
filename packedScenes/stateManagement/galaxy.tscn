@@ -11,10 +11,12 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Label" type="Label" parent="." unique_id=400689629]
+visible = false
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 23.0
-text = "Galaxy
+text = "
+
 "
 horizontal_alignment = 1
 script = ExtResource("1_ykxgb")

@@ -143,7 +143,7 @@ func _forward_pitch(target_pitch: int, on: bool, emit_normalized := true) -> voi
 	var event: InputEventMIDI = InputEventMIDI.new()
 	event.channel = output_channel
 	event.pitch = target_pitch
-	event.velocity = 127
+	event.velocity = 50
 	event.message = MIDI_MESSAGE_NOTE_OFF
 	if on:
 		event.message = MIDI_MESSAGE_NOTE_ON

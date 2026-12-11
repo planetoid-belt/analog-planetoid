@@ -235,10 +235,10 @@ func _poll_python_log() -> void:
 	_python_log_pos = file_len
 	log_file.close()
 
-	for line in chunk.split("\n", false):
-		var trimmed := line.strip_edges(false, true)
-		if not trimmed.is_empty():
-			print("[LaunchpadLedBridge/Python] %s" % trimmed)
+	#for line in chunk.split("\n", false):
+		#var trimmed := line.strip_edges(false, true)
+		#if not trimmed.is_empty():
+			#print("[LaunchpadLedBridge/Python] %s" % trimmed)
 
 
 func _on_raw_midi_event(event: InputEventMIDI) -> void:
@@ -355,11 +355,11 @@ func _flush_pending_lines() -> void:
 		sent_bytes += payload.size()
 		_pending_lines.pop_front()
 
-	if sent_count > 0:
-		print(
-			"[LaunchpadLedBridge] Sent %d LED message(s) (%d bytes)."
-			% [sent_count, sent_bytes]
-		)
+	#if sent_count > 0:
+		#print(
+			#"[LaunchpadLedBridge] Sent %d LED message(s) (%d bytes)."
+			#% [sent_count, sent_bytes]
+		#)
 
 
 func _drop_connection() -> void:
