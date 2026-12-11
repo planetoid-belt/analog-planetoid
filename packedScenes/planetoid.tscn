@@ -12,7 +12,7 @@
 [ext_resource type="Script" uid="uid://cfuvnj8ldasi8" path="res://src/Planetoids/plant_manager.gd" id="9_iuftq"]
 [ext_resource type="Script" uid="uid://cuoa0axe7fwv2" path="res://src/Planetoids/climate_controller.gd" id="9_odc02"]
 [ext_resource type="Script" uid="uid://cswo86dl0rg2y" path="res://src/Planetoids/plant_controller.gd" id="12_copbb"]
-[ext_resource type="Script" uid="uid://bukdajw3g8jb2" path="res://src/clouds.gd" id="13_uuhnm"]
+[ext_resource type="Script" uid="uid://bukdajw3g8jb2" path="res://src/Planetoids/cloud_controller.gd" id="13_uuhnm"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_nla5k"]
 _surfaces = [{
@@ -233,5 +233,5 @@ planetoid = NodePath("..")
 script = ExtResource("12_copbb")
 plant_manager = NodePath("../PlantManager")
 
-[node name="Clouds" type="MeshInstance3D" parent="." unique_id=1838490058]
+[node name="CloudController" type="MeshInstance3D" parent="." unique_id=1838490058]
 script = ExtResource("13_uuhnm")
