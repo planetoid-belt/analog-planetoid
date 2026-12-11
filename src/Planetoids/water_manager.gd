@@ -23,7 +23,7 @@ signal water_level_changed(water_level: float) ## Emitted whenever the water lev
 @export var range_margin_ratio := 0.01
 
 ## Material for the water sphere. Leave empty for a simple transparent blue placeholder.
-@export var water_material: Material:
+@export var water_material: StandardMaterial3D:
 	set(value):
 		water_material = value
 		_update_sphere()
@@ -36,7 +36,7 @@ var _min_height := -0.15 ## lowest possible terrain height, set by Planetoid
 var _max_height := 0.25  ## highest possible terrain height, set by Planetoid
 var _mesh_instance: MeshInstance3D
 var _sphere := SphereMesh.new()
-var _placeholder_material: StandardMaterial3D 
+var _placeholder_material: StandardMaterial3D
 #endregion
 
 
@@ -49,7 +49,7 @@ func _ready() -> void:
 	_mesh_instance.mesh = _sphere
 	add_child(_mesh_instance) # no owner: generated, never saved into the scene
 	_update_sphere()
-	
+
 #endregion
 
 
@@ -78,14 +78,14 @@ func get_water_level() -> float:
 func _update_sphere() -> void:
 	if _mesh_instance == null:
 		return # not ready yet
-		
+
 	if water_material != null:
 		_mesh_instance.material_override = water_material
 	else:
 		if _placeholder_material == null:
 			_placeholder_material = _default_material()
 		_mesh_instance.material_override = _placeholder_material
-		
+
 	var r := maxf(_base_radius + get_water_level(), 0.001)
 	_sphere.radius = r
 	_sphere.height = r * 2.0

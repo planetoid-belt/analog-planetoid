@@ -10,12 +10,23 @@ extends Node
 
 enum Biome { SEABED, BEACH, GRASSLAND, FOREST, DESERT, ROCK, SNOW }
 
+signal temp_change(old_val, new_val)
+signal humid_change(old_val, new_val)
+
 #region Exports
 @export_group("Climate")
 ## Global temperature, 0 = cold (lots of snow), 1 = hot (no snow, more desert).
-@export_range(0.0, 1.0) var temperature := 0.5
+@export_range(0.0, 1.0) var temperature := 0.5:
+	set(value):
+		temp_change.emit(temperature, value)
+		temperature = value
+
 ## Global humidity, 0 = very dry (deserts), 1 = very wet (forests).
-@export_range(0.0, 1.0) var humidity := 0.5
+@export_range(0.0, 1.0) var humidity := 0.5:
+	set(value):
+		humid_change.emit(humidity, value)
+		humidity = value
+
 ## How much humidity varies across the planet (dry and wet regions). 0 = uniform.
 @export_range(0.0, 1.0) var humidity_variation := 0.35
 ## Size of the dry/wet regions. Higher = more, smaller regions.
@@ -87,7 +98,7 @@ func update(planetoid: Planetoid) -> PlanetMap:
 	biome_map = planetoid.process_maps(["height"], func(dir: Vector3, v: Array) -> float:
 		return float(classify(dir, v[0], water, radius)), biome_resolution)
 	return biome_map
-	
+
 
 ## True if any spot within beach_width_deg of dir is underwater (= dir is at a coast).
 func _near_water(dir: Vector3, water_level: float) -> bool:
