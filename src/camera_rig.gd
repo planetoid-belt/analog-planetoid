@@ -5,6 +5,7 @@ signal transition_finished(target_anchor: Node3D)
 
 const PLANETOID_SCRIPT := preload("res://src/Planetoids/planetoid.gd")
 const TRANSITION_ANIMATION := &"anchor_transition"
+const SCREENSHOT_DIRECTORY := "res://recordings"
 
 ## Automatically apply the current StateManager state after the scene finishes readying.
 @export var sync_state_on_ready: bool = true
@@ -14,6 +15,9 @@ const TRANSITION_ANIMATION := &"anchor_transition"
 @export var animation_player: AnimationPlayer
 @export var path_follow: PathFollow3D
 @export var camera: Camera3D
+
+@export_group("Screenshot")
+@export var screenshot_size := Vector2i(3000, 4500)
 
 var planetoids: Array[Node3D] = []
 var anchors: Array[Node3D] = []
@@ -26,6 +30,79 @@ var _is_transitioning: bool = false
 var _target_anchor: Node3D = null
 var _start_rotation: Quaternion = Quaternion.IDENTITY
 var _rotation_tween: Tween = null
+var _is_capturing_screenshot: bool = false
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey \
+			and event.keycode == KEY_F12 \
+			and event.pressed \
+			and not event.echo:
+		take_screenshot()
+
+
+func take_screenshot() -> void:
+	if Engine.is_editor_hint():
+		push_warning("Run the scene and press F12 to capture the runtime camera.")
+		return
+	if camera == null or not is_instance_valid(camera):
+		push_error("CameraRig: No camera is assigned.")
+		return
+	if _is_capturing_screenshot:
+		return
+
+	var scene_root := get_tree().current_scene
+	if scene_root == null:
+		push_error("CameraRig: Cannot capture because there is no current scene.")
+		return
+
+	_is_capturing_screenshot = true
+	var source_viewport := camera.get_viewport()
+	var capture_viewport := SubViewport.new()
+	capture_viewport.size = screenshot_size
+	capture_viewport.world_3d = source_viewport.world_3d
+	capture_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	scene_root.add_child(capture_viewport)
+
+	var capture_camera := camera.duplicate() as Camera3D
+	capture_camera.set_script(null)
+	capture_viewport.add_child(capture_camera)
+	capture_camera.global_transform = camera.global_transform
+	capture_camera.keep_aspect = Camera3D.KEEP_WIDTH
+	capture_camera.make_current()
+
+	# Reuse the scene's screen effect without copying its UI layer.
+	var source_effect := scene_root.find_child("PostProccesingShader", true, false) as ColorRect
+	if source_effect != null and source_effect.material != null:
+		var effect_layer := CanvasLayer.new()
+		capture_viewport.add_child(effect_layer)
+		var effect_rect := ColorRect.new()
+		effect_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		effect_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		effect_rect.material = source_effect.material.duplicate() as Material
+		effect_layer.add_child(effect_rect)
+
+	# Allow the viewport to render the camera and its post-processing overlay.
+	await RenderingServer.frame_post_draw
+	var image := capture_viewport.get_texture().get_image()
+	var screenshot_path := _next_screenshot_path()
+	var error := image.save_png(screenshot_path)
+	capture_viewport.queue_free()
+	_is_capturing_screenshot = false
+
+	if error != OK:
+		push_error("Could not save screenshot to %s (error %d)." % [screenshot_path, error])
+	else:
+		print("Screenshot saved to: ", screenshot_path)
+
+
+func _next_screenshot_path() -> String:
+	var index := 1
+	var screenshot_path := "%s/pic%d.png" % [SCREENSHOT_DIRECTORY, index]
+	while FileAccess.file_exists(screenshot_path):
+		index += 1
+		screenshot_path = "%s/pic%d.png" % [SCREENSHOT_DIRECTORY, index]
+	return screenshot_path
 
 
 func _ready() -> void:
