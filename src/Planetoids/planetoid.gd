@@ -1,6 +1,6 @@
 @icon("res://packedScenes/planetoid.svg")
 @tool
-class_name Planetoid 
+class_name Planetoid
 ## the Planetoid script. This thing manages its children, and it should preferably NOT touch
 ## its grandchildren.
 extends Node3D
@@ -30,8 +30,13 @@ extends Node3D
 ## WaterManager owns the ocean sphere and the water level.
 @export var water_manager: WaterManager
 
+## controls how temperature is applied to the albedo of water.
+@export var water_gradient: GradientTexture1D
+
 ## BiomeManager decides the biome of each spot and builds the "biome" map.
 @export var biome_manager: BiomeManager
+
+@export var atmosphere: MeshInstance3D
 
 ## All planet maps by name ("height", "humidity", "biome", ...), each a [PlanetMap].
 ## Children own their maps; Planetoid collects them here so any system can look them up.
@@ -65,7 +70,7 @@ func _ready() -> void:
 		_update_source_mesh_visibility(terrain_manager.get_chunks().size())
 	if animation_player != null and not animation_player.is_playing() and animation_player.has_animation("revolution"):
 		animation_player.play("revolution")
-	
+
 	if water_manager != null and terrain_manager != null:
 		water_manager.set_planet_info(
 			terrain_manager.get_base_radius(),
@@ -73,7 +78,7 @@ func _ready() -> void:
 			terrain_manager.get_max_height())
 
 	_register_child_maps()
-	
+
 	if not Engine.is_editor_hint():
 		_cache_initial_values()
 
@@ -86,7 +91,7 @@ func register_map(map_name: String, map: PlanetMap) -> void:
 ## Returns the map with this name, or null if there is none.
 func get_map(map_name: String) -> PlanetMap:
 	return maps.get(map_name, null)
-	
+
 
 ## Builds a new map by running [param rule] on every pixel of the planet.
 ## [param rule] is called as rule(dir: Vector3, values: Array) -> float, where values holds
@@ -131,11 +136,15 @@ func _register_child_maps() -> void:
 ## Water surface as a height offset, or -INF if there's no water.
 func get_water_level() -> float:
 	return water_manager.get_water_level() if water_manager != null else -INF
-	
+
 
 ## Radius of the undeformed planet.
 func get_base_radius() -> float:
 	return terrain_manager.get_base_radius() if terrain_manager != null else 1.0
+
+
+func get_mantle() -> Mantle:
+	return get_node_or_null("TerrainManager/Mantle") as Mantle
 
 
 ## Rebuilds the biome map from the current terrain and water, and registers it as "biome".
@@ -202,6 +211,9 @@ func stop_input() -> void:
 	var climate := get_node_or_null("ClimateController") as ClimateController
 	if climate != null:
 		climate._clear_active_notes()
+	var mantle := get_mantle()
+	if mantle != null:
+		mantle.stop_input()
 #endregion
 
 
@@ -282,4 +294,14 @@ func _set_editor_owner(node: Node) -> void:
 	var edited_scene_root := scene_tree.edited_scene_root
 	if edited_scene_root != null:
 		node.owner = edited_scene_root
-		
+
+
+func _on_biome_manager_humid_change(old_val: Variant, new_val: Variant) -> void:
+	var target_density = (1 - new_val) * 6 + 1
+
+	atmosphere.set_instance_shader_parameter("density_falloff", target_density)
+
+
+func _on_biome_manager_temp_change(old_val: Variant, new_val: Variant) -> void:
+	atmosphere.set_instance_shader_parameter("temperature", new_val)
+	water_manager.water_material.albedo_color = water_gradient.gradient.sample(new_val)

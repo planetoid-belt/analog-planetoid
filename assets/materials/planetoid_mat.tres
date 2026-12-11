@@ -1,14 +1,10 @@
 [gd_resource type="StandardMaterial3D" format=3 uid="uid://djxbx452kuahv"]
 
-[ext_resource type="Texture2D" uid="uid://t46t3gmhp1e7" path="res://assets/2d/texture.png" id="1_7a3ad"]
-
 [resource]
-blend_mode = 4
 diffuse_mode = 3
 specular_mode = 2
 vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("1_7a3ad")
-roughness = 0.23
+roughness = 0.0
 backlight_enabled = true
-backlight = Color(0.12156863, 0.3764706, 0.94509804, 1)
+backlight = Color(0.3014116, 0.13938412, 0.4871804, 1)
 uv1_scale = Vector3(24, 16, 8)

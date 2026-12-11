@@ -6,7 +6,7 @@ uniform float phase = 0.0;          // rotation angle around the planet axis
 uniform float swirl = 0.0;          // slow evolution of the warp
 
 uniform float cloud_scale = 2.5;  // higher = smaller and more clouds
-uniform float coverage = 0.3;     // higher = fewer clouds
+uniform float coverage = 0.15;     // higher = fewer clouds
 uniform float softness = 0.2;      
 uniform float warp_amount = 4.0;   //higher = more curl
 uniform float opacity = 0.7;
