@@ -55,7 +55,7 @@ float opticalDepth(vec3 planetoid_center, vec3 ray_origin, vec3 ray_dir, float r
 	vec3 density_sample_point = ray_origin;
 	float step_size = ray_length / float(num_optical_depth_points - 1);
 	float optical_depth = 0.0;
-	
+
 	for (int i = 0; i < num_optical_depth_points; i++) {
 		float local_density = densityAtPoint(planetoid_center, density_sample_point);
 		optical_depth += local_density * step_size;
@@ -69,7 +69,7 @@ float calculateLight(vec3 planetoid_center, float ray_origin, vec3 ray_dir, floa
 	vec3 scatter_point = ray_origin * ray_dir;
 	float step_size = ray_length / float(num_scatter_points - 1);
 	float scattered_light = 0.0;
-	
+
 	for (int i = 0; i < num_scatter_points; i++) {
 		float sun_ray_length = raySphereIntersect(scatter_point, dir_to_sun, planetoid_center, radius).y;
 		float sun_ray_optical_depth = opticalDepth(planetoid_center, scatter_point, dir_to_sun, sun_ray_length);
@@ -89,18 +89,18 @@ void vertex() {
 void fragment() {
 	float radius = base_radius + shell_offset;
 	vec2 hit_info = raySphereIntersect(vec3(0.0), normalize(VERTEX), NODE_POSITION_VIEW, radius);
-	
+
 	float depth_sample = texture(depth_texture, SCREEN_UV).r;
 	vec4 upos = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth_sample, 1.0);
 	vec3 pixel_position = upos.xyz / upos.w;
-	
+
 	vec4 sun_view = VIEW_MATRIX * vec4(sun_position, 1.0);
 	vec3 dir_to_sun = normalize((sun_view.xyz / sun_view.w) - NODE_POSITION_VIEW);
 	float dst_through_atmos = (min(hit_info.y, length(pixel_position)) - hit_info.x);
-	
+
 	float light = calculateLight(NODE_POSITION_VIEW, hit_info.x, normalize(VERTEX), dst_through_atmos, dir_to_sun);
-	ALPHA = light;
-	
+	ALPHA = (light * 0.7) + 0.3;
+
 	if (use_temperature) {
 		ALBEDO = texture(temperature_texture, vec2(temperature, 0.0)).rgb;
 	}

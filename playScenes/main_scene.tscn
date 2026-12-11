@@ -87,9 +87,6 @@ _data = {
 &"RESET": SubResource("Animation_5r5mg")
 }
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_8l4f2"]
-size = Vector2(4096, 4096)
-
 [node name="Main" type="Node3D" unique_id=315966380]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2123685549]
@@ -206,10 +203,6 @@ script = ExtResource("21_7vp42")
 midi_player = NodePath("../MidiPlayer")
 midi_recorder = NodePath("../MidiRecorder")
 planetoid_manager = NodePath("../../PlanetoidManager")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=543391994]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -141.42145, 0)
-mesh = SubResource("PlaneMesh_8l4f2")
 
 [connection signal="normalized_note_event" from="MidiInputHub/AlesisMidiController" to="PlanetoidManager/PlanetInput" method="sculpt_note"]
 [connection signal="humidity_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="humidity_note"]

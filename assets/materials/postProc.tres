@@ -5,8 +5,8 @@
 
 [resource]
 shader = ExtResource("1_r6plr")
-shader_parameter/pixelSize = 1
+shader_parameter/pixelSize = 2
 shader_parameter/usePalette = true
 shader_parameter/palette = ExtResource("2_r6plr")
-shader_parameter/paletteWidth = 18
+shader_parameter/paletteWidth = 27
 shader_parameter/paletteHeight = 13

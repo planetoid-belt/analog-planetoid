@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cn045jf1ctoxo"]
+
+[ext_resource type="Shader" uid="uid://csy7bf5od063t" path="res://assets/shaders/clouds.gdshader" id="1_gtpyo"]
+
+[resource]
+render_priority = 2
+shader = ExtResource("1_gtpyo")
+shader_parameter/phase = 0.0
+shader_parameter/swirl = 0.0
+shader_parameter/cloud_scale = 2.5
+shader_parameter/coverage = 0.5
+shader_parameter/softness = 0.1
+shader_parameter/warp_amount = 4.0
+shader_parameter/opacity = 1.0

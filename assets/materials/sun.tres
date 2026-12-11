@@ -4,8 +4,8 @@
 diffuse_mode = 3
 specular_mode = 1
 emission_enabled = true
-emission = Color(0.9991427, 0.7890742, 0.55844086, 1)
-emission_energy_multiplier = 16.0
+emission = Color(0.9999996, 0.73354554, 0.14562592, 1)
+emission_energy_multiplier = 4.0
 backlight_enabled = true
 backlight = Color(1, 1, 1, 1)
 grow_amount = 16.0
