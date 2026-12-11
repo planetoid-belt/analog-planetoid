@@ -101,6 +101,8 @@ fade_out_duration = 10.0
 [node name="PlanetoidManager" type="Node3D" parent="." unique_id=199502825 node_paths=PackedStringArray("sun", "midi_recorder")]
 script = ExtResource("3_h8cbh")
 sun = NodePath("../Sun")
+load_saved_on_start = false
+auto_save_on_finish = false
 midi_recorder = NodePath("../MidiInputHub/MidiRecorder")
 
 [node name="PlanetInput" type="Node3D" parent="PlanetoidManager" unique_id=478069707 node_paths=PackedStringArray("planetoid_manager", "launchpad_helper")]
@@ -169,8 +171,8 @@ script = ExtResource("14_rpfhv")
 [node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=275844441]
 script = ExtResource("19_u5jxo")
 python_executable = "/usr/bin/python3"
-python_args = []
 midi_controller_path = NodePath("..")
+reconnect_delay = 10.0
 
 [node name="GOKEYSMidiController" parent="MidiInputHub" unique_id=91566219 instance=ExtResource("17_c64rd")]
 midi_input_name = "GO:KEYS"
@@ -214,5 +216,5 @@ mesh = SubResource("PlaneMesh_8l4f2")
 [connection signal="humidity_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="humidity_note"]
 [connection signal="temperature_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="temperature_note"]
 [connection signal="water_level_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="water_note"]
-[connection signal="normalized_note_event" from="MidiInputHub/GOKEYSMidiController" to="PlanetoidManager/PlanetInput" method="plant_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/GOKEYSMidiController" to="PlanetoidManager/PlanetInput" method="pebble_note"]
 [connection signal="normalized_note_event" from="MidiInputHub/SaxophoneMidiController" to="PlanetoidManager/PlanetInput" method="plant_note"]

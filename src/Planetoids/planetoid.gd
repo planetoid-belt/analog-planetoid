@@ -138,6 +138,10 @@ func get_base_radius() -> float:
 	return terrain_manager.get_base_radius() if terrain_manager != null else 1.0
 
 
+func get_mantle() -> Mantle:
+	return get_node_or_null("TerrainManager/Mantle") as Mantle
+
+
 ## Rebuilds the biome map from the current terrain and water, and registers it as "biome".
 func refresh_biomes() -> void:
 	if biome_manager == null:
@@ -202,6 +206,9 @@ func stop_input() -> void:
 	var climate := get_node_or_null("ClimateController") as ClimateController
 	if climate != null:
 		climate._clear_active_notes()
+	var mantle := get_mantle()
+	if mantle != null:
+		mantle.stop_input()
 #endregion
 
 
