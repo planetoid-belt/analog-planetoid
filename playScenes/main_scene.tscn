@@ -215,4 +215,4 @@ mesh = SubResource("PlaneMesh_8l4f2")
 [connection signal="temperature_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="temperature_note"]
 [connection signal="water_level_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="water_note"]
 [connection signal="normalized_note_event" from="MidiInputHub/GOKEYSMidiController" to="PlanetoidManager/PlanetInput" method="plant_note"]
-[connection signal="normalized_note_event" from="MidiInputHub/SaxophoneMidiController" to="PlanetoidManager/PlanetInput" method="plant_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/SaxophoneMidiController" to="PlanetoidManager/PlanetInput" method="cloud_note"]
