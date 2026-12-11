@@ -1,5 +1,7 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://db6m8yshxeeed"]
 
+[ext_resource type="Texture2D" uid="uid://dn1b0e0kgdp1j" path="res://assets/2d/temperature.png" id="1_2ph4s"]
+
 [sub_resource type="Shader" id="Shader_pgufo"]
 code = "shader_type spatial;
 render_mode unshaded;
@@ -12,7 +14,7 @@ instance uniform vec3 atmosphere_color : source_color = vec3(0.0, 0.31, 0.98);
 /// Enable to override atmosphere color with color of temperature texture
 instance uniform bool use_temperature = true;
 /// Sample point of temperature texture
-instance uniform float temperature : hint_range(0.0, 1.0, 0.01) = 0.5;
+instance uniform float temperature : hint_range(0.0, 1.0, 0.01) = 0.2;
 /// Color gradient from cold to warm temperatures
 uniform sampler2D temperature_texture : filter_nearest, repeat_disable;
 
@@ -113,19 +115,12 @@ void fragment() {
 }
 "
 
-[sub_resource type="Gradient" id="Gradient_pgufo"]
-offsets = PackedFloat32Array(0)
-colors = PackedColorArray(0.015686275, 0.5921569, 0.83137256, 1)
-
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_n6u3m"]
-gradient = SubResource("Gradient_pgufo")
-
 [resource]
 render_priority = -2
 shader = SubResource("Shader_pgufo")
-shader_parameter/temperature_texture = SubResource("GradientTexture1D_n6u3m")
-shader_parameter/base_radius = 3.318
-shader_parameter/planetoid_radius = 2.752
+shader_parameter/temperature_texture = ExtResource("1_2ph4s")
+shader_parameter/base_radius = 4.0
+shader_parameter/planetoid_radius = 2.165
 shader_parameter/sun_position = Vector3(100, 0, -90)
 shader_parameter/num_scatter_points = 10
 shader_parameter/num_optical_depth_points = 10
