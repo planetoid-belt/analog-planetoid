@@ -32,6 +32,8 @@ const NUM_SLOTS := 6 ## keys per keyboard instrument (sculpt_1..6, plant_1..6)
 #endregion
 
 
+
+
 #region Lifecycle
 func _ready() -> void:
 	if planetoid_manager != null:
@@ -101,6 +103,23 @@ func plant_note(pitch: float, velocity: int, note_down: bool, note_id: StringNam
 		plants.start_grove(String(note_id), pitch, float(velocity) / 127.0)
 	else:
 		plants.end_grove(String(note_id))
+		
+		
+func cloud_note(pitch: float, _velocity: int, note_down: bool, _note_id: StringName) -> void:
+	if not note_down:
+		return
+	var clouds := _clouds()
+	if clouds != null:
+		clouds.trigger(pitch)
+
+#func cloud_note(pitch: float, velocity: int, note_down: bool, note_id: StringName) -> void:
+	#var clouds := _clouds()
+	#if clouds == null:
+		#return
+	#if note_down and StateManager.state != StateManager.curr_state.Terraforming:
+		#return
+	#clouds.on_normalized_midi_note(pitch, velocity, note_down, note_id)
+	
 
 
 func pebble_note(pitch: float, velocity: int, note_down: bool, note_id: StringName) -> void:
@@ -119,6 +138,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var pitch := float(i - 1) / float(NUM_SLOTS - 1) # key 1 = lowest, key 6 = highest
 		_key_to_note(event, "sculpt_%d" % i, "keys_sculpt_%d" % i, pitch, sculpt_note)
 		_key_to_note(event, "plant_%d" % i, "keys_plant_%d" % i, pitch, plant_note)
+		_key_to_note(event, "wind_%d" % i, "keys_wind_%d" % i, pitch, cloud_note)
 
 	if StateManager.state == StateManager.curr_state.Terraforming:
 		var mantle := _mantle()
@@ -181,6 +201,12 @@ func _climate() -> ClimateController:
 func _plants() -> PlantController:
 	var p := get_active_planetoid()
 	return p.get_node_or_null("PlantController") as PlantController if p != null else null
+	
+	
+func _clouds() -> CloudController: 
+	var p := get_active_planetoid()
+	return p.get_node_or_null("CloudController") as  CloudController if p != null else null
+	
 #endregion
 
 func _mantle() -> Mantle:

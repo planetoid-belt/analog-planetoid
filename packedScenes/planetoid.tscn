@@ -13,7 +13,7 @@
 [ext_resource type="Script" uid="uid://cfuvnj8ldasi8" path="res://src/Planetoids/plant_manager.gd" id="9_iuftq"]
 [ext_resource type="Script" uid="uid://cuoa0axe7fwv2" path="res://src/Planetoids/climate_controller.gd" id="9_odc02"]
 [ext_resource type="Script" uid="uid://cswo86dl0rg2y" path="res://src/Planetoids/plant_controller.gd" id="12_copbb"]
-[ext_resource type="Script" uid="uid://bukdajw3g8jb2" path="res://src/clouds.gd" id="13_uuhnm"]
+[ext_resource type="Script" uid="uid://bukdajw3g8jb2" path="res://src/Planetoids/cloud_controller.gd" id="13_uuhnm"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_nla5k"]
 _surfaces = [{
@@ -172,7 +172,7 @@ emission_enabled = true
 emission = Color(0.3137255, 0.2784314, 1, 1)
 emission_energy_multiplier = 1.17
 
-[sub_resource type="SphereMesh" id="SphereMesh_oeytu"]
+[sub_resource type="SphereMesh" id="SphereMesh_8l4f2"]
 
 [node name="planetoid" type="Node3D" unique_id=1527083041 node_paths=PackedStringArray("anchor_node", "terrain_manager", "animation_player", "water_manager", "biome_manager", "atmosphere")]
 editor_description = "The Planet holds a ChunkManager which manages chunks of meshes, which are based on the hexasphere. You can interact with each chunk on some base level via the editor. "
@@ -289,10 +289,12 @@ planetoid = NodePath("..")
 script = ExtResource("12_copbb")
 plant_manager = NodePath("../PlantManager")
 
-[node name="Clouds" type="MeshInstance3D" parent="." unique_id=1838490058]
-visible = false
-mesh = SubResource("SphereMesh_oeytu")
+[node name="CloudController" type="MeshInstance3D" parent="." unique_id=1838490058]
+mesh = SubResource("SphereMesh_8l4f2")
 script = ExtResource("13_uuhnm")
+opacity = 1.0
+min_speed = 0.3
+max_speed = 3.0
 
 [connection signal="humid_change" from="BiomeManager" to="." method="_on_biome_manager_humid_change"]
 [connection signal="temp_change" from="BiomeManager" to="." method="_on_biome_manager_temp_change"]

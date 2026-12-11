@@ -1,3 +1,4 @@
+class_name CloudController
 extends MeshInstance3D
 
 @export var planet_radius: float = 2.8
@@ -44,23 +45,32 @@ func _ready() -> void:
 
 
 # same as stars script:
-func _on_midi_event(event: InputEventMIDI = null) -> void:
-	if event == null:
-		trigger(high_note)
-	elif event.message == MIDI_MESSAGE_NOTE_ON and event.velocity > 0:
-		trigger(event.pitch)
+#func _on_midi_event(event: InputEventMIDI = null) -> void:
+	#if event == null:
+		#trigger(high_note)
+	#elif event.message == MIDI_MESSAGE_NOTE_ON and event.velocity > 0:
+		#trigger(event.pitch)
 
-
-func trigger(pitch: int) -> void:
-	var t := clampf(inverse_lerp(low_note, high_note, pitch), 0.0, 1.0)
-	var peak := lerpf(min_speed, max_speed, t)
-
+func trigger(strength: float) -> void: 
+	var peak := lerpf(min_speed, max_speed, clampf(strength, 0.0,1.0))
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
 	_tween.tween_method(_set_speed, _speed, peak, attack_time)          # speed up
 	if fade_out_duration > 0.0:
 		_tween.tween_method(_set_speed, peak, idle_speed, fade_out_duration)   # fade back
+
+	
+#func trigger(pitch: int) -> void:
+	#var t := clampf(inverse_lerp(low_note, high_note, pitch), 0.0, 1.0)
+	#var peak := lerpf(min_speed, max_speed, t)
+#
+	#if _tween != null:
+		#_tween.kill()
+	#_tween = create_tween()
+	#_tween.tween_method(_set_speed, _speed, peak, attack_time)          # speed up
+	#if fade_out_duration > 0.0:
+		#_tween.tween_method(_set_speed, peak, idle_speed, fade_out_duration)   # fade back
 
 
 func _set_speed(value: float) -> void:
@@ -75,7 +85,7 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("swirl", _swirl)
 	
 # test with keys: 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode >= KEY_1 and event.keycode <= KEY_9:
-			trigger(low_note + (event.keycode - KEY_1) * 6)
+#func _unhandled_key_input(event: InputEvent) -> void:
+	#if event is InputEventKey and event.pressed and not event.echo:
+		#if event.keycode >= KEY_1 and event.keycode <= KEY_9:
+			#trigger(low_note + (event.keycode - KEY_1) * 6)
