@@ -139,16 +139,18 @@ bottom_radius = 0.29003906
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uuhnm"]
 transparency = 1
+shading_mode = 0
+diffuse_mode = 2
+specular_mode = 1
 vertex_color_use_as_albedo = true
-albedo_color = Color(0.9999909, 0.44740814, 0.37481108, 1)
-backlight_enabled = true
-backlight = Color(1, 1, 1, 1)
+albedo_color = Color(0.18391216, 0.3748813, 0.7552028, 1)
 billboard_mode = 1
 
 [sub_resource type="SphereMesh" id="SphereMesh_cc0np"]
 material = SubResource("StandardMaterial3D_uuhnm")
 radius = 0.05
 height = 0.1
+radial_segments = 6
 rings = 3
 
 [sub_resource type="MultiMesh" id="MultiMesh_uuhnm"]
@@ -163,12 +165,14 @@ buffer = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_copbb"]
 diffuse_mode = 3
 specular_mode = 2
-albedo_color = Color(0.2641549, 0.54402155, 0.57090914, 1)
+albedo_color = Color(0.13184124, 0.40091437, 0.91677094, 1)
 metallic_specular = 0.26
 roughness = 0.56
 emission_enabled = true
 emission = Color(0.3137255, 0.2784314, 1, 1)
 emission_energy_multiplier = 1.17
+
+[sub_resource type="SphereMesh" id="SphereMesh_oeytu"]
 
 [node name="planetoid" type="Node3D" unique_id=1527083041 node_paths=PackedStringArray("anchor_node", "terrain_manager", "animation_player", "water_manager", "biome_manager", "atmosphere")]
 editor_description = "The Planet holds a ChunkManager which manages chunks of meshes, which are based on the hexasphere. You can interact with each chunk on some base level via the editor. "
@@ -214,6 +218,7 @@ autoplay = &"revolution"
 
 [node name="Atmosphere" type="MeshInstance3D" parent="." unique_id=676510832]
 transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
+instance_shader_parameters/temperature = 0.5
 mesh = SubResource("SphereMesh_m6kmv")
 
 [node name="TerrainManager" type="Node3D" parent="." unique_id=1964606288]
@@ -248,13 +253,12 @@ multimesh = SubResource("MultiMesh_uuhnm")
 
 [node name="WaterManager" type="Node3D" parent="." unique_id=1641417385]
 script = ExtResource("7_ghgkn")
-water_fill = 0.3
-range_margin_ratio = -0.05
+water_fill = 0.25
+range_margin_ratio = -0.01
 water_material = SubResource("StandardMaterial3D_copbb")
 
 [node name="BiomeManager" type="Node3D" parent="." unique_id=352113833]
 script = ExtResource("8_ghgkn")
-temperature = 0.35
 humidity = 0.35
 snow_temperature = 0.1
 forest_min_humidity = 0.85
@@ -287,6 +291,7 @@ plant_manager = NodePath("../PlantManager")
 
 [node name="Clouds" type="MeshInstance3D" parent="." unique_id=1838490058]
 visible = false
+mesh = SubResource("SphereMesh_oeytu")
 script = ExtResource("13_uuhnm")
 
 [connection signal="humid_change" from="BiomeManager" to="." method="_on_biome_manager_humid_change"]
