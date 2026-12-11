@@ -188,7 +188,6 @@ editor_description = "If plugged in on MIDI OUT 1"
 midi_input_name = "USB Midi 4i4o"
 normalized_pitch_low = 72
 normalized_pitch_high = 103
-print_midi = true
 input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 output_channel = 4
