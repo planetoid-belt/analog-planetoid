@@ -33,11 +33,12 @@ func _ready() -> void:
 
 	_mat = ShaderMaterial.new()
 	_mat.shader = load("res://assets/shaders/clouds.gdshader")
-	_mat.render_priority = -1
 	_mat.set_shader_parameter("opacity", opacity)
 	_mat.set_shader_parameter("coverage", coverage)
 	_mat.set_shader_parameter("cloud_scale", cloud_scale)
 	material_override = _mat
+	
+	_mat.render_priority = 0
 
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 

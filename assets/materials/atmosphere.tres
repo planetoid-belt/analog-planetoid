@@ -115,17 +115,17 @@ void fragment() {
 
 [sub_resource type="Gradient" id="Gradient_pgufo"]
 offsets = PackedFloat32Array(0)
-colors = PackedColorArray(0.023529412, 0.39607844, 0.8509804, 1)
+colors = PackedColorArray(0.015686275, 0.5921569, 0.83137256, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_n6u3m"]
 gradient = SubResource("Gradient_pgufo")
 
 [resource]
-render_priority = -1
+render_priority = -2
 shader = SubResource("Shader_pgufo")
 shader_parameter/temperature_texture = SubResource("GradientTexture1D_n6u3m")
-shader_parameter/base_radius = 4.036
-shader_parameter/planetoid_radius = 2.847
+shader_parameter/base_radius = 3.318
+shader_parameter/planetoid_radius = 2.752
 shader_parameter/sun_position = Vector3(100, 0, -90)
 shader_parameter/num_scatter_points = 10
 shader_parameter/num_optical_depth_points = 10

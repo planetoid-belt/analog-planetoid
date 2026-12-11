@@ -178,7 +178,6 @@ script = ExtResource("4_fxqu7")
 deterministic = true
 libraries/ = SubResource("AnimationLibrary_ghgkn")
 autoplay = &"revolution"
-speed_scale = 2.0
 
 [node name="Atmosphere" type="MeshInstance3D" parent="." unique_id=676510832]
 transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
@@ -201,18 +200,21 @@ script = ExtResource("4_fxqu7")
 
 [node name="WaterManager" type="Node3D" parent="." unique_id=1641417385]
 script = ExtResource("7_ghgkn")
+water_fill = 0.3
 range_margin_ratio = -0.05
 water_material = SubResource("StandardMaterial3D_copbb")
 
 [node name="BiomeManager" type="Node3D" parent="." unique_id=352113833]
 script = ExtResource("8_ghgkn")
+beach_max_height_ratio = 0.05
+beach_width_deg = 6.0
 biome_resolution = 48
-seabed_color = Color(0.6028208, 0.41589117, 0.5327288, 1)
-beach_color = Color(0.777709, 0.721409, 0.2959534, 1)
-grassland_color = Color(0.7334338, 0.8100076, 0.377327, 1)
-forest_color = Color(0.46951938, 0.7143691, 0.24473593, 1)
+seabed_color = Color(0.3254902, 0.31764707, 0.3137255, 1)
+beach_color = Color(0.67444384, 0.6246322, 0.23501983, 1)
+grassland_color = Color(0.4392157, 0.9098039, 0.43529412, 1)
+forest_color = Color(0.85173696, 0.07632475, 0.5763725, 1)
 desert_color = Color(0.83550274, 0.68760014, 0.2598273, 1)
-rock_color = Color(0.6056952, 0.4783792, 0.4864009, 1)
+rock_color = Color(0.9087768, 0.90428877, 0.90406543, 1)
 snow_color = Color(0.6862745, 0.7921569, 0.8039216, 1)
 
 [node name="PlantManager" type="Node3D" parent="." unique_id=787465511 node_paths=PackedStringArray("planetoid")]
@@ -234,4 +236,5 @@ script = ExtResource("12_copbb")
 plant_manager = NodePath("../PlantManager")
 
 [node name="Clouds" type="MeshInstance3D" parent="." unique_id=1838490058]
+visible = false
 script = ExtResource("13_uuhnm")

@@ -65,12 +65,12 @@ fade_out_duration = 60.0
 
 [node name="DirectionalLight3D" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/Sun" parent_id_path=PackedInt32Array(315966380, 2114431480) index="0" unique_id=2122767490]
 transform = Transform3D(0.50151074, -0.5561086, 0.6627444, 0, 0.76604444, 0.6427876, -0.8651514, -0.32236487, 0.3841795, 0, 0, 8.266745)
-light_color = Color(1, 0.99215686, 0.6862745, 1)
 light_energy = 0.5
+directional_shadow_fade_start = 0.452
 
 [node name="OmniLight3D" type="OmniLight3D" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/Sun" parent_id_path=PackedInt32Array(315966380, 2114431480) index="3" unique_id=1267909316]
 omni_range = 4096.0
-omni_attenuation = 0.582
+omni_attenuation = 0.525
 
 [node name="AlesisMidiController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="1" unique_id=212663071]
 emit_raw = true
@@ -89,9 +89,6 @@ print_midi = false
 
 [node name="GamepadController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="5" unique_id=1401552702]
 print_midi = true
-
-[node name="MeshInstance3D" parent="CanvasLayer/SubViewportContainer/SubViewport/Main" index="6" unique_id=543391994]
-visible = false
 
 [node name="PostProccesingShader" type="ColorRect" parent="CanvasLayer" unique_id=599180499]
 material = ExtResource("2_klokg")
