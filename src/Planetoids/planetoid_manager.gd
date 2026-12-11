@@ -233,7 +233,11 @@ func spawn_planetoid() -> Planetoid:
 		return null
 	var radius := _next_orbit_radius()
 	var angle := randf() * TAU
-	var target := sun.global_position + Vector3(cos(angle), 0.0, sin(angle)) * radius
+	var target : Vector3
+	if _in_create:
+		target = sun.global_position + Vector3(0.0, 0.0, radius)
+	else:
+		target = sun.global_position + Vector3(cos(angle), 0.0, sin(angle)) * radius
 
 	var planet := planetoid_scene.instantiate() as Planetoid
 	_spawn_count += 1
