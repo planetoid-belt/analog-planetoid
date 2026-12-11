@@ -6,22 +6,39 @@ class_name GamepadController
 
 signal raw_controller_event(event: InputEvent)
 signal mapped_midi_event(event: InputEventMIDI)
+signal normalized_note_event(pitch: float, velocity: int, note_down: bool, note_id: StringName)
+
 
 ## Leave empty to accept events from any MIDI input.
 @export var midi_input_name: String = "guitar"
+@export var chord_delay: float = 0.03 # delay between notes
+
+var normalized_pitch_low: int = 55
+var normalized_pitch_high: int = 69
+
+var _normalized_strum_pitch := -1
 
 var key_inputs = ["guitar_green", "guitar_red", "guitar_yellow", "guitar_blue", "guitar_orange"]
 var key_to_pitch: Dictionary = {
-	"guitar_green":  12,
-	"guitar_red":    24,
-	"guitar_yellow": 36,
-	"guitar_blue":   48,
-	"guitar_orange": 60,
+	"guitar_green":  55,
+	"guitar_red":    59,
+	"guitar_yellow": 62,
+	"guitar_blue":   65,
+	"guitar_orange": 69,
 } 
 
-var normalized_pitch_low := 12
+var key_to_chord: Dictionary = {
+	"guitar_green":  [55, 59, 62], # G
+	"guitar_red":    [60, 64, 67], # C
+	"guitar_yellow": [62, 66, 69], # D
+	"guitar_blue":   [64, 67, 71], # Em
+	"guitar_orange": [69, 72, 76], # Am 
+} 
 
-var normalized_pitch_high := 12
+var chord_key: String = ""
+
+
+
 
 ## Node path to the shared MidiPlayer that owns the SoundFont for this scene.
 @export_node_path("MidiPlayer") var midi_player_path: NodePath
@@ -85,16 +102,44 @@ func _input(event: InputEvent) -> void:
 				return
 
 func _strum_notes_on() -> void:
-	for key in key_inputs:
+	var notes: Array = []
+	for key in key_inputs: 
 		if Input.is_action_pressed(key):
-			_forward_note(key, true)
+			notes.append(key)
+	if notes.size() == 1:
+		chord_key = notes[0]
+		_chord_delay(chord_key)
+		return
+	# original code		
+	for key in notes:
+		_forward_note(key, true)
+		
+func _chord_delay(key: String) -> void:
+	var chord: Array = key_to_chord[key]
+	for i in range(chord.size()):
+		if chord_key != key or not Input.is_action_pressed("guitar_strum") or not _accepts_input_state():
+			return
+		_forward_pitch(chord[i], true, i == 0)
+		await get_tree().create_timer(chord_delay).timeout
+		
+func _stop_chord() -> void:
+	if chord_key.is_empty():
+		return
+	var chord: Array = key_to_chord[chord_key]
+	for i in range(chord.size()):
+		_forward_pitch(chord[i], false, i == 0)
+	chord_key = ""
 
 func _strum_notes_off() -> void:
+	var single_chord := not chord_key.is_empty()
+	_stop_chord()
 	for key in key_inputs:
-		_forward_note(key, false)
+		_forward_note(key, false, not single_chord)
 
-func _forward_note(key: String, on: bool) -> void:
-	var target_pitch: int = key_to_pitch[key]
+func _forward_note(key: String, on: bool, emit_normalized := true) -> void:
+	_forward_pitch(key_to_pitch[key], on, emit_normalized)
+
+func _forward_pitch(target_pitch: int, on: bool, emit_normalized := true) -> void:
 	var event: InputEventMIDI = InputEventMIDI.new()
 	event.channel = output_channel
 	event.pitch = target_pitch
@@ -113,6 +158,8 @@ func _forward_note(key: String, on: bool) -> void:
 	if target_pitch < 0:
 		return
 	_forward_mapped_event(event)
+	if emit_normalized:
+		_emit_normalized_note(event, on, event)
 	
 func _forward_mapped_event(event: InputEventMIDI) -> void:
 	var output_event := event.duplicate() as InputEventMIDI
@@ -134,11 +181,33 @@ func _forward_mapped_event(event: InputEventMIDI) -> void:
 	if play_sound and midi_player != null:
 		midi_player.receive_raw_midi_message(output_event)
 
+
+func _accepts_input_state() -> bool:
+	return (
+		StateManager.is_pass_state(StateManager.state)
+		or StateManager.state == StateManager.curr_state.Attract
+	)
+
+
 func _emit_normalized_note(mapped_event: InputEventMIDI, note_down: bool, event: InputEventMIDI) -> void:
 	var pitch_span := normalized_pitch_high - normalized_pitch_low
 	if pitch_span <= 0:
 		push_warning(
-			"normalized_pitch_high must be greater than normalized_pitch_low "
+            "normalized_pitch_high must be greater than normalized_pitch_low "
 			+ "on %s." % name
 		)
 		return
+
+	var normalized_pitch := clampf(
+		float(mapped_event.pitch - normalized_pitch_low) / float(pitch_span),
+		0.0,
+		1.0
+	)
+	var note_id := StringName("gamepad:%d:%d" % [get_instance_id(), event.pitch])
+
+	normalized_note_event.emit(
+		normalized_pitch,
+		clampi(event.velocity, 0, 127),
+		note_down,
+		note_id
+	)

@@ -188,7 +188,6 @@ editor_description = "If plugged in on MIDI OUT 1"
 midi_input_name = "USB Midi 4i4o"
 normalized_pitch_low = 72
 normalized_pitch_high = 103
-print_midi = true
 input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 output_channel = 4
@@ -218,3 +217,4 @@ mesh = SubResource("PlaneMesh_8l4f2")
 [connection signal="water_level_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="water_note"]
 [connection signal="normalized_note_event" from="MidiInputHub/GOKEYSMidiController" to="PlanetoidManager/PlanetInput" method="pebble_note"]
 [connection signal="normalized_note_event" from="MidiInputHub/SaxophoneMidiController" to="PlanetoidManager/PlanetInput" method="plant_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/GamepadController" to="PlanetoidManager/PlanetInput" method="plant_note"]
