@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://c4cfxpvx641fp"]
+
+[ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state/state_screen.gd" id="1_state"]
+[ext_resource type="PackedScene" uid="uid://cpmssvm30lpbw" path="res://packedScenes/stateManagement/create.tscn" id="2_56xmj"]
+
+[node name="ShrubberyPass" type="Control" unique_id=1421859156]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_state")
+show_in = 4
+
+[node name="Label" type="Label" parent="." unique_id=1849917289]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+text = "Shrubbery Pass"
+horizontal_alignment = 1
+
+[node name="AttractScreen" parent="." unique_id=2121993815 instance=ExtResource("2_56xmj")]
+layout_mode = 1

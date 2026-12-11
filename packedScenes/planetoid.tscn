@@ -8,8 +8,12 @@
 [ext_resource type="Material" uid="uid://db6m8yshxeeed" path="res://assets/materials/atmosphere.tres" id="5_8ikds"]
 [ext_resource type="Script" uid="uid://dcuwkxg3tpdoa" path="res://src/Planetoids/sculpt_controller.gd" id="7_fxqu7"]
 [ext_resource type="Script" uid="uid://ccqhvbddu3ojr" path="res://src/Planetoids/water_manager.gd" id="7_ghgkn"]
+[ext_resource type="Script" uid="uid://bctrg2n414tu0" path="res://src/mantle.gd" id="7_uuhnm"]
 [ext_resource type="Script" uid="uid://da3dvt3wvudf0" path="res://src/Planetoids/biome_manager.gd" id="8_ghgkn"]
+[ext_resource type="Script" uid="uid://cfuvnj8ldasi8" path="res://src/Planetoids/plant_manager.gd" id="9_iuftq"]
 [ext_resource type="Script" uid="uid://cuoa0axe7fwv2" path="res://src/Planetoids/climate_controller.gd" id="9_odc02"]
+[ext_resource type="Script" uid="uid://cswo86dl0rg2y" path="res://src/Planetoids/plant_controller.gd" id="12_copbb"]
+[ext_resource type="Script" uid="uid://bukdajw3g8jb2" path="res://src/clouds.gd" id="13_uuhnm"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_nla5k"]
 _surfaces = [{
@@ -118,13 +122,46 @@ _data = {
 
 [sub_resource type="SphereMesh" id="SphereMesh_m6kmv"]
 material = ExtResource("5_8ikds")
-radius = 3.0
-height = 6.0
+radius = 5.59
+height = 8.0
 rings = 24
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_sif7b"]
 top_radius = 0.29003906
 bottom_radius = 0.29003906
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uuhnm"]
+transparency = 1
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.9999909, 0.44740814, 0.37481108, 1)
+backlight_enabled = true
+backlight = Color(1, 1, 1, 1)
+billboard_mode = 1
+
+[sub_resource type="SphereMesh" id="SphereMesh_cc0np"]
+material = SubResource("StandardMaterial3D_uuhnm")
+radius = 0.05
+height = 0.1
+rings = 3
+
+[sub_resource type="MultiMesh" id="MultiMesh_uuhnm"]
+resource_local_to_scene = true
+transform_format = 1
+use_colors = true
+instance_count = 150
+visible_instance_count = 0
+mesh = SubResource("SphereMesh_cc0np")
+buffer = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2.3694278e-38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2.3694278e-38, 3.9137693e-11, 0, 2.3694278e-38, 3.913323e-11, nan, 0, 0, nan, nan, 0, -26502439000, -1.626453e+38, nan, 0, 0, 0, 2.3693558e-38, 0, 0, 0, 0, 0, 0, 2.3693558e-38, -1.0944947e-38, 0, 0, 0, nan, 1.5650792e-10, nan, nan, nan, nan, nan, nan, nan, -1.5917871e+38, nan, nan, nan, nan, nan, nan, nan, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4.2933996e-05, nan, 0, 2.3693558e-38, 4.850907e+33, nan, 0, 0, nan, nan, 0, 0, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, 0, 4.2935877e-05, nan, nan, 0, -1.1040039e-38, nan, nan, 0, -1.095001e-38, nan, nan, 0, -1.104365e-38, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1.1045453e-38, nan, nan, 0, -1.1046897e-38, nan, nan, 0, -1.1139816e-38, nan, nan, 0, 4.3186476e-05, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, 0, 0, nan, nan, 0, 0, nan, nan, 0, 2.3694278e-38, 4.8738213e+33, nan, 0, 0, 4.318741e-05, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, nan, 0, 0, 2.3694278e-38, -1.1141618e-38, 0, 0, 0, 0, 0, 0, 0, 2.3694278e-38, nan, nan, nan, nan, -1.6059407e+38, nan, nan, nan, nan, nan, nan, nan, 1.5654006e-10, nan, nan, nan, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -26645092000, -1.6059407e+38, nan, 0, 0, nan, nan, 0, 2.3694278e-38, 3.890675e-11, nan, 0, 0, 2.3694278e-38, 3.890675e-11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2.3694278e-38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2.3694278e-38, 0, 2.3694278e-38, 0, -1.1426495e-38, nan, 0, 0, 0, 0, 0, 2.3694278e-38, 0, -27338832000, 2.3694278e-38, 3.9141263e-11, nan, -1.6339335e+38, 3.9140368e-11, nan, nan, nan, 1.5839473e-10, nan, -1.6339335e+38, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, 0, 0, 0, 0, 0, 2.3694278e-38, 0, 0, 4.3436125e-05, 4.9365793e+33, nan, nan, nan, nan, nan, nan, 0, 0, 0, 0, 4.3436125e-05, -1.1426495e-38, -1.1426495e-38, -1.1426495e-38, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, 3.890675e-11, nan, nan, nan, 2.3694278e-38, 3.890675e-11, nan, -1.6059667e+38, 0, 2.3694278e-38, 0, -26645092000, 0, 0, 0, 0, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, 1.5654006e-10, nan, -1.6059407e+38, nan, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2.3694278e-38, 0, -1.1141618e-38, nan, 0, 0, 2.3694278e-38, 0, 0, 0, 0, 0, 0, 0, 0, 0, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, 4.318741e-05, 4.8738213e+33, nan, nan, 0, 2.3694278e-38, 0, 0, 0, 0, 0, 0, nan, nan, nan, nan, nan, nan, nan, nan, 4.318741e-05, -1.1141618e-38, -1.1141618e-38, -1.1141618e-38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1.1426495e-38, -1.1426495e-38, -1.1426495e-38, 4.3436125e-05, nan, nan, nan, nan, nan, nan, nan, nan, 0, 0, 0, 0, 0, 0, 2.3694278e-38, 0, nan, nan, 4.9365793e+33, 4.3436125e-05, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2.3694278e-38, 0, 0, nan, -1.1426495e-38, 0, 2.3694278e-38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, nan, -1.6339075e+38, nan, 1.5839473e-10, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, 0, 0, 0, 0, -27204614000, 0, 2.3694278e-38, 0, -1.6405797e+38, nan, 3.9370417e-11, 2.3694278e-38, nan, nan, nan, 3.9370417e-11, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_copbb"]
+diffuse_mode = 3
+specular_mode = 2
+albedo_color = Color(0.13333818, 0.54534507, 0.66241604, 1)
+metallic_specular = 0.26
+roughness = 0.56
+emission_enabled = true
+emission = Color(0.3137255, 0.2784314, 1, 1)
+emission_energy_multiplier = 1.17
 
 [node name="planetoid" type="Node3D" unique_id=1527083041 node_paths=PackedStringArray("anchor_node", "terrain_manager", "animation_player", "water_manager", "biome_manager")]
 editor_description = "The Planet holds a ChunkManager which manages chunks of meshes, which are based on the hexasphere. You can interact with each chunk on some base level via the editor. "
@@ -165,7 +202,6 @@ script = ExtResource("4_fxqu7")
 deterministic = true
 libraries/ = SubResource("AnimationLibrary_ghgkn")
 autoplay = &"revolution"
-speed_scale = 2.0
 
 [node name="Atmosphere" type="MeshInstance3D" parent="." unique_id=676510832]
 transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
@@ -174,7 +210,9 @@ mesh = SubResource("SphereMesh_m6kmv")
 [node name="TerrainManager" type="Node3D" parent="." unique_id=1964606288]
 script = ExtResource("3_iqx3a")
 quadsphere = SubResource("ArrayMesh_nla5k")
+heightmap_resolution = 128
 chunking_factor = 2
+biome_material = ExtResource("2_errtf")
 test_terrain_frequency = 4.0
 test_terrain_contrast = 2.0
 test_terrain_octaves = 5
@@ -184,16 +222,54 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.3385615)
 mesh = SubResource("CylinderMesh_sif7b")
 script = ExtResource("4_fxqu7")
 
+[node name="Mantle" type="Node3D" parent="TerrainManager" unique_id=1667434302 node_paths=PackedStringArray("terrain_manager", "planetoid")]
+script = ExtResource("7_uuhnm")
+terrain_manager = NodePath("..")
+planetoid = NodePath("../..")
+visible_attraction_weight = 2.0
+active_speed = 2
+max_lifespan = 30.0
+neighbor_angle = 0.38
+separation_weight = 0.5
+alignment_weight = 1.2
+cohesion_weight = 0.55
+
+[node name="PebbleRenderer" type="MultiMeshInstance3D" parent="TerrainManager/Mantle" unique_id=1470996045]
+multimesh = SubResource("MultiMesh_uuhnm")
+
 [node name="WaterManager" type="Node3D" parent="." unique_id=1641417385]
 script = ExtResource("7_ghgkn")
+range_margin_ratio = -0.05
+water_material = SubResource("StandardMaterial3D_copbb")
 
 [node name="BiomeManager" type="Node3D" parent="." unique_id=352113833]
 script = ExtResource("8_ghgkn")
+biome_resolution = 48
+seabed_color = Color(0.6028208, 0.41589117, 0.5327288, 1)
+beach_color = Color(0.777709, 0.721409, 0.2959534, 1)
+grassland_color = Color(0.7334338, 0.8100076, 0.377327, 1)
+forest_color = Color(0.46951938, 0.7143691, 0.24473593, 1)
+desert_color = Color(0.83550274, 0.68760014, 0.2598273, 1)
+rock_color = Color(0.6056952, 0.4783792, 0.4864009, 1)
+snow_color = Color(0.6862745, 0.7921569, 0.8039216, 1)
+
+[node name="PlantManager" type="Node3D" parent="." unique_id=787465511 node_paths=PackedStringArray("planetoid")]
+script = ExtResource("9_iuftq")
+planetoid = NodePath("..")
 
 [node name="SculptController" type="Node3D" parent="." unique_id=1547714061 node_paths=PackedStringArray("terrain_manager")]
 script = ExtResource("7_fxqu7")
 terrain_manager = NodePath("../TerrainManager")
+growth_rate = 0.3
+growth_interval = 0.05
 
 [node name="ClimateController" type="Node3D" parent="." unique_id=128842605 node_paths=PackedStringArray("planetoid")]
 script = ExtResource("9_odc02")
 planetoid = NodePath("..")
+
+[node name="PlantController" type="Node3D" parent="." unique_id=1534953226 node_paths=PackedStringArray("plant_manager")]
+script = ExtResource("12_copbb")
+plant_manager = NodePath("../PlantManager")
+
+[node name="Clouds" type="MeshInstance3D" parent="." unique_id=1838490058]
+script = ExtResource("13_uuhnm")

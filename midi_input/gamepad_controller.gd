@@ -6,6 +6,8 @@ class_name GamepadController
 
 signal raw_controller_event(event: InputEvent)
 signal mapped_midi_event(event: InputEventMIDI)
+signal normalized_note_event(pitch: float, velocity: int, note_down: bool, note_id: StringName)
+
 
 ## Leave empty to accept events from any MIDI input.
 @export var midi_input_name: String = "guitar"
@@ -146,6 +148,7 @@ func _forward_pitch(target_pitch: int, on: bool) -> void:
 	if target_pitch < 0:
 		return
 	_forward_mapped_event(event)
+	_emit_normalized_note(event, on, event)
 	
 func _forward_mapped_event(event: InputEventMIDI) -> void:
 	var output_event := event.duplicate() as InputEventMIDI
@@ -166,3 +169,26 @@ func _forward_mapped_event(event: InputEventMIDI) -> void:
 
 	if play_sound and midi_player != null:
 		midi_player.receive_raw_midi_message(output_event)
+
+func _emit_normalized_note(mapped_event: InputEventMIDI, note_down: bool, event: InputEventMIDI) -> void:
+	var pitch_span := normalized_pitch_high - normalized_pitch_low
+	if pitch_span <= 0:
+		push_warning(
+            "normalized_pitch_high must be greater than normalized_pitch_low "
+			+ "on %s." % name
+		)
+		return
+
+	var normalized_pitch := clampf(
+		float(mapped_event.pitch - normalized_pitch_low) / float(pitch_span),
+		0.0,
+		1.0
+	)
+	var note_id := StringName("gamepad:%d:%d" % [get_instance_id(), event.pitch])
+
+	normalized_note_event.emit(
+		normalized_pitch,
+		clampi(event.velocity, 0, 127),
+		note_down,
+		note_id
+	)

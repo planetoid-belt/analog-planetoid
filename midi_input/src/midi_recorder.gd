@@ -6,8 +6,7 @@ class_name MidiRecorder
 signal chunk_completed(chunk_index: int, midi_data: SMF.SMFData)
 signal chunk_saved(chunk_index: int, path: String, success: bool)
 
-# TODO change to user:// path in the future
-const SAVE_DIRECTORY := "res://recordings"
+const SAVE_DIRECTORY := "user://recordings"
 
 const CHUNK_DURATION_SECONDS := 60.0
 const MIDI_TIMEBASE := 480
@@ -50,7 +49,7 @@ func _ready() -> void:
 	if not StateManager.change_state.is_connected(_on_state_changed):
 		StateManager.change_state.connect(_on_state_changed)
 
-	if StateManager.state == StateManager.curr_state.Create:
+	if StateManager.is_pass_state(StateManager.state):
 		start_recording()
 
 
@@ -72,6 +71,10 @@ func _input(event: InputEvent) -> void:
 			)
 
 
+func is_recording() -> bool:
+	return _recording
+
+
 func _new_recording_session_dir() -> String:
 	var track_id := recording_track_id.strip_edges()
 	track_id = track_id.replace("/", "_").replace("\\", "_").replace("..", "_")
@@ -86,7 +89,7 @@ func _new_recording_session_dir() -> String:
 
 
 func _on_state_changed(new_state: int) -> void:
-	if new_state == StateManager.curr_state.Create:
+	if StateManager.is_pass_state(new_state as StateManager.curr_state):
 		start_recording()
 
 
@@ -95,7 +98,7 @@ func _on_create_stage_ended() -> void:
 
 
 func start_recording() -> void:
-	if StateManager.state != StateManager.curr_state.Create:
+	if not StateManager.is_pass_state(StateManager.state):
 		return
 	if _controllers.is_empty() or _recording:
 		return
@@ -133,7 +136,10 @@ func save_chunk(index: int, path: String = "") -> bool:
 		push_warning("Refusing to overwrite existing MIDI file: %s" % path)
 		return false
 
-	var absolute_directory := ProjectSettings.globalize_path(SAVE_DIRECTORY)
+	var target_directory := path.get_base_dir()
+	if target_directory.is_empty():
+		target_directory = SAVE_DIRECTORY
+	var absolute_directory := ProjectSettings.globalize_path(target_directory)
 	var directory_error := DirAccess.make_dir_recursive_absolute(absolute_directory)
 	if directory_error != OK:
 		chunk_saved.emit(index, path, false)
@@ -256,6 +262,8 @@ func _append_controller_setup_events(
 	var configured_channels: Dictionary = {}
 
 	for controller in _controllers:
+		if not is_instance_valid(controller):
+			continue
 		var channel := controller.output_channel
 
 		if configured_channels.has(channel):

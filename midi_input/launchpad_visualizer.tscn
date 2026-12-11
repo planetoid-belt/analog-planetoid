@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://bgihy10uurfyo"]
+
+[ext_resource type="PackedScene" uid="uid://xue6pwawikni" path="res://midi_input/midi_input_hub.tscn" id="1_70o6b"]
+[ext_resource type="Script" uid="uid://bvm1ectoxsiai" path="res://midi_input/src/launchpad_visualizer.gd" id="1_ob3ss"]
+[ext_resource type="PackedScene" uid="uid://c3mnhiqtxyl8n" path="res://midi_input/midi_controller.tscn" id="2_ge67c"]
+[ext_resource type="PackedScene" uid="uid://cuyd1qv0pn26e" path="res://addons/midi/MidiPlayer.tscn" id="2_ob3ss"]
+[ext_resource type="Script" uid="uid://dxf16gq1yo3lq" path="res://midi_input/src/launchpad_led_bridge.gd" id="3_ob3ss"]
+[ext_resource type="Script" uid="uid://csnt8kiacgrmo" path="res://midi_input/src/launchpad_helper.gd" id="4_peja2"]
+
+[node name="LaunchpadVisualizer" type="Control" unique_id=425829758]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_ob3ss")
+helper_path = NodePath("MidiInputHub/MidiController/LaunchpadHelper")
+
+[node name="MidiInputHub" parent="." unique_id=581690409 instance=ExtResource("1_70o6b")]
+accept_midi_in_all_states = true
+
+[node name="MidiPlayer" parent="MidiInputHub" unique_id=35234310 instance=ExtResource("2_ob3ss")]
+soundfont = "res://assets/audio/Instruments_5.sf2"
+
+[node name="MidiController" parent="MidiInputHub" unique_id=212663071 instance=ExtResource("2_ge67c")]
+mapping_path = "res://midi_input/mappings/launchpad - vertical.json"
+emit_raw = true
+input_hub_path = NodePath("..")
+midi_player_path = NodePath("../MidiPlayer")
+
+[node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub/MidiController" unique_id=1972029877]
+script = ExtResource("3_ob3ss")
+midi_controller_path = NodePath("..")
+
+[node name="LaunchpadHelper" type="Node" parent="MidiInputHub/MidiController" unique_id=1048809961]
+script = ExtResource("4_peja2")

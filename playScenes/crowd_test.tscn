@@ -1,0 +1,77 @@
+[gd_scene format=3 uid="uid://fahe5rnus2tg"]
+
+[ext_resource type="PackedScene" uid="uid://cj6y8yx3di16d" path="res://packedScenes/planetoid.tscn" id="2_218n1"]
+[ext_resource type="PackedScene" uid="uid://xue6pwawikni" path="res://midi_input/midi_input_hub.tscn" id="3_c6vhe"]
+[ext_resource type="Script" uid="uid://bimfi4n82bitt" path="res://src/planet_interactor.gd" id="3_cc0np"]
+[ext_resource type="PackedScene" uid="uid://cuyd1qv0pn26e" path="res://addons/midi/MidiPlayer.tscn" id="4_jibmd"]
+[ext_resource type="PackedScene" uid="uid://c3mnhiqtxyl8n" path="res://midi_input/midi_controller.tscn" id="5_4rtkv"]
+
+[node name="CrowdTest" type="Node3D" unique_id=797283169]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1214845430]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1372569145]
+transform = Transform3D(0.6665996, 0, 0.7454161, 0, 1, 0, -0.7454161, 0, 0.6665996, 4.686226, 0, 4.6371355)
+
+[node name="PlanetInteractor" type="Node3D" parent="Camera3D" unique_id=1912325064 node_paths=PackedStringArray("ray")]
+visible = false
+script = ExtResource("3_cc0np")
+ray = NodePath("RayCast3D")
+
+[node name="RayCast3D" type="RayCast3D" parent="Camera3D/PlanetInteractor" unique_id=11101581]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0920071, 0)
+visible = false
+enabled = false
+target_position = Vector3(0, 0, -3)
+
+[node name="planetoid" parent="." unique_id=1527083041 instance=ExtResource("2_218n1")]
+
+[node name="AnimationPlayer" parent="planetoid" index="2" unique_id=575226558]
+active = false
+speed_scale = 1.0
+
+[node name="Atmosphere" parent="planetoid" index="3" unique_id=676510832]
+visible = false
+
+[node name="TerrainManager" parent="planetoid" index="4" unique_id=1964606288]
+fill_test_terrain_on_start = true
+
+[node name="BiomeManager" parent="planetoid" index="6" unique_id=352113833]
+seabed_color = Color(0.15, 0.25, 0.35, 1)
+grassland_color = Color(0.222, 0.562, 0.09, 1)
+forest_color = Color(0.018, 0.22, 0.058, 1)
+desert_color = Color(1, 0.537, 0.165, 1)
+rock_color = Color(0.4, 0.263, 0.212, 1)
+
+[node name="MidiInputHub" parent="." unique_id=581690409 instance=ExtResource("3_c6vhe")]
+editor_description = "Reads all MIDI input controllers and serializes them accordingly
+
+Receives MIDI inputs and propagates them down to respective controller children"
+
+[node name="MidiPlayer" parent="MidiInputHub" unique_id=10285119 instance=ExtResource("4_jibmd")]
+load_all_voices_from_soundfont = false
+soundfont = "res://assets/audio/Instruments-OpenHouse.sf2"
+
+[node name="AlesisMidiController" parent="MidiInputHub" unique_id=212663071 instance=ExtResource("5_4rtkv")]
+editor_description = "MIDI controller controls sound mapping for a singular physical controller"
+midi_input_name = "VMini"
+mapping_path = "res://midi_input/mappings/alesis-full-octave-up.json"
+normalized_pitch_low = 60
+normalized_pitch_high = 84
+input_hub_path = NodePath("..")
+midi_player_path = NodePath("../MidiPlayer")
+preset_number = 10
+
+[node name="GOKEYSMidiController" parent="MidiInputHub" unique_id=756179529 instance=ExtResource("5_4rtkv")]
+midi_input_name = "GO:KEYS"
+normalized_pitch_low = 36
+normalized_pitch_high = 96
+input_hub_path = NodePath("..")
+midi_player_path = NodePath("../MidiPlayer")
+output_channel = 3
+preset_number = 4
+
+[connection signal="normalized_note_event" from="MidiInputHub/AlesisMidiController" to="planetoid/TerrainManager/Mantle" method="_on_normalized_note_event"]
+[connection signal="normalized_note_event" from="MidiInputHub/GOKEYSMidiController" to="planetoid/TerrainManager/Mantle" method="_on_normalized_note_event"]
+
+[editable path="planetoid"]

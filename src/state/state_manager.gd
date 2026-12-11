@@ -3,23 +3,33 @@
 extends Node
 
 # Possible/allowed states
-enum curr_state { Attract, Prepare, Create, Finished, Galaxy }
+enum curr_state { Attract, Prepare, Terraforming, Finished, Galaxy }
+
+const PASS_STATES: Array[curr_state] = [
+	curr_state.Terraforming,
+]
 
 signal change_state(new_state: curr_state)
 
 # Which states we can move to from the current state:
 const allowed_states := {
-curr_state.Attract : [curr_state.Prepare, curr_state.Galaxy],
-curr_state.Prepare: [curr_state.Attract, curr_state.Create],
-curr_state.Create: [curr_state.Prepare, curr_state.Finished, curr_state.Attract],
-curr_state.Finished: [curr_state.Create, curr_state.Galaxy, curr_state.Attract],
-curr_state.Galaxy: [curr_state.Finished, curr_state.Attract]}
+	curr_state.Attract: [curr_state.Prepare, curr_state.Galaxy],
+	curr_state.Prepare: [curr_state.Attract, curr_state.Terraforming],
+	curr_state.Terraforming: [curr_state.Prepare, curr_state.Finished, curr_state.Attract],
+	curr_state.Finished: [curr_state.Terraforming, curr_state.Galaxy, curr_state.Attract],
+	curr_state.Galaxy: [curr_state.Finished, curr_state.Attract],
+}
 
 ## a list of planetoids. This should be updated using signals somehow...
 ## Unsure how this will connect.
 var planetoids: Array[Node3D]
 
 var state: curr_state = curr_state.Galaxy
+
+
+static func is_pass_state(check_state: curr_state) -> bool:
+	return check_state in PASS_STATES
+
 
 # Move to next state, block unallowed
 func go(next:curr_state) -> void:
@@ -28,14 +38,14 @@ func go(next:curr_state) -> void:
 		push_warning("Not an allowed transition")
 		return
 	# DELETE LATER: snapshot initial planetoid defaults before leaving Galaxy for rehearsal reset.
-	if state == curr_state.Galaxy:
-		_cache_planetoids_initial_state()
+	#if state == curr_state.Galaxy:
+		#_cache_planetoids_initial_state()
 	print("State: ", curr_state.keys()[state], " -> ", curr_state.keys()[next])
 	state = next
 	change_state.emit(next) # signal
 	# DELETE LATER: temporary dress-rehearsal reset when returning to Galaxy view.
-	if next == curr_state.Galaxy:
-		_reset_planetoids_for_galaxy()
+	#if next == curr_state.Galaxy:
+		#_reset_planetoids_for_galaxy()
 
 
 # Listen to keyboard and call go()
@@ -43,10 +53,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("host_next"):
 		# step forward through the flow to test screens
 		match state:
-			curr_state.Attract:  go(curr_state.Prepare)
-			curr_state.Prepare:  go(curr_state.Create)
-			curr_state.Create:   go(curr_state.Finished)
-			curr_state.Finished: go(curr_state.Galaxy)
+			curr_state.Attract:      go(curr_state.Prepare)
+			curr_state.Prepare:      go(curr_state.Terraforming)
+			curr_state.Terraforming: go(curr_state.Finished)
+			curr_state.Finished:     go(curr_state.Galaxy)
 	elif event.is_action_pressed("host_cancel"):
 		go(curr_state.Attract)
 	elif event.is_action_pressed("host_galaxy"):
@@ -78,8 +88,19 @@ func _reset_planetoids_for_galaxy() -> void:
 
 		var climate_controller := planetoid.get_node_or_null("ClimateController") as ClimateController
 		if climate_controller != null:
+			climate_controller._clear_active_notes()
+			climate_controller._tick_timer = 0.0
 			climate_controller._biomes_dirty = false
 			climate_controller._time_since_refresh = 0.0
+
+		var plant_controller := planetoid.get_node_or_null("PlantController") as PlantController
+		if plant_controller != null:
+			plant_controller._groves.clear()
+			plant_controller._tick_timer = 0.0
+
+		var plant_manager := planetoid.get_node_or_null("PlantManager") as PlantManager
+		if plant_manager != null:
+			plant_manager.clear()
 
 		if planetoid.water_manager != null:
 			var initial_water: float = planetoid.get_meta(&"_rehearsal_water_fill", 0.35)
@@ -89,6 +110,9 @@ func _reset_planetoids_for_galaxy() -> void:
 			planetoid.biome_manager.temperature = planetoid.get_meta(&"_rehearsal_temperature", 0.5)
 			planetoid.biome_manager.humidity = planetoid.get_meta(&"_rehearsal_humidity", 0.5)
 			planetoid.biome_manager.biome_map = null
+
+		if climate_controller != null:
+			climate_controller.sync_from_planetoid()
 
 		if planetoid.terrain_manager != null:
 			var tm := planetoid.terrain_manager

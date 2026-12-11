@@ -69,6 +69,14 @@ func _ready() -> void:
 	if randomize_humidity_pattern and not Engine.is_editor_hint():
 		_humidity_noise.seed = randi()
 
+
+func get_humidity_noise_seed() -> int:
+	return _humidity_noise.seed
+
+
+func set_humidity_noise_seed(seed_value: int) -> void:
+	_humidity_noise.seed = seed_value
+
 #region Biomes
 ## Builds the biome map from the planet's "height" map and water level
 func update(planetoid: Planetoid) -> PlanetMap:

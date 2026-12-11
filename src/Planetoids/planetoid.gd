@@ -1,3 +1,4 @@
+@icon("res://packedScenes/planetoid.svg")
 @tool
 class_name Planetoid 
 ## the Planetoid script. This thing manages its children, and it should preferably NOT touch
@@ -36,13 +37,19 @@ extends Node3D
 ## Children own their maps; Planetoid collects them here so any system can look them up.
 var maps: Dictionary = {}
 
+## Persistence metadata populated when saved to or loaded from [PlanetStorage].
+var save_id := ""
+var saved_midi_paths: PackedStringArray = PackedStringArray()
+
+var _initial_water_fill := 0.35
+var _initial_temperature := 0.5
+var _initial_humidity := 0.5
+
 var _source_mesh_instance: MeshInstance3D
 var _source_mesh_was_visible := true
 
 
 func _ready() -> void:
-	
-	
 	_ensure_hierarchy()
 	if quadsphere == null:
 		_cache_quadsphere_source()
@@ -65,7 +72,10 @@ func _ready() -> void:
 			terrain_manager.get_min_height(),
 			terrain_manager.get_max_height())
 
-	_register_child_maps() 
+	_register_child_maps()
+	
+	if not Engine.is_editor_hint():
+		_cache_initial_values()
 
 #region Maps
 ## Adds or replaces a map under a name.
@@ -128,6 +138,10 @@ func get_base_radius() -> float:
 	return terrain_manager.get_base_radius() if terrain_manager != null else 1.0
 
 
+func get_mantle() -> Mantle:
+	return get_node_or_null("TerrainManager/Mantle") as Mantle
+
+
 ## Rebuilds the biome map from the current terrain and water, and registers it as "biome".
 func refresh_biomes() -> void:
 	if biome_manager == null:
@@ -139,6 +153,62 @@ func refresh_biomes() -> void:
 		if terrain_manager != null:
 			terrain_manager.apply_biome_colors(map, biome_manager)
 
+#endregion
+
+#region Reset
+## Remembers the starting water and climate, so reset() can go back to them.
+func _cache_initial_values() -> void:
+	if water_manager != null:
+		_initial_water_fill = water_manager.water_fill
+	if biome_manager != null:
+		_initial_temperature = biome_manager.temperature
+		_initial_humidity = biome_manager.humidity
+
+
+## Clears everything players did: terrain, water, climate, biomes, plants and held notes.
+func reset() -> void:
+	stop_input()
+	save_id = ""
+	saved_midi_paths = PackedStringArray()
+	var plant_manager := get_node_or_null("PlantManager") as PlantManager
+	if plant_manager != null:
+		plant_manager.clear()
+
+	if water_manager != null:
+		water_manager.set_water_fill(_initial_water_fill)
+	if biome_manager != null:
+		biome_manager.temperature = _initial_temperature
+		biome_manager.humidity = _initial_humidity
+		biome_manager.biome_map = null
+
+	var climate := get_node_or_null("ClimateController") as ClimateController
+	if climate != null:
+		climate._biomes_dirty = false
+		climate.sync_from_planetoid()
+
+	if terrain_manager != null:
+		terrain_manager.heightmap = Heightmap.new(terrain_manager.heightmap_resolution)
+		terrain_manager._biome_map = null
+		terrain_manager._biome_manager = null
+		terrain_manager.rebuild_chunks() # new chunks = flat planet, no biome colours
+	maps.clear()
+	_register_child_maps()
+
+
+## Stops all held notes (strokes, groves, climate notes) without changing the planet.
+func stop_input() -> void:
+	var sculpt := get_node_or_null("SculptController") as SculptController
+	if sculpt != null:
+		sculpt._strokes.clear()
+	var plant_controller := get_node_or_null("PlantController") as PlantController
+	if plant_controller != null:
+		plant_controller._groves.clear()
+	var climate := get_node_or_null("ClimateController") as ClimateController
+	if climate != null:
+		climate._clear_active_notes()
+	var mantle := get_mantle()
+	if mantle != null:
+		mantle.stop_input()
 #endregion
 
 

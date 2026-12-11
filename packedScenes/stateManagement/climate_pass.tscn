@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://e5jar2e5mvv"]
+
+[ext_resource type="Script" uid="uid://5tarj1yg4ien" path="res://src/state/state_screen.gd" id="1_state"]
+[ext_resource type="PackedScene" uid="uid://cpmssvm30lpbw" path="res://packedScenes/stateManagement/create.tscn" id="2_wa18w"]
+
+[node name="ClimatePass" type="Control" unique_id=1050781326]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_state")
+show_in = 3
+
+[node name="AttractScreen" parent="." unique_id=2121993815 instance=ExtResource("2_wa18w")]
+layout_mode = 1

@@ -72,9 +72,9 @@ const MAX_CHUNKING_FACTOR := 6
 @export var smooth_brush := false
 
 
-## Material used once biome colours are applied. Must show vertex colours
+## Optional override material used once biome colours are applied. Must show vertex colours
 ## (StandardMaterial3D: Vertex Color → Use as Albedo, or COLOR in a shader).
-## Empty = default (does the above).
+## Empty = reuse each chunk's existing surface material.
 @export var biome_material: Material
 
 @export_group("Debug") #AI generated
@@ -499,17 +499,8 @@ func fill_test_terrain() -> void:
 func apply_biome_colors(biome_map: PlanetMap, biome_manager: BiomeManager) -> void:
 	_biome_map = biome_map
 	_biome_manager = biome_manager
-	var material := biome_material if biome_material != null else _default_biome_material()
 	for chunk in get_chunks():
 		chunk.apply_colors(biome_map, biome_manager)
-		chunk.mesh_instance.material_override = material
-
-
-## Plain material that shows vertex colours.
-func _default_biome_material() -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.9
-	return mat
+		chunk.mesh_instance.material_override = biome_material
 
 #endregion

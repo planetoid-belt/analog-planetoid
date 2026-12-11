@@ -50,12 +50,26 @@ func _ready() -> void:
 
 func _initialize_anchors() -> void:
 	refresh_planetoids()
+	var manager := get_parent().get_node_or_null(^"PlanetoidManager") as PlanetoidManager if get_parent() != null else null
+	if manager != null and manager.is_initial_loading:
+		if not manager.initial_load_finished.is_connected(_on_planetoid_manager_loaded):
+			manager.initial_load_finished.connect(_on_planetoid_manager_loaded)
+		if sync_state_on_ready and StateManager.state == StateManager.curr_state.Galaxy and is_instance_valid(galaxy_anchor):
+			transition_to_anchor(galaxy_anchor, true)
+		return
+	if sync_state_on_ready:
+		_apply_state(StateManager.state, true)
+
+
+func _on_planetoid_manager_loaded() -> void:
+	refresh_planetoids()
 	if sync_state_on_ready:
 		_apply_state(StateManager.state, true)
 
 
 func _on_state_changed(new_state: StateManager.curr_state) -> void:
-	_apply_state(new_state, false)
+	# deferred: PlanetoidManager picks the active planet on the same signal; let it go first
+	_apply_state.call_deferred(new_state, false)
 
 
 func _apply_state(target_state: StateManager.curr_state, instant: bool) -> void:
@@ -64,15 +78,22 @@ func _apply_state(target_state: StateManager.curr_state, instant: bool) -> void:
 			if not is_instance_valid(galaxy_anchor):
 				refresh_planetoids()
 			transition_to_anchor(galaxy_anchor, instant)
-		StateManager.curr_state.Attract, StateManager.curr_state.Prepare, StateManager.curr_state.Finished:
-			if planetoids.is_empty():
-				refresh_planetoids()
-			transition_to_planetoid(active_planetoid_index, &"IdleAnchor", instant)
-		StateManager.curr_state.Create:
-			if planetoids.is_empty():
-				refresh_planetoids()
-			transition_to_planetoid(active_planetoid_index, &"PassAnchor", instant)
+		StateManager.curr_state.Prepare, StateManager.curr_state.Attract:
+			_transition_to_focus(&"IdleAnchor", instant, true)
+		StateManager.curr_state.Finished:
+			_transition_to_focus(&"IdleAnchor", instant)
+		StateManager.curr_state.Terraforming:
+			_transition_to_focus(&"PassAnchor", instant)
 
+## Flies to the planet PlanetoidManager wants shown (next planet in Prepare), else the old index.
+func _transition_to_focus(anchor_name: StringName, instant: bool, next_player: bool = false) -> void:
+	refresh_planetoids() # new planets may have been spawned since the last time
+	var manager := get_parent().get_node_or_null(^"PlanetoidManager") as PlanetoidManager
+	var target: Node3D = null
+	if manager != null:
+		target = manager.get_next_planetoid() if next_player else manager.get_focus_planetoid()
+	var index := planetoids.find(target)
+	transition_to_planetoid(index if index != -1 else active_planetoid_index, anchor_name, instant)
 
 func _process(_delta: float) -> void:
 	if not _is_transitioning and is_instance_valid(current_anchor) and path_follow != null and camera != null:
@@ -112,6 +133,15 @@ func refresh_planetoids() -> void:
 			planetoids.append(planetoid)
 			for anchor in get_anchors_in_planetoid(planetoid):
 				anchors.append(anchor)
+				
+	var manager := root.get_node_or_null(^"PlanetoidManager")
+	if manager != null:
+		for child in manager.get_children():
+			if _is_planetoid(child):
+				var planetoid := child as Node3D
+				planetoids.append(planetoid)
+				for anchor in get_anchors_in_planetoid(planetoid):
+					anchors.append(anchor)
 
 
 ## Returns all Anchor Node3Ds inside a planetoid instance.

@@ -1,0 +1,118 @@
+[gd_scene format=3 uid="uid://dwa8reewfqf3r"]
+
+[ext_resource type="Script" uid="uid://cvoovowiihhd" path="res://src/utility/tween.gd" id="1_ysij5"]
+[ext_resource type="FontFile" uid="uid://cojlv3t4louso" path="res://assets/Blue Screen Personal Use.ttf" id="2_tmad7"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wm23n"]
+bg_color = Color(0.30588236, 0.21176471, 0.4392157, 0.15686275)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="LabelSettings" id="LabelSettings_m6kmv"]
+font = ExtResource("2_tmad7")
+font_size = 32
+
+[node name="Headliner" type="Control" unique_id=1295462492]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(19, 20)
+script = ExtResource("1_ysij5")
+duration = 0.5
+delay = 1.0
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=968048484]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(9.602654, 1.2407813)
+pivot_offset = Vector2(20.176147, 19)
+theme_override_styles/panel = SubResource("StyleBoxFlat_wm23n")
+
+[node name="PanelContainer2" type="PanelContainer" parent="." unique_id=645998774]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(14.37406, 1.2407813)
+pivot_offset = Vector2(20.176147, 19)
+theme_override_styles/panel = SubResource("StyleBoxFlat_wm23n")
+
+[node name="PanelContainer3" type="PanelContainer" parent="." unique_id=1736714254]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(11.711872, 1.2407813)
+pivot_offset = Vector2(20.176147, 19)
+theme_override_styles/panel = SubResource("StyleBoxFlat_wm23n")
+
+[node name="PanelContainer4" type="PanelContainer" parent="." unique_id=894675032]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(25.281403, 1.2407813)
+pivot_offset = Vector2(20.176147, 19)
+theme_override_styles/panel = SubResource("StyleBoxFlat_wm23n")
+
+[node name="Label" type="Label" parent="." unique_id=270268250]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -162.0
+offset_top = -23.0
+offset_right = 162.0
+offset_bottom = 70.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Waiting for players..."
+label_settings = SubResource("LabelSettings_m6kmv")
+horizontal_alignment = 1

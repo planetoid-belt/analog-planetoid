@@ -5,6 +5,8 @@ const NOTE_NAMES: Array[String] = [
 	"F#", "G", "G#", "A", "A#", "B",
 ]
 
+const CONFIG_VERSION := 1
+
 @onready var controller: MidiController = $MidiInputHub/MidiController
 @onready var _mapping_rows_container: VBoxContainer = (
 	$UI/Mapper/Layout/MappingScroll/MappingRows
@@ -142,7 +144,8 @@ func _on_capture_note(event: InputEventMIDI) -> void:
 		return
 
 	var source_pitch := event.pitch
-	_pitch_targets[source_pitch] = _capture_target_pitch
+	var target_pitch := _capture_target_pitch
+	_pitch_targets[source_pitch] = target_pitch
 
 	controller.end_capture()
 	_capture_target_pitch = -1
@@ -221,12 +224,41 @@ func _open_export_dialog() -> void:
 
 
 func _import_mapping_file(path: String) -> void:
-	if not controller.load_mapping(path):
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
 		_status_label.text = "Could not import that MIDI mapping JSON."
 		return
 
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not parsed is Dictionary or parsed.get("version") != CONFIG_VERSION:
+		_status_label.text = "Could not import that MIDI mapping JSON."
+		return
+
+	var raw_targets: Variant = parsed.get("pitch_targets")
+	if not raw_targets is Array or raw_targets.size() != 128:
+		_status_label.text = "Could not import that MIDI mapping JSON."
+		return
+
+	var imported := PackedInt32Array()
+	imported.resize(128)
+
+	for source_pitch in range(128):
+		var value: Variant = raw_targets[source_pitch]
+		if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+			_status_label.text = "Could not import that MIDI mapping JSON."
+			return
+
+		var target_pitch := int(value)
+		if target_pitch < -1 or target_pitch > 127:
+			_status_label.text = "Could not import that MIDI mapping JSON."
+			return
+
+		imported[source_pitch] = target_pitch
+
+	_pitch_targets = imported
 	_cancel_capture()
-	_status_label.text = "Imported mapping from \n %s." % path
+	_refresh_mapping_list()
+	_status_label.text = "Imported mapping from %s." % path
 
 
 func _export_mapping_file(path: String) -> void:
@@ -234,10 +266,17 @@ func _export_mapping_file(path: String) -> void:
 	if not destination.to_lower().ends_with(".json"):
 		destination += ".json"
 
-	if controller.save_mapping(destination):
-		_status_label.text = "Exported mapping to %s." % destination
-	else:
-		_status_label.text = "Could not export mapping JSON."
+	var document := {
+		"version": CONFIG_VERSION,
+		"pitch_targets": Array(_pitch_targets),
+	}
+	var file := FileAccess.open(destination, FileAccess.WRITE)
+	if file == null:
+		_status_label.text = "Could not export that MIDI mapping JSON."
+		return
+
+	file.store_string(JSON.stringify(document, "\t"))
+	_status_label.text = "Exported mapping to %s." % destination
 
 
 # Helpers

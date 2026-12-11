@@ -6,16 +6,19 @@ extends Node
 ## Reads all MIDI input controllers and serializes them accordingly. Receives MIDI inputs and propagates them down to respective controller children
 class_name MidiInputHub
 
+
 signal midi_event(event: InputEventMIDI)
 signal release_active_notes
 
-var _was_in_create := false
+@export var accept_midi_in_all_states := false
+
+var _previous_state: StateManager.curr_state = StateManager.curr_state.Galaxy
 
 var _midi_inputs_open := false
 var _connected_midi_inputs := []
 
 func _ready() -> void:
-	_was_in_create = StateManager.state == StateManager.curr_state.Create
+	_previous_state = StateManager.state
 	StateManager.change_state.connect(_on_state_changed)
 
 
@@ -33,21 +36,35 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventMIDI:
 		return
 
+	if not accept_midi_in_all_states:
+		var state_accepts_midi: bool = (
+			StateManager.is_pass_state(StateManager.state)
+			or StateManager.state == StateManager.curr_state.Attract
+		)
+		if not state_accepts_midi:
+			return
+
 	var midi_input_event := event as InputEventMIDI
 	if midi_input_event.message == 248:
 		return
-	if StateManager.state != StateManager.curr_state.Create and StateManager.state != StateManager.curr_state.Attract:
-		return
 
+	print(midi_input_event)
 	midi_event.emit(midi_input_event)
 
 
 func _on_state_changed(new_state: int) -> void:
-	# what does this do?
-	var entering_create := new_state == StateManager.curr_state.Create
-	if _was_in_create and not entering_create:
+	var next_state := new_state as StateManager.curr_state
+	var leaving_attract := (
+		_previous_state == StateManager.curr_state.Attract
+		and next_state != StateManager.curr_state.Attract
+	)
+	var leaving_pass := (
+		StateManager.is_pass_state(_previous_state)
+		and not StateManager.is_pass_state(next_state)
+	)
+	if leaving_attract or leaving_pass:
 		release_active_notes.emit()
-	_was_in_create = entering_create
+	_previous_state = next_state
 
 func _exit_tree() -> void:
 	if _midi_inputs_open:

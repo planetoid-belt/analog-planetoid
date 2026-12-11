@@ -1,6 +1,9 @@
 shader_type canvas_item;
 render_mode unshaded;
 
+uniform int pixelSize : hint_range(1, 64, 1) = 1;
+uniform bool usePalette = true;
+
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
 
 /**
@@ -20,12 +23,21 @@ Assuming uniform squares of colors in a palette, how many colors tall is it?
 I.e how many rows of colors are there? 
 */
 uniform int paletteHeight;
-uniform float pixelSize = 1.0;
 
 vec4 pixelate(vec2 screenPixelSize, vec2 screenUV) {
-	vec2 numPixels = 1.0 / (screenPixelSize * pixelSize);
-	vec2 sampleUV = (floor(screenUV * numPixels) + 0.5) / numPixels;
-	return texture(screen_texture, sampleUV);
+	int size = max(pixelSize, 1);
+	vec3 colorSum = vec3(0.0);
+	ivec2 texSize = textureSize(screen_texture, 0);
+	ivec2 texelCoord = ivec2(screenUV / screenPixelSize);
+	ivec2 texelCorner = texelCoord - texelCoord % size;
+	for (int y = 0; y < size; y++) {
+		for (int x = 0; x < size; x++) {
+			ivec2 texelSample = clamp(texelCorner + ivec2(x, y), ivec2(0), texSize - ivec2(1));
+			colorSum += texelFetch(screen_texture, texelSample, 0).rgb;
+		}
+	}
+	colorSum /= float(size * size);
+	return vec4(colorSum, 1.0);
 }
 
 void applyPalette(inout vec3 color) {
@@ -51,6 +63,6 @@ void vertex() {
 void fragment() {
 	vec4 sampled = pixelate(SCREEN_PIXEL_SIZE, SCREEN_UV);
 	vec3 color = sampled.rgb;
-	applyPalette(color);
+	if (usePalette) applyPalette(color);
 	COLOR = vec4(color, sampled.a);
 }
