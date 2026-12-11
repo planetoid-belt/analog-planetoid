@@ -168,8 +168,8 @@ script = ExtResource("14_rpfhv")
 [node name="LaunchpadLedBridge" type="Node" parent="MidiInputHub/LaunchPadMidiController" unique_id=275844441]
 script = ExtResource("19_u5jxo")
 python_executable = "/usr/bin/python3"
-python_args = []
 midi_controller_path = NodePath("..")
+reconnect_delay = 10.0
 
 [node name="GOKEYSMidiController" parent="MidiInputHub" unique_id=91566219 instance=ExtResource("17_c64rd")]
 midi_input_name = "GO:KEYS"
@@ -185,7 +185,6 @@ editor_description = "If plugged in on MIDI OUT 1"
 midi_input_name = "USB Midi 4i4o"
 normalized_pitch_low = 72
 normalized_pitch_high = 103
-print_midi = true
 input_hub_path = NodePath("..")
 midi_player_path = NodePath("../MidiPlayer")
 output_channel = 4
@@ -209,5 +208,6 @@ planetoid_manager = NodePath("../../PlanetoidManager")
 [connection signal="humidity_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="humidity_note"]
 [connection signal="temperature_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="temperature_note"]
 [connection signal="water_level_pad_event" from="MidiInputHub/LaunchPadMidiController/LaunchpadHelper" to="PlanetoidManager/PlanetInput" method="water_note"]
-[connection signal="normalized_note_event" from="MidiInputHub/GOKEYSMidiController" to="PlanetoidManager/PlanetInput" method="plant_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/GOKEYSMidiController" to="PlanetoidManager/PlanetInput" method="pebble_note"]
 [connection signal="normalized_note_event" from="MidiInputHub/SaxophoneMidiController" to="PlanetoidManager/PlanetInput" method="plant_note"]
+[connection signal="normalized_note_event" from="MidiInputHub/GamepadController" to="PlanetoidManager/PlanetInput" method="plant_note"]

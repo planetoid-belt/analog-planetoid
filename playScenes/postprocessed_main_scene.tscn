@@ -90,6 +90,9 @@ print_midi = false
 [node name="GamepadController" parent="CanvasLayer/SubViewportContainer/SubViewport/Main/MidiInputHub" parent_id_path=PackedInt32Array(315966380, 581690409) index="5" unique_id=1401552702]
 print_midi = true
 
+[node name="MeshInstance3D" parent="CanvasLayer/SubViewportContainer/SubViewport/Main" index="6" unique_id=543391994]
+visible = false
+
 [node name="PostProccesingShader" type="ColorRect" parent="CanvasLayer" unique_id=599180499]
 material = ExtResource("2_klokg")
 anchors_preset = 15
