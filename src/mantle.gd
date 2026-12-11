@@ -1,3 +1,4 @@
+class_name Mantle
 extends Node3D
 
 @export var terrain_manager: TerrainManager
@@ -11,7 +12,7 @@ const MAX_SPAWN_ATTEMPTS := 100
 const DEATH_FADE_DURATION := 0.4
 
 @export var shore_margin := 0.0
-@export var surface_clearance := 0.02
+@export var surface_clearance := 0.005
 @export_range(0.01, 0.5) var water_probe_angle := 0.18
 @export var water_avoidance_weight := 2.0
 @export var visible_attraction_weight := 3.0
@@ -51,6 +52,7 @@ var _capacity := 0
 var _capacity_timer := 0.0
 var _simulation_time := 0.0
 var _spawn_started := false
+var _pebble_radius := 0.05
 
 @onready var climate_controller: ClimateController = planetoid.get_node_or_null("ClimateController") as ClimateController
 @onready var pebble_renderer: MultiMeshInstance3D = $PebbleRenderer
@@ -62,14 +64,25 @@ func _ready() -> void:
 	if _multimesh == null:
 		push_error("Mantle: PebbleRenderer needs a MultiMesh resource")
 		return
+	var mesh_size := _multimesh.mesh.get_aabb().size
+	_pebble_radius = maxf(mesh_size.x, maxf(mesh_size.y, mesh_size.z)) * 0.5 * 1.3
+	
+	_multimesh.instance_count = maxi(_multimesh.instance_count, MAX_POPULATION)
 	_multimesh.visible_instance_count = 0
 
-	var sphere := terrain_manager.quadsphere
-	if sphere == null:
+	if terrain_manager == null:
+		push_error("Mantle: TerrainManager is not assigned")
+		return
+	if terrain_manager.quadsphere == null:
 		push_error("Mantle: TerrainManager has no QuadSphere")
 		return
 
-	sphere.changed.connect(_on_source_mesh_changed, CONNECT_ONE_SHOT)
+	if not terrain_manager.chunks_rebuilt.is_connected(_on_final_chunks_rebuilt):
+		terrain_manager.chunks_rebuilt.connect(_on_final_chunks_rebuilt)
+
+	var chunks := terrain_manager.get_chunks()
+	if not chunks.is_empty():
+		_on_final_chunks_rebuilt(chunks.size())
 
 
 func _process(delta: float) -> void:
@@ -103,6 +116,15 @@ func _on_final_chunks_rebuilt(chunk_count: int) -> void:
 		return
 
 	_spawn_started = true
+	var height_extent := maxf(
+		absf(terrain_manager.get_min_height()),
+		absf(terrain_manager.get_max_height())
+	)
+	var extent := planetoid.get_base_radius() + height_extent + jump_height + surface_clearance + 0.1
+	_multimesh.custom_aabb = AABB(
+		Vector3(-extent, -extent, -extent),
+		Vector3.ONE * extent * 2.0
+	)
 	_recompute_capacity()
 
 #endregion
@@ -369,22 +391,25 @@ func _trigger_jump(velocity: int) -> void:
 		_jump_strength[i] = strength
 
 
-func _input(event: InputEvent) -> void:
+func handle_debug_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var debug_mode := _debug_mode_for_key(event)
 		if debug_mode >= 0:
 			if event.pressed and not event.echo:
 				_debug_held_modes[debug_mode] = true
-			else:
+			elif not event.pressed:
 				_debug_held_modes.erase(debug_mode)
 
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
 		_trigger_jump(127)
-	if event.is_action("pebbles"):
+
+	if event.is_action_pressed("pebbles"):
 		_spawn_one()
-		_spawn_one()
-		_spawn_one()
-		_spawn_one()
+
+
+func stop_input() -> void:
+	_held_notes.clear()
+	_debug_held_modes.clear()
 
 
 func _debug_mode_for_key(event: InputEventKey) -> int:
@@ -429,7 +454,7 @@ func _update_render_positions() -> void:
 		if not is_finite(height):
 			height = 0.0
 		var surface_position := direction * (
-			planetoid.get_base_radius() + height + surface_clearance
+			planetoid.get_base_radius() + height + _pebble_radius + surface_clearance
 		)
 		var jump_progress := clampf(_jump_elapsed[i] / jump_duration, 0.0, 1.0)
 		if not is_finite(jump_progress):
